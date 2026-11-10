@@ -20,7 +20,7 @@ export default function Navigation() {
       {/* Brand Identity in Lastoria signature typography */}
       <a
         href="#"
-        className="font-lastoria text-sm sm:text-base md:text-[1.15rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide inline-block"
+        className="font-lastoria text-xs sm:text-sm md:text-[0.9rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide inline-block"
       >
         Aditya Sharma
       </a>
@@ -65,7 +65,7 @@ export default function Navigation() {
             ))}
           </div>
           <div className="text-xs font-mono text-muted/60 border-t border-border pt-6">
-            <span className="font-lastoria text-lg text-white block mb-1">Aditya Sharma</span>
+            <span className="font-lastoria text-sm text-white block mb-1">Aditya Sharma</span>
             <span>FOLIO 26</span>
           </div>
         </div>
