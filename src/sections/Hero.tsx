@@ -13,8 +13,8 @@ export default function Hero() {
 
       {/* Massive Dominant Editorial Centerpiece — Centered in Viewport with Asymmetric Off-Center Lines */}
       <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-20 pb-12 w-full max-w-[100vw]">
-        {/* Dominant Headline with increased font size across viewport, fitted to prevent word breaks */}
-        <div className="text-[8.2vw] sm:text-[8.8vw] md:text-[9.2vw] lg:text-[8.5vw] xl:text-[8.2vw] font-normal tracking-tight w-full">
+        {/* Dominant Headline scaled to Bebas Neue condensed proportions */}
+        <div className="text-[12.5vw] sm:text-[11.8vw] md:text-[10.8vw] lg:text-[10.2vw] xl:text-[9.8vw] font-normal tracking-tight w-full">
           <KineticHeadline />
         </div>
 

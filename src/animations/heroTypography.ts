@@ -10,7 +10,7 @@ export interface InterruptionEvent {
 
 export const HERO_INTERRUPTION_CONFIG = {
   ACCENT_COLOR: '#F00038',
-  PRIMARY_FONT: 'Modak',
+  PRIMARY_FONT: 'Bebas Neue',
   INTERRUPT_FONT: 'Petit Formal Script',
   DEFAULT_PAUSE_MIN: 2200,
   DEFAULT_PAUSE_MAX: 3800,

@@ -122,9 +122,9 @@ export default function KineticHeadline() {
                         }}
                       />
 
-                      {/* Primary Modak Character */}
+                      {/* Primary Bebas Neue Character */}
                       <span
-                        className="relative z-10 font-modak text-white transition-none"
+                        className="relative z-10 font-bebas text-white transition-none"
                         style={{
                           visibility: isInterrupted ? 'hidden' : 'visible',
                         }}
