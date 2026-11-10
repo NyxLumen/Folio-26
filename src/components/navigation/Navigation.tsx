@@ -16,22 +16,22 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 md:px-16 py-6 md:py-8 flex items-center justify-between">
-      {/* Brand Identity in Lastoria signature typography */}
+    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-10 md:px-14 lg:px-16 py-5 md:py-6 flex items-center justify-between">
+      {/* Brand Identity in Lastoria signature typography — ultra-refined subtle wordmark */}
       <a
         href="#"
-        className="font-lastoria text-xs sm:text-sm md:text-[0.9rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide inline-block"
+        className="font-lastoria text-[11px] sm:text-[12px] md:text-[13px] text-white hover:text-accent transition-colors duration-200 select-none tracking-wider inline-block opacity-90 hover:opacity-100"
       >
         Aditya Sharma
       </a>
 
-      {/* Desktop Navigation Links in Google Roboto */}
-      <div className="hidden md:flex items-center gap-10 lg:gap-14">
+      {/* Desktop Navigation Links in Google Roboto — calibrated editorial micro-typography */}
+      <div className="hidden md:flex items-center gap-8 lg:gap-11">
         {NAV_LINKS.map((link) => (
           <a
             key={link.label}
             href={link.href}
-            className="font-roboto text-sm lg:text-[15px] font-medium tracking-[0.06em] text-muted hover:text-white transition-colors duration-200 relative py-1"
+            className="font-roboto text-[11.5px] lg:text-[12px] font-medium uppercase tracking-[0.14em] text-muted hover:text-white transition-colors duration-200 relative py-1"
           >
             {link.label}
           </a>
@@ -42,30 +42,30 @@ export default function Navigation() {
       <button
         type="button"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className="md:hidden text-white p-2 -mr-2 focus:outline-none"
+        className="md:hidden text-white/90 hover:text-white p-2.5 -mr-2.5 focus:outline-none transition-colors"
         aria-label="Toggle navigation menu"
         aria-expanded={mobileMenuOpen}
       >
-        {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
       </button>
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-[76px] bg-background/95 backdrop-blur-md z-50 p-8 flex flex-col justify-between border-t border-border">
-          <div className="flex flex-col space-y-8 pt-8">
+        <div className="md:hidden fixed inset-0 top-[68px] bg-background/95 backdrop-blur-md z-50 p-8 flex flex-col justify-between border-t border-border">
+          <div className="flex flex-col space-y-6 pt-6">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="font-roboto text-2xl font-medium tracking-wide text-white hover:text-accent transition-colors"
+                className="font-roboto text-xl font-normal tracking-[0.12em] uppercase text-white/90 hover:text-accent transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </div>
-          <div className="text-xs font-mono text-muted/60 border-t border-border pt-6">
-            <span className="font-lastoria text-sm text-white block mb-1">Aditya Sharma</span>
+          <div className="text-[10px] font-mono tracking-widest text-muted/60 border-t border-border pt-6 uppercase">
+            <span className="font-lastoria text-xs text-white block mb-1 normal-case tracking-normal">Aditya Sharma</span>
             <span>FOLIO 26</span>
           </div>
         </div>
