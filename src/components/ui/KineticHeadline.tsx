@@ -92,11 +92,15 @@ export default function KineticHeadline() {
       <h1 className="sr-only">Digital Designer &amp; Creative Developer</h1>
 
       {/* Visual editorial kinetic headline commanding the viewport */}
-      <div aria-hidden="true" className="flex flex-col space-y-1 sm:space-y-2 md:space-y-4">
+      <div aria-hidden="true" className="flex flex-col space-y-1 sm:space-y-3 md:space-y-4 w-full">
         {HEADLINE_LINES.map((line, lineIndex) => (
           <div
             key={lineIndex}
-            className="flex flex-wrap items-baseline gap-x-[0.25em] tracking-tight leading-[0.84] text-white"
+            className={`w-full flex flex-wrap items-baseline gap-x-[0.18em] tracking-tight leading-[0.9] text-white ${
+              lineIndex === 0
+                ? 'justify-start text-left'
+                : 'justify-end text-right'
+            }`}
           >
             {line.words.map((word, wordIndex) => (
               <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
@@ -111,16 +115,16 @@ export default function KineticHeadline() {
                     >
                       {/* Red Rectangular Block behind interrupted character */}
                       <span
-                        className="absolute -top-[0.1em] -bottom-[0.14em] -left-[0.06em] -right-[0.06em] bg-accent z-0 pointer-events-none transition-none"
+                        className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-accent z-0 pointer-events-none transition-none"
                         style={{
                           opacity: isInterrupted ? 1 : 0,
                           visibility: isInterrupted ? 'visible' : 'hidden',
                         }}
                       />
 
-                      {/* Primary Moara Character */}
+                      {/* Primary Modak Character */}
                       <span
-                        className="relative z-10 font-moara text-white transition-none"
+                        className="relative z-10 font-modak text-white transition-none"
                         style={{
                           visibility: isInterrupted ? 'hidden' : 'visible',
                         }}
@@ -128,9 +132,9 @@ export default function KineticHeadline() {
                         {char}
                       </span>
 
-                      {/* Interrupted Citadel Character */}
+                      {/* Interrupted Petit Formal Script Character */}
                       <span
-                        className="absolute inset-0 z-10 flex items-center justify-center font-citadel text-white transition-none font-normal"
+                        className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal text-white transition-none text-[0.85em] font-normal"
                         style={{
                           visibility: isInterrupted ? 'visible' : 'hidden',
                         }}

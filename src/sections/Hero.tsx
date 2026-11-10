@@ -11,16 +11,16 @@ export default function Hero() {
       {/* Top Signature Navigation in Holiday typeface */}
       <Navigation />
 
-      {/* Massive Dominant Editorial Centerpiece */}
-      <div className="relative z-10 flex-1 flex flex-col justify-end px-6 sm:px-12 md:px-16 pb-16 md:pb-24 pt-28 max-w-[96vw]">
-        {/* Dominant Headline scaling dramatically across the viewport */}
-        <div className="text-[13vw] sm:text-[12vw] md:text-[10.5vw] lg:text-[9.8vw] xl:text-[9.5vw] font-light tracking-tight w-full">
+      {/* Massive Dominant Editorial Centerpiece — Centered in Viewport with Asymmetric Off-Center Lines */}
+      <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-20 pb-12 w-full max-w-[100vw]">
+        {/* Dominant Headline with increased font size across viewport, fitted to prevent word breaks */}
+        <div className="text-[8.2vw] sm:text-[8.8vw] md:text-[9.2vw] lg:text-[8.5vw] xl:text-[8.2vw] font-normal tracking-tight w-full">
           <KineticHeadline />
         </div>
 
-        {/* Supporting Editorial Statement with generous negative space */}
-        <div className="max-w-xl mt-8 sm:mt-10 md:mt-14">
-          <p className="text-base sm:text-lg md:text-xl font-light text-muted/80 leading-relaxed font-sans">
+        {/* Supporting Editorial Statement centered with generous negative space */}
+        <div className="max-w-xl mx-auto text-center mt-8 sm:mt-12 md:mt-16">
+          <p className="text-sm sm:text-base md:text-lg font-light text-muted/80 leading-relaxed font-sans">
             I build brands, digital experiences and visual worlds.
           </p>
         </div>

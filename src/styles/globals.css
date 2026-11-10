@@ -19,6 +19,8 @@
   --font-roboto: 'Roboto', sans-serif;
   --font-moara: 'Moara', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-citadel: 'Citadel', monospace, sans-serif;
+  --font-modak: 'Modak', cursive, sans-serif;
+  --font-petite-formal: 'Petit Formal Script', 'Petite Formal Script', cursive;
 }
 
 :root {
@@ -38,6 +40,8 @@
   --font-roboto: 'Roboto', sans-serif;
   --font-moara: 'Moara', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-citadel: 'Citadel', monospace, sans-serif;
+  --font-modak: 'Modak', cursive, sans-serif;
+  --font-petite-formal: 'Petit Formal Script', 'Petite Formal Script', cursive;
 }
 
 /* Global Reset & Box Sizing */
