@@ -54,6 +54,26 @@ export default function KineticHeadline() {
   const [streamA, setStreamA] = useState<number[]>([]);
   const [streamB, setStreamB] = useState<number[]>([]);
 
+  // Helper to trigger fluid puff behind interrupted letters
+  const triggerFluidAtIndices = (indices: number[]) => {
+    if (typeof window === 'undefined') return;
+    requestAnimationFrame(() => {
+      indices.forEach((idx) => {
+        const elem = document.querySelector(`[data-char-idx="${idx}"]`);
+        if (elem) {
+          const rect = elem.getBoundingClientRect();
+          const x = (rect.left + rect.width * 0.5) / window.innerWidth;
+          const y = (rect.top + rect.height * 0.5) / window.innerHeight;
+          window.dispatchEvent(
+            new CustomEvent('fluid-inject', {
+              detail: { x, y, color: [0.941, 0.0, 0.22] },
+            })
+          );
+        }
+      });
+    });
+  };
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -75,6 +95,7 @@ export default function KineticHeadline() {
         const picked = getRandomIndices(currentBRef.current);
         currentARef.current = picked;
         setStreamA(picked);
+        triggerFluidAtIndices(picked);
 
         const t2 = window.setTimeout(() => {
           if (!isMounted) return;
@@ -98,6 +119,7 @@ export default function KineticHeadline() {
         const picked = getRandomIndices(currentARef.current);
         currentBRef.current = picked;
         setStreamB(picked);
+        triggerFluidAtIndices(picked);
 
         const t2 = window.setTimeout(() => {
           if (!isMounted) return;
@@ -149,6 +171,7 @@ export default function KineticHeadline() {
                   return (
                     <span
                       key={charInWordIndex}
+                      data-char-idx={globalIndex}
                       className="relative inline-block select-none align-baseline leading-none overflow-visible"
                     >
                       {/* Red Rectangular Block behind interrupted character */}
