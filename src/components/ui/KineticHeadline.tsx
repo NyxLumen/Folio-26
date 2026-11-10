@@ -64,16 +64,12 @@ export default function KineticHeadline({
   // DOM Refs for animation & coordinated transform system
   const containerRef = useRef<HTMLDivElement>(null);
   const solidLayerRef = useRef<HTMLDivElement>(null);
-  const solidLine1Ref = useRef<HTMLDivElement>(null);
-  const solidLine2Ref = useRef<HTMLDivElement>(null);
 
   const queenWrapperRef = useRef<HTMLDivElement>(null);
   const queenImgRef = useRef<HTMLImageElement>(null);
 
   const maskContainerRef = useRef<HTMLDivElement>(null);
   const outlineTextRef = useRef<HTMLDivElement>(null);
-  const outlineLine1Ref = useRef<HTMLDivElement>(null);
-  const outlineLine2Ref = useRef<HTMLDivElement>(null);
 
   // Kinetic state gate (only activates after entrance reaches 1.6s)
   const isKineticActiveRef = useRef(false);
@@ -229,17 +225,7 @@ export default function KineticHeadline({
         return;
       }
 
-      // Set initial pre-animation states
-      gsap.set([solidLine1Ref.current, outlineLine1Ref.current], {
-        clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)',
-        y: 45,
-      });
-
-      gsap.set([solidLine2Ref.current, outlineLine2Ref.current], {
-        clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)',
-        y: 45,
-      });
-
+      // Set initial pre-animation states for Queen & mask
       gsap.set(queenImgRef.current, {
         y: 110,
         scale: 0.94,
@@ -283,30 +269,6 @@ export default function KineticHeadline({
           }
         },
       });
-
-      // 0.0s: Headline Line 1 reveal using vertical clipping + subtle upward movement
-      tl.to(
-        [solidLine1Ref.current, outlineLine1Ref.current],
-        {
-          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-          y: 0,
-          duration: 1.05,
-          ease: 'power3.out',
-        },
-        0.0
-      );
-
-      // 0.16s: Headline Line 2 reveal slightly staggered
-      tl.to(
-        [solidLine2Ref.current, outlineLine2Ref.current],
-        {
-          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-          y: 0,
-          duration: 1.05,
-          ease: 'power3.out',
-        },
-        0.16
-      );
 
       // 0.5s: Chess Queen rising from below with smooth ease-out and subtle scale settle
       tl.to(
@@ -380,18 +342,10 @@ export default function KineticHeadline({
     >
       {HEADLINE_LINES.map((line, lineIndex) => {
         const isLine1 = lineIndex === 0;
-        const lineRef = isOutlined
-          ? isLine1
-            ? outlineLine1Ref
-            : outlineLine2Ref
-          : isLine1
-          ? solidLine1Ref
-          : solidLine2Ref;
 
         return (
           <div
             key={lineIndex}
-            ref={lineRef}
             className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] ${
               isLine1 ? 'justify-start text-left' : 'justify-end text-right'
             }`}
