@@ -5,8 +5,8 @@
 @theme {
   --color-background: #090909;
   --color-foreground: #FFFFFF;
-  --color-accent: #F00038;
-  --color-accent-muted: rgba(240, 0, 56, 0.15);
+  --color-accent: #E40804;
+  --color-accent-muted: rgba(228, 8, 4, 0.15);
   --color-muted: #8E8E93;
   --color-muted-dark: #636366;
   --color-border: #1F1F1F;
@@ -27,8 +27,8 @@
 :root {
   --background: #090909;
   --foreground: #FFFFFF;
-  --accent: #F00038;
-  --accent-muted: rgba(240, 0, 56, 0.15);
+  --accent: #E40804;
+  --accent-muted: rgba(228, 8, 4, 0.15);
   --muted: #8E8E93;
   --muted-dark: #636366;
   --border: #1F1F1F;

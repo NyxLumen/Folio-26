@@ -66,7 +66,7 @@ export default function KineticHeadline() {
           const y = (rect.top + rect.height * 0.5) / window.innerHeight;
           window.dispatchEvent(
             new CustomEvent('fluid-inject', {
-              detail: { x, y, color: [0.941, 0.0, 0.22] },
+              detail: { x, y, color: [0.894, 0.031, 0.016] },
             })
           );
         }
@@ -175,10 +175,10 @@ export default function KineticHeadline() {
                     data-char-idx={isOutlined ? undefined : globalIndex}
                     className="relative inline-block select-none align-baseline leading-none overflow-visible"
                   >
-                    {/* Red Rectangular Block behind interrupted character (Only in Solid Layer 1) */}
+                    {/* Red Rectangular Block behind interrupted character (Matching Queen #E40804) */}
                     {!isOutlined && (
                       <span
-                        className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-accent z-0 pointer-events-none transition-none"
+                        className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#E40804] z-0 pointer-events-none transition-none"
                         style={{
                           opacity: isInterrupted ? 1 : 0,
                           visibility: isInterrupted ? 'visible' : 'hidden',

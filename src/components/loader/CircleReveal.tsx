@@ -180,10 +180,10 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
       className="fixed inset-0 z-50 overflow-hidden pointer-events-auto select-none bg-transparent"
       aria-hidden="true"
     >
-      {/* LAYER 2: Oversized White Circle positioned toward Bottom-Right */}
+      {/* LAYER 2: Oversized Bright Red Circle matching Queen (#E40804) positioned toward Bottom-Right */}
       <div
         ref={whiteLayerRef}
-        className="absolute inset-0 bg-white pointer-events-none will-change-[clip-path]"
+        className="absolute inset-0 bg-[#E40804] pointer-events-none will-change-[clip-path]"
       />
 
       {/* 
