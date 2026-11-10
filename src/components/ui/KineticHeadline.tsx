@@ -108,10 +108,10 @@ export default function KineticHeadline() {
       timeouts.push(t1);
     };
 
-    // Asynchronous Stream 2: Independent concurrent interruptions with ~0.7s hold and variable 1.3s - 1.5s interval
+    // Asynchronous Stream 2: Random letter interruptions running async to Stream 1
     const runStreamB = () => {
       if (!isMounted) return;
-      const pauseMs = 1300 + Math.random() * 200; // variable 1.3s - 1.5s before next one
+      const pauseMs = 1300 + Math.random() * 200;
       const holdMs = 700; // 0.7s hold
 
       const t1 = window.setTimeout(() => {
@@ -146,35 +146,37 @@ export default function KineticHeadline() {
   // Union of active indices from both asynchronous streams
   const activeIndices = [...new Set([...streamA, ...streamB])];
 
-  return (
-    <div className="relative select-none w-full">
-      {/* Screen-reader accessible semantic heading */}
-      <h1 className="sr-only">Digital Designer &amp; Creative Developer</h1>
+  // Shared headline line renderer
+  // When isOutlined=false (Layer 1): Solid white characters + red background blocks
+  // When isOutlined=true (Layer 3): Hollow white stroked characters (transparent fill, 1-1.35px stroke)
+  const renderHeadlineRows = (isOutlined: boolean) => (
+    <div
+      aria-hidden="true"
+      className="flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full"
+    >
+      {HEADLINE_LINES.map((line, lineIndex) => (
+        <div
+          key={lineIndex}
+          className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] ${
+            lineIndex === 0
+              ? 'justify-start text-left'
+              : 'justify-end text-right'
+          }`}
+        >
+          {line.words.map((word, wordIndex) => (
+            <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
+              {word.text.split('').map((char, charInWordIndex) => {
+                const globalIndex = word.charIndices[charInWordIndex];
+                const isInterrupted = activeIndices.includes(globalIndex);
 
-      {/* Visual editorial kinetic headline commanding the viewport */}
-      <div aria-hidden="true" className="flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full">
-        {HEADLINE_LINES.map((line, lineIndex) => (
-          <div
-            key={lineIndex}
-            className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] text-white ${
-              lineIndex === 0
-                ? 'justify-start text-left'
-                : 'justify-end text-right'
-            }`}
-          >
-            {line.words.map((word, wordIndex) => (
-              <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
-                {word.text.split('').map((char, charInWordIndex) => {
-                  const globalIndex = word.charIndices[charInWordIndex];
-                  const isInterrupted = activeIndices.includes(globalIndex);
-
-                  return (
-                    <span
-                      key={charInWordIndex}
-                      data-char-idx={globalIndex}
-                      className="relative inline-block select-none align-baseline leading-none overflow-visible"
-                    >
-                      {/* Red Rectangular Block behind interrupted character */}
+                return (
+                  <span
+                    key={charInWordIndex}
+                    data-char-idx={isOutlined ? undefined : globalIndex}
+                    className="relative inline-block select-none align-baseline leading-none overflow-visible"
+                  >
+                    {/* Red Rectangular Block behind interrupted character (Only in Solid Layer 1) */}
+                    {!isOutlined && (
                       <span
                         className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-accent z-0 pointer-events-none transition-none"
                         style={{
@@ -182,33 +184,108 @@ export default function KineticHeadline() {
                           visibility: isInterrupted ? 'visible' : 'hidden',
                         }}
                       />
+                    )}
 
-                      {/* Primary Bebas Neue Character */}
-                      <span
-                        className="relative z-10 font-bebas text-white transition-none"
-                        style={{
-                          visibility: isInterrupted ? 'hidden' : 'visible',
-                        }}
-                      >
-                        {char}
-                      </span>
-
-                      {/* Interrupted Petit Formal Script Character */}
-                      <span
-                        className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal text-white transition-none text-[0.85em] font-normal"
-                        style={{
-                          visibility: isInterrupted ? 'visible' : 'hidden',
-                        }}
-                      >
-                        {char}
-                      </span>
+                    {/* Primary Bebas Neue Character */}
+                    <span
+                      className="relative z-10 font-bebas transition-none"
+                      style={{
+                        visibility: isInterrupted ? 'hidden' : 'visible',
+                        ...(isOutlined
+                          ? {
+                              color: 'transparent',
+                              WebkitTextStroke: 'clamp(1px, 0.12vw, 1.35px) #ffffff',
+                            }
+                          : {
+                              color: '#ffffff',
+                            }),
+                      }}
+                    >
+                      {char}
                     </span>
-                  );
-                })}
-              </span>
-            ))}
-          </div>
-        ))}
+
+                    {/* Interrupted Petit Formal Script Character */}
+                    <span
+                      className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal transition-none text-[0.85em] font-normal"
+                      style={{
+                        visibility: isInterrupted ? 'visible' : 'hidden',
+                        ...(isOutlined
+                          ? {
+                              color: 'transparent',
+                              WebkitTextStroke: 'clamp(1px, 0.12vw, 1.25px) #ffffff',
+                            }
+                          : {
+                              color: '#ffffff',
+                            }),
+                      }}
+                    >
+                      {char}
+                    </span>
+                  </span>
+                );
+              })}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="relative select-none w-full">
+      {/* Screen-reader accessible semantic heading */}
+      <h1 className="sr-only">Digital Designer &amp; Creative Developer</h1>
+
+      {/* ========================================================================= */}
+      {/* LAYER 1: Solid Headline Typography (Bottom, z-10)                          */}
+      {/* Letters outside queen silhouette remain solid white with red interrupts   */}
+      {/* ========================================================================= */}
+      <div className="relative z-10">
+        {renderHeadlineRows(false)}
+      </div>
+
+      {/* ========================================================================= */}
+      {/* LAYER 2: Central Red Chess Queen (Middle, z-20)                           */}
+      {/* Increased by ~45% (height: 4.2em) so it towers over both headline lines    */}
+      {/* ========================================================================= */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible"
+        aria-hidden="true"
+      >
+        <img
+          src="/queen.png"
+          alt=""
+          style={{
+            height: '4.2em',
+            width: 'auto',
+            maxHeight: 'none',
+            maxWidth: 'none',
+          }}
+          className="object-contain select-none pointer-events-none"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+
+      {/* ========================================================================= */}
+      {/* LAYER 3: Outlined Headline Typography Masked by Queen Silhouette (Top, z-30)*/}
+      {/* Uses CSS mask-image so only letters intersecting the queen are outlined   */}
+      {/* ========================================================================= */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none z-30"
+        style={{
+          WebkitMaskImage: 'url(/queen.png)',
+          WebkitMaskPosition: 'center center',
+          WebkitMaskSize: 'auto 4.2em',
+          WebkitMaskRepeat: 'no-repeat',
+          maskImage: 'url(/queen.png)',
+          maskPosition: 'center center',
+          maskSize: 'auto 4.2em',
+          maskRepeat: 'no-repeat',
+        }}
+        aria-hidden="true"
+      >
+        {renderHeadlineRows(true)}
       </div>
     </div>
   );
