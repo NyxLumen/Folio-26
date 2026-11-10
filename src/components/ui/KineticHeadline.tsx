@@ -257,10 +257,10 @@ export default function KineticHeadline({
           isEntranceComplete = true;
           onEntranceComplete?.();
 
-          // 2. Queen Idle Animation — Seamless 4-6px floating & ~1deg restrained rotation
+          // 2. Queen Idle Animation — Doubled idle floating (~10-12px) & subtle rotation (~1.6deg)
           gsap.to(idleState, {
-            y: 5,
-            duration: 4.2,
+            y: 10,
+            duration: 4.0,
             ease: 'sine.inOut',
             yoyo: true,
             repeat: -1,
@@ -268,8 +268,8 @@ export default function KineticHeadline({
           });
 
           gsap.to(idleState, {
-            rot: 0.8,
-            duration: 5.0,
+            rot: 1.6,
+            duration: 4.8,
             ease: 'sine.inOut',
             yoyo: true,
             repeat: -1,
