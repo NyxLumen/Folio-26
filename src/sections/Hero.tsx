@@ -3,7 +3,11 @@ import Navigation from '@/components/navigation/Navigation';
 import KineticHeadline from '@/components/ui/KineticHeadline';
 import { gsap } from '@/lib/gsap';
 
-export default function Hero() {
+interface HeroProps {
+  loaderComplete?: boolean;
+}
+
+export default function Hero({ loaderComplete }: HeroProps) {
   const navRef = useRef<HTMLDivElement>(null);
 
   const handleTimelineReady = useCallback((tl: gsap.core.Timeline) => {
@@ -11,18 +15,18 @@ export default function Hero() {
       gsap.set(navRef.current, { opacity: 0, y: -10 });
     }
 
-    // 1.8s: Navigation enters subtly
+    // Navigation enters subtly as the queen rises and outline settles
     if (navRef.current) {
       tl.to(
         navRef.current,
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
+          duration: 0.6,
           ease: 'power2.out',
           clearProps: 'transform',
         },
-        1.8
+        0.9
       );
     }
   }, []);
@@ -38,7 +42,10 @@ export default function Hero() {
       <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-16 sm:pt-20 md:pt-22 pb-4 sm:pb-6 w-full max-w-[100vw]">
         {/* Dominant Headline with Integrated Queen × Typographic Masking */}
         <div className="relative text-[13vw] sm:text-[14vw] md:text-[15vw] lg:text-[16vw] xl:text-[235px] 2xl:text-[250px] font-normal tracking-tight w-full">
-          <KineticHeadline onTimelineReady={handleTimelineReady} />
+          <KineticHeadline
+            onTimelineReady={handleTimelineReady}
+            loaderComplete={loaderComplete}
+          />
         </div>
       </div>
     </section>

@@ -52,11 +52,13 @@ function getRandomIndices(exclude: number[] = []): number[] {
 interface KineticHeadlineProps {
   onTimelineReady?: (tl: gsap.core.Timeline) => void;
   onEntranceComplete?: () => void;
+  loaderComplete?: boolean;
 }
 
 export default function KineticHeadline({
   onTimelineReady,
   onEntranceComplete,
+  loaderComplete,
 }: KineticHeadlineProps) {
   const [streamA, setStreamA] = useState<number[]>([]);
   const [streamB, setStreamB] = useState<number[]>([]);
@@ -71,8 +73,14 @@ export default function KineticHeadline({
   const maskContainerRef = useRef<HTMLDivElement>(null);
   const outlineTextRef = useRef<HTMLDivElement>(null);
 
-  // Kinetic state gate (only activates after entrance reaches 1.6s)
+  // Kinetic state gate (only activates after entrance settles)
   const isKineticActiveRef = useRef(false);
+
+  // Timeline reference & play gate
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const playedRef = useRef(false);
+  const loaderCompleteRef = useRef(loaderComplete);
+  loaderCompleteRef.current = loaderComplete;
 
   // Helper to trigger fluid puff behind interrupted letters
   const triggerFluidAtIndices = (indices: number[]) => {
@@ -94,11 +102,20 @@ export default function KineticHeadline({
     });
   };
 
+  // Play timeline immediately when loaderComplete becomes true
+  useEffect(() => {
+    if (loaderComplete && tlRef.current && !playedRef.current) {
+      playedRef.current = true;
+      tlRef.current.play();
+    }
+  }, [loaderComplete]);
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
     let isMounted = true;
+    let rafId: number | null = null;
     const timeouts: number[] = [];
     const currentARef = { current: [] as number[] };
     const currentBRef = { current: [] as number[] };
@@ -158,8 +175,8 @@ export default function KineticHeadline({
       timeouts.push(tA, tB);
     };
 
-    // Coordinated transform state
-    const idleState = { y: 0, rot: 0 };
+    // Coordinated transform state (x, y, rot)
+    const idleState = { x: 0, y: 0, rot: 0 };
     const mouseTarget = { x: 0, y: 0 };
     const mouseCurrent = { x: 0, y: 0 };
     let isEntranceComplete = false;
@@ -171,9 +188,8 @@ export default function KineticHeadline({
       const headX = mouseCurrent.x * -2.5;
       const headY = mouseCurrent.y * -2.0;
 
-      const queenX = mouseCurrent.x * 5.5;
-      const queenY = mouseCurrent.y * 4.5;
-      const curIdleY = idleState.y;
+      const queenX = mouseCurrent.x * 5.5 + idleState.x;
+      const queenY = mouseCurrent.y * 4.5 + idleState.y;
       const curRot = idleState.rot;
 
       // 1. Solid headline shifts opposing pointer
@@ -181,20 +197,74 @@ export default function KineticHeadline({
         solidLayerRef.current.style.transform = `translate3d(${headX.toFixed(2)}px, ${headY.toFixed(2)}px, 0)`;
       }
 
-      // 2. Queen image follows pointer + idle float & rotation
+      // 2. Queen image follows pointer + organic idle float & rotation
       if (queenImgRef.current) {
-        queenImgRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${(curIdleY + queenY).toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
+        queenImgRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${queenY.toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
       }
 
       // 3. Mask container mirrors Queen transform in 100% lockstep
       if (maskContainerRef.current) {
-        maskContainerRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${(curIdleY + queenY).toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
+        maskContainerRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${queenY.toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
       }
 
       // 4. Outlined text inside mask counter-transforms so its net screen coordinates match headX, headY
       if (outlineTextRef.current) {
-        outlineTextRef.current.style.transform = `rotate(${(-curRot).toFixed(3)}deg) translate3d(${(-queenX + headX).toFixed(2)}px, ${(-(curIdleY + queenY) + headY).toFixed(2)}px, 0)`;
+        outlineTextRef.current.style.transform = `rotate(${(-curRot).toFixed(3)}deg) translate3d(${(-queenX + headX).toFixed(2)}px, ${(-queenY + headY).toFixed(2)}px, 0)`;
       }
+    };
+
+    // Randomized, organic non-repeating idle motion loops
+    const startOrganicFloat = () => {
+      if (!isMounted || prefersReducedMotion) return;
+
+      // Independent, continuously randomized wandering for Y (vertical buoyancy)
+      const wanderY = () => {
+        if (!isMounted) return;
+        // Float between -12px and +16px
+        const nextY = -12 + Math.random() * 28;
+        const dur = 2.4 + Math.random() * 1.8; // 2.4s to 4.2s
+        gsap.to(idleState, {
+          y: nextY,
+          duration: dur,
+          ease: 'sine.inOut',
+          onUpdate: updateTransforms,
+          onComplete: wanderY,
+        });
+      };
+
+      // Independent, continuously randomized wandering for X (subtle horizontal drift)
+      const wanderX = () => {
+        if (!isMounted) return;
+        // Subtle drift between -5px and +5px
+        const nextX = -5 + Math.random() * 10;
+        const dur = 3.0 + Math.random() * 2.0; // 3.0s to 5.0s
+        gsap.to(idleState, {
+          x: nextX,
+          duration: dur,
+          ease: 'sine.inOut',
+          onUpdate: updateTransforms,
+          onComplete: wanderX,
+        });
+      };
+
+      // Independent, continuously randomized wandering for rotation (organic tilt)
+      const wanderRot = () => {
+        if (!isMounted) return;
+        // Restrained rotational tilt between -2.6deg and +2.6deg
+        const nextRot = -2.6 + Math.random() * 5.2;
+        const dur = 3.2 + Math.random() * 2.0; // 3.2s to 5.2s
+        gsap.to(idleState, {
+          rot: nextRot,
+          duration: dur,
+          ease: 'sine.inOut',
+          onUpdate: updateTransforms,
+          onComplete: wanderRot,
+        });
+      };
+
+      wanderY();
+      wanderX();
+      wanderRot();
     };
 
     const tickerFn = () => {
@@ -243,24 +313,8 @@ export default function KineticHeadline({
           isEntranceComplete = true;
           onEntranceComplete?.();
 
-          // 2. Queen Idle Animation — Doubled idle floating (~20px) & rotation (~3.2deg)
-          gsap.to(idleState, {
-            y: 20,
-            duration: 3.8,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-            onUpdate: updateTransforms,
-          });
-
-          gsap.to(idleState, {
-            rot: 3.2,
-            duration: 4.6,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-            onUpdate: updateTransforms,
-          });
+          // Transition seamlessly into organic randomized idle floating
+          startOrganicFloat();
 
           if (!isTouch) {
             window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -270,7 +324,7 @@ export default function KineticHeadline({
         },
       });
 
-      // 0.5s: Chess Queen rising from below with smooth ease-out and subtle scale settle
+      // 0.0s: Chess Queen rising smoothly from below with controlled ease-out
       tl.to(
         queenImgRef.current,
         {
@@ -280,10 +334,10 @@ export default function KineticHeadline({
           duration: 1.15,
           ease: 'power3.out',
         },
-        0.5
+        0.0
       );
 
-      // 1.2s: Outline interaction reveal
+      // 0.45s: Outline interaction reveal
       tl.to(
         maskContainerRef.current,
         {
@@ -291,38 +345,50 @@ export default function KineticHeadline({
           duration: 0.45,
           ease: 'power2.out',
         },
-        1.2
+        0.45
       );
 
-      // 1.6s: Trigger activation of random typographic interruptions
+      // 0.75s: Trigger activation of random typographic interruptions
       tl.call(
         () => {
           startKineticStreams();
         },
         [],
-        1.6
+        0.75
       );
 
-      // Share timeline with parent Hero (for nav & supporting copy synchronization)
+      // Share timeline with parent Hero (for nav synchronization)
       onTimelineReady?.(tl);
 
-      // Delay entrance playback until the initial circle reveal loader settles
-      const checkAndPlay = () => {
-        const loader = document.querySelector('.fixed.inset-0.z-50');
-        if (!loader) {
-          tl.play();
-        } else {
-          requestAnimationFrame(checkAndPlay);
-        }
-      };
+      tlRef.current = tl;
 
-      const rafId = requestAnimationFrame(checkAndPlay);
-      timeouts.push(rafId as unknown as number);
+      // Handle immediate playback if loader already completed
+      if (loaderCompleteRef.current && !playedRef.current) {
+        playedRef.current = true;
+        tl.play();
+      } else if (loaderCompleteRef.current === undefined) {
+        // Fallback polling only if loaderComplete prop is not explicitly passed
+        const checkAndPlay = () => {
+          if (playedRef.current) return;
+          const loader = document.querySelector('.fixed.inset-0.z-50');
+          if (!loader) {
+            playedRef.current = true;
+            tl.play();
+          } else {
+            rafId = requestAnimationFrame(checkAndPlay);
+          }
+        };
+        rafId = requestAnimationFrame(checkAndPlay);
+      }
     }, containerRef);
 
     return () => {
       isMounted = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
       timeouts.forEach((id) => clearTimeout(id));
+      gsap.killTweensOf(idleState);
       window.removeEventListener('pointermove', handlePointerMove);
       document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
       gsap.ticker.remove(tickerFn);
