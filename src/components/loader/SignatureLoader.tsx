@@ -8,15 +8,15 @@ export default function SignatureLoader({ onSignatureDone }: SignatureLoaderProp
   return (
     <div className="flex items-center justify-center select-none pointer-events-none">
       {/* 
-        Subtle centerpiece: approximately 180-220px wide on desktop,
+        Centerpiece: doubled from ~215px to ~430px wide on desktop,
         proportionally scaled on mobile, centered horizontally & vertically
       */}
-      <div className="w-[170px] sm:w-[195px] md:w-[215px] flex items-center justify-center overflow-visible">
+      <div className="w-[340px] sm:w-[390px] md:w-[430px] max-w-[88vw] flex items-center justify-center overflow-visible">
         <Signature
           text="Aditya Sharma"
           fontUrl="/fonts/Lastoria/LastoriaBoldRegular.otf"
           color="#FFFFFF"
-          fontSize={24}
+          fontSize={48}
           duration={1.2}
           delay={0.15}
           onComplete={onSignatureDone}

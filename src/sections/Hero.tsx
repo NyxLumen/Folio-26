@@ -5,28 +5,10 @@ import { gsap } from '@/lib/gsap';
 
 export default function Hero() {
   const navRef = useRef<HTMLDivElement>(null);
-  const supportingRef = useRef<HTMLDivElement>(null);
 
   const handleTimelineReady = useCallback((tl: gsap.core.Timeline) => {
     if (navRef.current) {
       gsap.set(navRef.current, { opacity: 0, y: -10 });
-    }
-    if (supportingRef.current) {
-      gsap.set(supportingRef.current, { opacity: 0, y: 15 });
-    }
-
-    // 1.7s: Supporting editorial copy enters subtly
-    if (supportingRef.current) {
-      tl.to(
-        supportingRef.current,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power2.out',
-        },
-        1.7
-      );
     }
 
     // 1.8s: Navigation enters subtly
@@ -57,13 +39,6 @@ export default function Hero() {
         {/* Dominant Headline with Integrated Queen × Typographic Masking */}
         <div className="relative text-[13vw] sm:text-[14vw] md:text-[15vw] lg:text-[16vw] xl:text-[235px] 2xl:text-[250px] font-normal tracking-tight w-full">
           <KineticHeadline onTimelineReady={handleTimelineReady} />
-        </div>
-
-        {/* Supporting Editorial Statement centered with generous negative space */}
-        <div ref={supportingRef} className="max-w-xl mx-auto text-center mt-3 sm:mt-4 md:mt-5">
-          <p className="text-xs sm:text-sm md:text-base font-light text-muted/80 leading-relaxed font-sans">
-            I build brands, digital experiences and visual worlds.
-          </p>
         </div>
       </div>
     </section>
