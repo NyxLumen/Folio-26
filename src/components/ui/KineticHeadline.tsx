@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { gsap } from '@/lib/gsap';
+import { useSharedQueen } from '@/context/SharedQueenContext';
 
 interface HeadlineWord {
   text: string;
@@ -60,6 +61,7 @@ export default function KineticHeadline({
   onEntranceComplete,
   loaderComplete,
 }: KineticHeadlineProps) {
+  const { registerQueenRefs, setIsEntranceComplete } = useSharedQueen();
   const [streamA, setStreamA] = useState<number[]>([]);
   const [streamB, setStreamB] = useState<number[]>([]);
 
@@ -72,6 +74,9 @@ export default function KineticHeadline({
 
   const maskContainerRef = useRef<HTMLDivElement>(null);
   const outlineTextRef = useRef<HTMLDivElement>(null);
+
+  // Idle motion suspension control for shared transition (1 = full idle, 0 = suspended)
+  const idleWeightRef = useRef({ value: 1 });
 
   // Kinetic state gate (only activates after entrance settles)
   const isKineticActiveRef = useRef(false);
@@ -104,9 +109,17 @@ export default function KineticHeadline({
 
   // Play timeline immediately when loaderComplete becomes true
   useEffect(() => {
-    if (loaderComplete && tlRef.current && !playedRef.current) {
-      playedRef.current = true;
-      tlRef.current.play();
+    if (loaderComplete) {
+      if (containerRef.current && queenWrapperRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const heroCenterY = rect.top + window.scrollY + rect.height / 2;
+        const viewportCenterY = window.innerHeight / 2;
+        gsap.set(queenWrapperRef.current, { y: heroCenterY - viewportCenterY });
+      }
+      if (tlRef.current && !playedRef.current) {
+        playedRef.current = true;
+        tlRef.current.play();
+      }
     }
   }, [loaderComplete]);
 
@@ -185,19 +198,20 @@ export default function KineticHeadline({
     const updateTransforms = () => {
       if (!isEntranceComplete || prefersReducedMotion) return;
 
-      const headX = mouseCurrent.x * -2.5;
-      const headY = mouseCurrent.y * -2.0;
+      const idleW = idleWeightRef.current.value;
+      const headX = mouseCurrent.x * -2.5 * idleW;
+      const headY = mouseCurrent.y * -2.0 * idleW;
 
-      const queenX = mouseCurrent.x * 5.5 + idleState.x;
-      const queenY = mouseCurrent.y * 4.5 + idleState.y;
-      const curRot = idleState.rot;
+      const queenX = (mouseCurrent.x * 5.5 + idleState.x) * idleW;
+      const queenY = (mouseCurrent.y * 4.5 + idleState.y) * idleW;
+      const curRot = idleState.rot * idleW;
 
       // 1. Solid headline shifts opposing pointer
       if (solidLayerRef.current) {
         solidLayerRef.current.style.transform = `translate3d(${headX.toFixed(2)}px, ${headY.toFixed(2)}px, 0)`;
       }
 
-      // 2. Queen image follows pointer + organic idle float & rotation
+      // 2. Inner Queen image receives ONLY entrance + organic idle + parallax
       if (queenImgRef.current) {
         queenImgRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${queenY.toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
       }
@@ -212,6 +226,44 @@ export default function KineticHeadline({
         outlineTextRef.current.style.transform = `rotate(${(-curRot).toFixed(3)}deg) translate3d(${(-queenX + headX).toFixed(2)}px, ${(-queenY + headY).toFixed(2)}px, 0)`;
       }
     };
+
+    // Calculate vertical offset between headline center and viewport center
+    const calculateStartDeltaY = () => {
+      if (!containerRef.current) return 0;
+      const rect = containerRef.current.getBoundingClientRect();
+      const heroCenterY = rect.top + window.scrollY + rect.height / 2;
+      const viewportCenterY = window.innerHeight / 2;
+      return heroCenterY - viewportCenterY;
+    };
+
+    const updateWrapperInitialPosition = () => {
+      if (!queenWrapperRef.current) return;
+      const deltaY = calculateStartDeltaY();
+      gsap.set(queenWrapperRef.current, { y: deltaY, scale: 1.0, opacity: 1 });
+    };
+
+    // Register queen with SharedQueenContext
+    registerQueenRefs({
+      wrapper: queenWrapperRef.current,
+      img: queenImgRef.current,
+      container: containerRef.current,
+      solidLayer: solidLayerRef.current,
+      maskContainer: maskContainerRef.current,
+      setIdleWeight: (val: number) => {
+        idleWeightRef.current.value = val;
+        updateTransforms();
+      },
+    });
+
+    updateWrapperInitialPosition();
+    window.addEventListener('resize', updateWrapperInitialPosition);
+
+    if (document.fonts) {
+      document.fonts.ready.then(() => {
+        if (!isMounted) return;
+        updateWrapperInitialPosition();
+      });
+    }
 
     // Randomized, organic non-repeating idle motion loops
     const startOrganicFloat = () => {
@@ -290,6 +342,7 @@ export default function KineticHeadline({
       if (prefersReducedMotion) {
         // Immediate full display with zero animations
         isEntranceComplete = true;
+        setIsEntranceComplete(true);
         isKineticActiveRef.current = true;
         onEntranceComplete?.();
         return;
@@ -311,6 +364,7 @@ export default function KineticHeadline({
         paused: true,
         onComplete: () => {
           isEntranceComplete = true;
+          setIsEntranceComplete(true);
           onEntranceComplete?.();
 
           // Transition seamlessly into organic randomized idle floating
@@ -389,12 +443,13 @@ export default function KineticHeadline({
       }
       timeouts.forEach((id) => clearTimeout(id));
       gsap.killTweensOf(idleState);
+      window.removeEventListener('resize', updateWrapperInitialPosition);
       window.removeEventListener('pointermove', handlePointerMove);
       document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
       gsap.ticker.remove(tickerFn);
       ctx.revert();
     };
-  }, [onTimelineReady, onEntranceComplete]);
+  }, [onTimelineReady, onEntranceComplete, registerQueenRefs, setIsEntranceComplete]);
 
   // Union of active indices from both asynchronous streams
   const activeIndices = [...new Set([...streamA, ...streamB])];
@@ -500,11 +555,12 @@ export default function KineticHeadline({
 
       {/* ========================================================================= */}
       {/* LAYER 2: Central Red Chess Queen (Middle, z-20)                           */}
-      {/* Height: 4.2em — dominant centerpiece rising through both lines             */}
+      {/* Outer positioning wrapper: controls shared transition across sections      */}
+      {/* Inner queen image: retains entrance animation & organic idle buoyancy     */}
       {/* ========================================================================= */}
       <div
         ref={queenWrapperRef}
-        className="absolute inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible"
+        className="fixed inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible will-change-transform"
         aria-hidden="true"
       >
         <img

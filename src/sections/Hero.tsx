@@ -32,7 +32,7 @@ export default function Hero({ loaderComplete }: HeroProps) {
   }, []);
 
   return (
-    <section className="relative min-h-screen min-h-[100dvh] w-full bg-background text-foreground flex flex-col justify-between overflow-hidden">
+    <section id="hero" className="relative min-h-screen min-h-[100dvh] w-full bg-background text-foreground flex flex-col justify-between overflow-hidden">
       {/* Top Signature Navigation in Holiday typeface */}
       <div ref={navRef} className="fixed top-0 left-0 right-0 z-40">
         <Navigation />
