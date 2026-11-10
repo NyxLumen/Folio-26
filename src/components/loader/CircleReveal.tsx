@@ -193,7 +193,7 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
       */}
       <div
         ref={blackLayerRef}
-        className="absolute inset-0 bg-[#090909] pointer-events-none will-change-[clip-path]"
+        className="absolute inset-0 bg-[#000000] pointer-events-none will-change-[clip-path]"
       >
         <div
           ref={signatureWrapRef}

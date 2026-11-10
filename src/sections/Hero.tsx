@@ -1,13 +1,9 @@
 import Navigation from '@/components/navigation/Navigation';
-import FlowingFluidCanvas from '@/components/ui/FlowingFluidCanvas';
 import KineticHeadline from '@/components/ui/KineticHeadline';
 
 export default function Hero() {
   return (
     <section className="relative min-h-screen min-h-[100dvh] w-full bg-background text-foreground flex flex-col justify-between overflow-hidden">
-      {/* Monochromatic Fluid Pigment Flow Shader */}
-      <FlowingFluidCanvas />
-
       {/* Top Signature Navigation in Holiday typeface */}
       <Navigation />
 
