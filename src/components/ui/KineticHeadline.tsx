@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { gsap } from '@/lib/gsap';
 
 interface HeadlineWord {
   text: string;
@@ -26,7 +27,6 @@ const HEADLINE_LINES: HeadlineLine[] = [
   },
 ];
 
-// Flattened word and character references for dynamic random selection
 const ALL_WORDS = HEADLINE_LINES.flatMap((line) => line.words);
 const ALL_CHAR_INDICES = ALL_WORDS.flatMap((w) => w.charIndices);
 
@@ -35,7 +35,6 @@ function getRandomIndices(exclude: number[] = []): number[] {
   if (candidates.length === 0) return [ALL_CHAR_INDICES[0]];
   const primary = candidates[Math.floor(Math.random() * candidates.length)];
 
-  // 15% chance to pair with adjacent character in the same word
   if (Math.random() < 0.15) {
     const parentWord = ALL_WORDS.find((w) => w.charIndices.includes(primary));
     if (parentWord) {
@@ -50,9 +49,34 @@ function getRandomIndices(exclude: number[] = []): number[] {
   return [primary];
 }
 
-export default function KineticHeadline() {
+interface KineticHeadlineProps {
+  onTimelineReady?: (tl: gsap.core.Timeline) => void;
+  onEntranceComplete?: () => void;
+}
+
+export default function KineticHeadline({
+  onTimelineReady,
+  onEntranceComplete,
+}: KineticHeadlineProps) {
   const [streamA, setStreamA] = useState<number[]>([]);
   const [streamB, setStreamB] = useState<number[]>([]);
+
+  // DOM Refs for animation & coordinated transform system
+  const containerRef = useRef<HTMLDivElement>(null);
+  const solidLayerRef = useRef<HTMLDivElement>(null);
+  const solidLine1Ref = useRef<HTMLDivElement>(null);
+  const solidLine2Ref = useRef<HTMLDivElement>(null);
+
+  const queenWrapperRef = useRef<HTMLDivElement>(null);
+  const queenImgRef = useRef<HTMLImageElement>(null);
+
+  const maskContainerRef = useRef<HTMLDivElement>(null);
+  const outlineTextRef = useRef<HTMLDivElement>(null);
+  const outlineLine1Ref = useRef<HTMLDivElement>(null);
+  const outlineLine2Ref = useRef<HTMLDivElement>(null);
+
+  // Kinetic state gate (only activates after entrance reaches 1.6s)
+  const isKineticActiveRef = useRef(false);
 
   // Helper to trigger fluid puff behind interrupted letters
   const triggerFluidAtIndices = (indices: number[]) => {
@@ -76,22 +100,21 @@ export default function KineticHeadline() {
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
     let isMounted = true;
     const timeouts: number[] = [];
-
     const currentARef = { current: [] as number[] };
     const currentBRef = { current: [] as number[] };
 
-    // Asynchronous Stream 1: Random letter interruptions with ~0.7s hold and variable 1.3s - 1.5s interval
+    // Asynchronous letter interrupt loops
     const runStreamA = () => {
-      if (!isMounted) return;
-      const pauseMs = 1300 + Math.random() * 200; // variable 1.3s - 1.5s before next one
-      const holdMs = 700; // 0.7s hold
+      if (!isMounted || !isKineticActiveRef.current) return;
+      const pauseMs = 1300 + Math.random() * 200;
+      const holdMs = 700;
 
       const t1 = window.setTimeout(() => {
-        if (!isMounted) return;
+        if (!isMounted || !isKineticActiveRef.current) return;
         const picked = getRandomIndices(currentBRef.current);
         currentARef.current = picked;
         setStreamA(picked);
@@ -108,14 +131,13 @@ export default function KineticHeadline() {
       timeouts.push(t1);
     };
 
-    // Asynchronous Stream 2: Random letter interruptions running async to Stream 1
     const runStreamB = () => {
-      if (!isMounted) return;
+      if (!isMounted || !isKineticActiveRef.current) return;
       const pauseMs = 1300 + Math.random() * 200;
-      const holdMs = 700; // 0.7s hold
+      const holdMs = 700;
 
       const t1 = window.setTimeout(() => {
-        if (!isMounted) return;
+        if (!isMounted || !isKineticActiveRef.current) return;
         const picked = getRandomIndices(currentARef.current);
         currentBRef.current = picked;
         setStreamB(picked);
@@ -132,107 +154,319 @@ export default function KineticHeadline() {
       timeouts.push(t1);
     };
 
-    // Initial staggered launch so they begin at different beats after loader settles
-    const startA = window.setTimeout(runStreamA, 1200);
-    const startB = window.setTimeout(runStreamB, 1950);
-    timeouts.push(startA, startB);
+    const startKineticStreams = () => {
+      if (!isMounted || prefersReducedMotion) return;
+      isKineticActiveRef.current = true;
+      const tA = window.setTimeout(runStreamA, 100);
+      const tB = window.setTimeout(runStreamB, 850);
+      timeouts.push(tA, tB);
+    };
+
+    // Coordinated transform state
+    const idleState = { y: 0, rot: 0 };
+    const mouseTarget = { x: 0, y: 0 };
+    const mouseCurrent = { x: 0, y: 0 };
+    let isEntranceComplete = false;
+
+    // Apply coordinated transforms ensuring mask and typography NEVER drift
+    const updateTransforms = () => {
+      if (!isEntranceComplete || prefersReducedMotion) return;
+
+      const headX = mouseCurrent.x * -2.5;
+      const headY = mouseCurrent.y * -2.0;
+
+      const queenX = mouseCurrent.x * 5.5;
+      const queenY = mouseCurrent.y * 4.5;
+      const curIdleY = idleState.y;
+      const curRot = idleState.rot;
+
+      // 1. Solid headline shifts opposing pointer
+      if (solidLayerRef.current) {
+        solidLayerRef.current.style.transform = `translate3d(${headX.toFixed(2)}px, ${headY.toFixed(2)}px, 0)`;
+      }
+
+      // 2. Queen image follows pointer + idle float & rotation
+      if (queenImgRef.current) {
+        queenImgRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${(curIdleY + queenY).toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
+      }
+
+      // 3. Mask container mirrors Queen transform in 100% lockstep
+      if (maskContainerRef.current) {
+        maskContainerRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${(curIdleY + queenY).toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
+      }
+
+      // 4. Outlined text inside mask counter-transforms so its net screen coordinates match headX, headY
+      if (outlineTextRef.current) {
+        outlineTextRef.current.style.transform = `rotate(${(-curRot).toFixed(3)}deg) translate3d(${(-queenX + headX).toFixed(2)}px, ${(-(curIdleY + queenY) + headY).toFixed(2)}px, 0)`;
+      }
+    };
+
+    const tickerFn = () => {
+      if (!isEntranceComplete || prefersReducedMotion || isTouch) return;
+      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.08;
+      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.08;
+      updateTransforms();
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!isEntranceComplete || prefersReducedMotion || isTouch) return;
+      mouseTarget.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseTarget.y = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+
+    const handlePointerLeave = () => {
+      mouseTarget.x = 0;
+      mouseTarget.y = 0;
+    };
+
+    // GSAP context for isolated, leak-free animation lifecycle
+    const ctx = gsap.context(() => {
+      if (prefersReducedMotion) {
+        // Immediate full display with zero animations
+        isEntranceComplete = true;
+        isKineticActiveRef.current = true;
+        onEntranceComplete?.();
+        return;
+      }
+
+      // Set initial pre-animation states
+      gsap.set([solidLine1Ref.current, outlineLine1Ref.current], {
+        clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)',
+        y: 45,
+      });
+
+      gsap.set([solidLine2Ref.current, outlineLine2Ref.current], {
+        clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)',
+        y: 45,
+      });
+
+      gsap.set(queenImgRef.current, {
+        y: 110,
+        scale: 0.94,
+        opacity: 0,
+      });
+
+      gsap.set(maskContainerRef.current, {
+        opacity: 0,
+      });
+
+      // Master entrance timeline
+      const tl = gsap.timeline({
+        paused: true,
+        onComplete: () => {
+          isEntranceComplete = true;
+          onEntranceComplete?.();
+
+          // 2. Queen Idle Animation — Seamless 4-6px floating & ~1deg restrained rotation
+          gsap.to(idleState, {
+            y: 5,
+            duration: 4.2,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+            onUpdate: updateTransforms,
+          });
+
+          gsap.to(idleState, {
+            rot: 0.8,
+            duration: 5.0,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+            onUpdate: updateTransforms,
+          });
+
+          if (!isTouch) {
+            window.addEventListener('pointermove', handlePointerMove, { passive: true });
+            document.documentElement.addEventListener('pointerleave', handlePointerLeave);
+            gsap.ticker.add(tickerFn);
+          }
+        },
+      });
+
+      // 0.0s: Headline Line 1 reveal using vertical clipping + subtle upward movement
+      tl.to(
+        [solidLine1Ref.current, outlineLine1Ref.current],
+        {
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+          y: 0,
+          duration: 1.05,
+          ease: 'power3.out',
+        },
+        0.0
+      );
+
+      // 0.16s: Headline Line 2 reveal slightly staggered
+      tl.to(
+        [solidLine2Ref.current, outlineLine2Ref.current],
+        {
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+          y: 0,
+          duration: 1.05,
+          ease: 'power3.out',
+        },
+        0.16
+      );
+
+      // 0.5s: Chess Queen rising from below with smooth ease-out and subtle scale settle
+      tl.to(
+        queenImgRef.current,
+        {
+          y: 0,
+          scale: 1.0,
+          opacity: 1,
+          duration: 1.15,
+          ease: 'power3.out',
+        },
+        0.5
+      );
+
+      // 1.2s: Outline interaction reveal
+      tl.to(
+        maskContainerRef.current,
+        {
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power2.out',
+        },
+        1.2
+      );
+
+      // 1.6s: Trigger activation of random typographic interruptions
+      tl.call(
+        () => {
+          startKineticStreams();
+        },
+        [],
+        1.6
+      );
+
+      // Share timeline with parent Hero (for nav & supporting copy synchronization)
+      onTimelineReady?.(tl);
+
+      // Delay entrance playback until the initial circle reveal loader settles
+      const checkAndPlay = () => {
+        const loader = document.querySelector('.fixed.inset-0.z-50');
+        if (!loader) {
+          tl.play();
+        } else {
+          requestAnimationFrame(checkAndPlay);
+        }
+      };
+
+      const rafId = requestAnimationFrame(checkAndPlay);
+      timeouts.push(rafId as unknown as number);
+    }, containerRef);
 
     return () => {
       isMounted = false;
       timeouts.forEach((id) => clearTimeout(id));
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
+      gsap.ticker.remove(tickerFn);
+      ctx.revert();
     };
-  }, []);
+  }, [onTimelineReady, onEntranceComplete]);
 
   // Union of active indices from both asynchronous streams
   const activeIndices = [...new Set([...streamA, ...streamB])];
 
-  // Shared headline line renderer
-  // When isOutlined=false (Layer 1): Solid white characters + red background blocks
-  // When isOutlined=true (Layer 3): Hollow white stroked characters (transparent fill, 1-1.35px stroke)
-  const renderHeadlineRows = (isOutlined: boolean) => (
+  // Helper to render headline rows for both Solid (Layer 1) and Outlined (Layer 3)
+  const renderRows = (isOutlined: boolean) => (
     <div
+      ref={isOutlined ? outlineTextRef : solidLayerRef}
       aria-hidden="true"
-      className="flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full"
+      className="flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full will-change-transform"
     >
-      {HEADLINE_LINES.map((line, lineIndex) => (
-        <div
-          key={lineIndex}
-          className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] ${
-            lineIndex === 0
-              ? 'justify-start text-left'
-              : 'justify-end text-right'
-          }`}
-        >
-          {line.words.map((word, wordIndex) => (
-            <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
-              {word.text.split('').map((char, charInWordIndex) => {
-                const globalIndex = word.charIndices[charInWordIndex];
-                const isInterrupted = activeIndices.includes(globalIndex);
+      {HEADLINE_LINES.map((line, lineIndex) => {
+        const isLine1 = lineIndex === 0;
+        const lineRef = isOutlined
+          ? isLine1
+            ? outlineLine1Ref
+            : outlineLine2Ref
+          : isLine1
+          ? solidLine1Ref
+          : solidLine2Ref;
 
-                return (
-                  <span
-                    key={charInWordIndex}
-                    data-char-idx={isOutlined ? undefined : globalIndex}
-                    className="relative inline-block select-none align-baseline leading-none overflow-visible"
-                  >
-                    {/* Red Rectangular Block behind interrupted character (Matching Queen #E40804) */}
-                    {!isOutlined && (
+        return (
+          <div
+            key={lineIndex}
+            ref={lineRef}
+            className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] ${
+              isLine1 ? 'justify-start text-left' : 'justify-end text-right'
+            }`}
+          >
+            {line.words.map((word, wordIndex) => (
+              <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
+                {word.text.split('').map((char, charInWordIndex) => {
+                  const globalIndex = word.charIndices[charInWordIndex];
+                  const isInterrupted = activeIndices.includes(globalIndex);
+
+                  return (
+                    <span
+                      key={charInWordIndex}
+                      data-char-idx={isOutlined ? undefined : globalIndex}
+                      className="relative inline-block select-none align-baseline leading-none overflow-visible"
+                    >
+                      {/* Red Rectangular Block behind interrupted character (Only in Solid Layer 1) */}
+                      {!isOutlined && (
+                        <span
+                          className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#E40804] z-0 pointer-events-none transition-none"
+                          style={{
+                            opacity: isInterrupted ? 1 : 0,
+                            visibility: isInterrupted ? 'visible' : 'hidden',
+                          }}
+                        />
+                      )}
+
+                      {/* Primary Bebas Neue Character */}
                       <span
-                        className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#E40804] z-0 pointer-events-none transition-none"
+                        className="relative z-10 font-bebas transition-none"
                         style={{
-                          opacity: isInterrupted ? 1 : 0,
-                          visibility: isInterrupted ? 'visible' : 'hidden',
+                          visibility: isInterrupted ? 'hidden' : 'visible',
+                          ...(isOutlined
+                            ? {
+                                color: 'transparent',
+                                WebkitTextStroke: 'clamp(1px, 0.12vw, 1.35px) #ffffff',
+                              }
+                            : {
+                                color: '#ffffff',
+                              }),
                         }}
-                      />
-                    )}
+                      >
+                        {char}
+                      </span>
 
-                    {/* Primary Bebas Neue Character */}
-                    <span
-                      className="relative z-10 font-bebas transition-none"
-                      style={{
-                        visibility: isInterrupted ? 'hidden' : 'visible',
-                        ...(isOutlined
-                          ? {
-                              color: 'transparent',
-                              WebkitTextStroke: 'clamp(1px, 0.12vw, 1.35px) #ffffff',
-                            }
-                          : {
-                              color: '#ffffff',
-                            }),
-                      }}
-                    >
-                      {char}
+                      {/* Interrupted Petit Formal Script Character */}
+                      <span
+                        className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal transition-none text-[0.85em] font-normal"
+                        style={{
+                          visibility: isInterrupted ? 'visible' : 'hidden',
+                          ...(isOutlined
+                            ? {
+                                color: 'transparent',
+                                WebkitTextStroke: 'clamp(1px, 0.12vw, 1.25px) #ffffff',
+                              }
+                            : {
+                                color: '#ffffff',
+                              }),
+                        }}
+                      >
+                        {char}
+                      </span>
                     </span>
-
-                    {/* Interrupted Petit Formal Script Character */}
-                    <span
-                      className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal transition-none text-[0.85em] font-normal"
-                      style={{
-                        visibility: isInterrupted ? 'visible' : 'hidden',
-                        ...(isOutlined
-                          ? {
-                              color: 'transparent',
-                              WebkitTextStroke: 'clamp(1px, 0.12vw, 1.25px) #ffffff',
-                            }
-                          : {
-                              color: '#ffffff',
-                            }),
-                      }}
-                    >
-                      {char}
-                    </span>
-                  </span>
-                );
-              })}
-            </span>
-          ))}
-        </div>
-      ))}
+                  );
+                })}
+              </span>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 
   return (
-    <div className="relative select-none w-full">
+    <div ref={containerRef} className="relative select-none w-full">
       {/* Screen-reader accessible semantic heading */}
       <h1 className="sr-only">Digital Designer &amp; Creative Developer</h1>
 
@@ -241,18 +475,20 @@ export default function KineticHeadline() {
       {/* Letters outside queen silhouette remain solid white with red interrupts   */}
       {/* ========================================================================= */}
       <div className="relative z-10">
-        {renderHeadlineRows(false)}
+        {renderRows(false)}
       </div>
 
       {/* ========================================================================= */}
       {/* LAYER 2: Central Red Chess Queen (Middle, z-20)                           */}
-      {/* Increased by ~45% (height: 4.2em) so it towers over both headline lines    */}
+      {/* Height: 4.2em — dominant centerpiece rising through both lines             */}
       {/* ========================================================================= */}
       <div
+        ref={queenWrapperRef}
         className="absolute inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible"
         aria-hidden="true"
       >
         <img
+          ref={queenImgRef}
           src="/queen.png"
           alt=""
           style={{
@@ -261,7 +497,7 @@ export default function KineticHeadline() {
             maxHeight: 'none',
             maxWidth: 'none',
           }}
-          className="object-contain select-none pointer-events-none"
+          className="object-contain select-none pointer-events-none will-change-transform"
           loading="eager"
           decoding="async"
         />
@@ -272,7 +508,8 @@ export default function KineticHeadline() {
       {/* Uses CSS mask-image so only letters intersecting the queen are outlined   */}
       {/* ========================================================================= */}
       <div
-        className="absolute inset-0 pointer-events-none select-none z-30"
+        ref={maskContainerRef}
+        className="absolute inset-0 pointer-events-none select-none z-30 will-change-transform"
         style={{
           WebkitMaskImage: 'url(/queen.png)',
           WebkitMaskPosition: 'center center',
@@ -285,7 +522,7 @@ export default function KineticHeadline() {
         }}
         aria-hidden="true"
       >
-        {renderHeadlineRows(true)}
+        {renderRows(true)}
       </div>
     </div>
   );
