@@ -1,0 +1,37 @@
+/**
+ * FOLIO 26 — Typography & Font Faces
+ * Custom brand fonts:
+ * - Holiday: Handwritten signature script (alphArt)
+ * - Moara: Primary display & editorial typography (Limitype)
+ * - Citadel: Experimental alternate geometric display (Tobias Frere-Jones)
+ */
+
+@font-face {
+  font-family: 'Holiday';
+  src:
+    url('/fonts/holiday/holiday.woff2') format('woff2'),
+    url('/fonts/holiday/holiday.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Moara';
+  src:
+    url('/fonts/moara/moara.woff2') format('woff2'),
+    url('/fonts/moara/moara.otf') format('opentype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Citadel';
+  src:
+    url('/fonts/citadel/citadel.woff2') format('woff2'),
+    url('/fonts/citadel/citadel.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
