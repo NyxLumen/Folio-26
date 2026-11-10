@@ -12,15 +12,15 @@ export default function Hero() {
       <Navigation />
 
       {/* Massive Dominant Editorial Centerpiece — Centered in Viewport with Asymmetric Off-Center Lines */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-20 pb-12 w-full max-w-[100vw]">
-        {/* Dominant Headline scaled to Bebas Neue condensed proportions */}
-        <div className="text-[12.5vw] sm:text-[11.8vw] md:text-[10.8vw] lg:text-[10.2vw] xl:text-[9.8vw] font-normal tracking-tight w-full">
+      <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-16 sm:pt-20 md:pt-22 pb-4 sm:pb-6 w-full max-w-[100vw]">
+        {/* Dominant Headline bumped up to ~250px on desktop with matched responsive ramp */}
+        <div className="text-[13vw] sm:text-[14vw] md:text-[15vw] lg:text-[16vw] xl:text-[235px] 2xl:text-[250px] font-normal tracking-tight w-full">
           <KineticHeadline />
         </div>
 
         {/* Supporting Editorial Statement centered with generous negative space */}
-        <div className="max-w-xl mx-auto text-center mt-8 sm:mt-12 md:mt-16">
-          <p className="text-sm sm:text-base md:text-lg font-light text-muted/80 leading-relaxed font-sans">
+        <div className="max-w-xl mx-auto text-center mt-3 sm:mt-4 md:mt-5">
+          <p className="text-xs sm:text-sm md:text-base font-light text-muted/80 leading-relaxed font-sans">
             I build brands, digital experiences and visual worlds.
           </p>
         </div>

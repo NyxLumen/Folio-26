@@ -92,11 +92,11 @@ export default function KineticHeadline() {
       <h1 className="sr-only">Digital Designer &amp; Creative Developer</h1>
 
       {/* Visual editorial kinetic headline commanding the viewport */}
-      <div aria-hidden="true" className="flex flex-col space-y-1 sm:space-y-3 md:space-y-4 w-full">
+      <div aria-hidden="true" className="flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full">
         {HEADLINE_LINES.map((line, lineIndex) => (
           <div
             key={lineIndex}
-            className={`w-full flex flex-wrap items-baseline gap-x-[0.18em] tracking-tight leading-[0.9] text-white ${
+            className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] text-white ${
               lineIndex === 0
                 ? 'justify-start text-left'
                 : 'justify-end text-right'
