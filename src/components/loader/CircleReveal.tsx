@@ -10,37 +10,41 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const whiteCircleRef = useRef<HTMLDivElement>(null);
   const blackCircleRef = useRef<HTMLDivElement>(null);
-  const signatureRef = useRef<HTMLDivElement>(null);
+  const signatureWrapRef = useRef<HTMLDivElement>(null);
 
-  const [circleDiameter, setCircleDiameter] = useState(3200);
+  const [circleDiameter, setCircleDiameter] = useState(3600);
   const [isFinished, setIsFinished] = useState(false);
   const animationTriggeredRef = useRef(false);
 
-  // Compute oversized circle diameter exceeding the viewport diagonal with 35% safety margin
-  const updateCircleSize = useCallback(() => {
+  // Calculate oversized circle diameter anchored at bottom corners
+  // Must reach the diagonally opposite corner with ample margin
+  const updateCircleGeometry = useCallback(() => {
     if (typeof window === 'undefined') return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const diagonal = Math.sqrt(w * w + h * h);
-    // Diameter guarantees edges are far outside the viewport in all aspect ratios
-    const diameter = Math.ceil(diagonal * 1.35);
+
+    // Farthest distance from bottom corners to top opposite corners
+    const dx = 0.95 * w;
+    const dy = 1.05 * h;
+    const radius = Math.sqrt(dx * dx + dy * dy);
+    // Diameter = 2 * radius with 25% safety margin so circle edges stay completely out of view initially
+    const diameter = Math.ceil(radius * 2.5);
     setCircleDiameter(diameter);
   }, []);
 
   useEffect(() => {
-    updateCircleSize();
-    window.addEventListener('resize', updateCircleSize);
+    updateCircleGeometry();
+    window.addEventListener('resize', updateCircleGeometry);
 
-    // Prevent scrolling while loader is active
     document.body.style.overflow = 'hidden';
 
     return () => {
-      window.removeEventListener('resize', updateCircleSize);
+      window.removeEventListener('resize', updateCircleGeometry);
       document.body.style.overflow = '';
     };
-  }, [updateCircleSize]);
+  }, [updateCircleGeometry]);
 
-  // Handler invoked when the handwritten signature finishes drawing
+  // Invoked when handwritten signature concludes
   const handleSignatureDone = useCallback(() => {
     if (animationTriggeredRef.current) return;
     animationTriggeredRef.current = true;
@@ -56,7 +60,7 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
 
     const whiteCircle = whiteCircleRef.current;
     const blackCircle = blackCircleRef.current;
-    const signature = signatureRef.current;
+    const signature = signatureWrapRef.current;
     const container = containerRef.current;
 
     if (!whiteCircle || !blackCircle || !signature || !container) {
@@ -66,7 +70,6 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
       return;
     }
 
-    // GSAP context for strict cleanup and React Strict Mode safety
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: () => {
@@ -76,37 +79,65 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
         },
       });
 
-      // STEP A: Brief hold on completed signature, then soft fade & subtle shrink
+      // 1. Brief holding beat on complete signature
       tl.to({}, { duration: 0.35 });
-      tl.to(signature, {
-        opacity: 0,
-        scale: 0.94,
-        duration: 0.32,
-        ease: 'power2.in',
-      });
 
-      // STEP B: Black circle contracts rapidly towards the center, exposing the white circle
+      // 2. Black circle contracts towards bottom-left anchor (revealing white surface underneath)
+      // The signature is carried into the collapsing bottom-left motion naturally
+      tl.to(
+        signature,
+        {
+          x: -60,
+          y: 40,
+          scale: 0.9,
+          opacity: 0,
+          duration: 0.48,
+          ease: 'power2.in',
+        },
+        'contract-bl'
+      );
+
       tl.to(
         blackCircle,
         {
           scale: 0,
-          duration: 0.82,
+          duration: 0.92,
           ease: 'power3.inOut',
           transformOrigin: '50% 50%',
         },
-        '-=0.08'
+        'contract-bl'
       );
 
-      // STEP C: White circle contracts immediately after, exposing the dark homepage beneath
+      // Fade out black circle at the tail end to avoid subpixel edges
+      tl.to(
+        blackCircle,
+        {
+          opacity: 0,
+          duration: 0.1,
+        },
+        'contract-bl+=0.85'
+      );
+
+      // 3. White circle contracts towards bottom-right anchor (revealing the dark homepage beneath)
       tl.to(
         whiteCircle,
         {
           scale: 0,
-          duration: 0.84,
-          ease: 'power3.inOut',
+          duration: 0.96,
+          ease: 'expo.inOut',
           transformOrigin: '50% 50%',
         },
-        '-=0.52'
+        '-=0.48'
+      );
+
+      // Fade out white circle at the tail end to avoid subpixel edges
+      tl.to(
+        whiteCircle,
+        {
+          opacity: 0,
+          duration: 0.1,
+        },
+        '-=0.1'
       );
     }, containerRef);
 
@@ -123,31 +154,35 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
       className="fixed inset-0 z-50 overflow-hidden pointer-events-auto select-none bg-transparent"
       aria-hidden="true"
     >
-      {/* LAYER 2: Oversized White Circle */}
+      {/* LAYER 2: Oversized White Circle positioned toward Bottom-Right */}
       <div
         ref={whiteCircleRef}
-        className="absolute top-1/2 left-1/2 rounded-full bg-white will-change-transform pointer-events-none"
+        className="absolute rounded-full bg-white will-change-transform pointer-events-none"
         style={{
           width: `${circleDiameter}px`,
           height: `${circleDiameter}px`,
-          transform: 'translate(-50%, -50%) scale(1)',
+          right: '5%',
+          bottom: '-5%',
+          transform: 'translate(50%, 50%) scale(1)',
         }}
       />
 
-      {/* LAYER 3: Oversized Black Circle */}
+      {/* LAYER 3: Oversized Black Circle positioned toward Bottom-Left */}
       <div
         ref={blackCircleRef}
-        className="absolute top-1/2 left-1/2 rounded-full bg-[#090909] will-change-transform pointer-events-none"
+        className="absolute rounded-full bg-[#090909] will-change-transform pointer-events-none"
         style={{
           width: `${circleDiameter}px`,
           height: `${circleDiameter}px`,
-          transform: 'translate(-50%, -50%) scale(1)',
+          left: '5%',
+          bottom: '-5%',
+          transform: 'translate(-50%, 50%) scale(1)',
         }}
       />
 
-      {/* LAYER 4: White Signature positioned centrally on top of black circle */}
+      {/* LAYER 4: Signature positioned on top of the black circle */}
       <div
-        ref={signatureRef}
+        ref={signatureWrapRef}
         className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none will-change-transform"
       >
         <SignatureLoader onSignatureDone={handleSignatureDone} />

@@ -44,7 +44,6 @@ export default function KineticHeadline() {
   const patternIndexRef = useRef(0);
 
   useEffect(() => {
-    // Respect prefers-reduced-motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
@@ -77,7 +76,7 @@ export default function KineticHeadline() {
     };
 
     // Initial delay so the hero settles after loader reveal
-    timeoutRef.current = window.setTimeout(scheduleNext, 1800);
+    timeoutRef.current = window.setTimeout(scheduleNext, 2000);
 
     return () => {
       isMounted = false;
@@ -88,19 +87,19 @@ export default function KineticHeadline() {
   }, []);
 
   return (
-    <div className="relative select-none">
+    <div className="relative select-none w-full">
       {/* Screen-reader accessible semantic heading */}
       <h1 className="sr-only">Digital Designer &amp; Creative Developer</h1>
 
-      {/* Visual editorial kinetic headline */}
-      <div aria-hidden="true" className="flex flex-col space-y-2 md:space-y-4">
+      {/* Visual editorial kinetic headline commanding the viewport */}
+      <div aria-hidden="true" className="flex flex-col space-y-1 sm:space-y-2 md:space-y-4">
         {HEADLINE_LINES.map((line, lineIndex) => (
           <div
             key={lineIndex}
-            className="flex flex-wrap items-baseline gap-x-[0.3em] md:gap-x-[0.35em] tracking-tight leading-[0.92] text-white"
+            className="flex flex-wrap items-baseline gap-x-[0.25em] tracking-tight leading-[0.84] text-white"
           >
             {line.words.map((word, wordIndex) => (
-              <span key={wordIndex} className="inline-flex items-baseline">
+              <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
                 {word.text.split('').map((char, charInWordIndex) => {
                   const globalIndex = word.charIndices[charInWordIndex];
                   const isInterrupted = activeIndices.includes(globalIndex);
@@ -112,7 +111,7 @@ export default function KineticHeadline() {
                     >
                       {/* Red Rectangular Block behind interrupted character */}
                       <span
-                        className="absolute -top-[0.12em] -bottom-[0.14em] -left-[0.08em] -right-[0.08em] bg-accent z-0 pointer-events-none transition-none"
+                        className="absolute -top-[0.1em] -bottom-[0.14em] -left-[0.06em] -right-[0.06em] bg-accent z-0 pointer-events-none transition-none"
                         style={{
                           opacity: isInterrupted ? 1 : 0,
                           visibility: isInterrupted ? 'visible' : 'hidden',

@@ -16,23 +16,22 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-10 md:px-14 py-6 md:py-8 flex items-center justify-between">
-      {/* Brand Identity */}
+    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 md:px-16 py-6 md:py-8 flex items-center justify-between">
+      {/* Brand Identity in Holiday handwritten signature typography */}
       <a
         href="#"
-        className="font-moara text-sm sm:text-base tracking-[0.2em] text-white hover:text-accent transition-colors duration-200 select-none group"
+        className="font-holiday text-2xl sm:text-3xl md:text-[2.15rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide"
       >
-        <span>ADITYA SHARMA</span>
-        <sup className="text-[9px] font-sans ml-1 text-muted group-hover:text-accent transition-colors">®</sup>
+        Aditya Sharma
       </a>
 
-      {/* Desktop Navigation Links */}
-      <div className="hidden md:flex items-center gap-10">
+      {/* Desktop Navigation Links in Holiday script */}
+      <div className="hidden md:flex items-center gap-10 lg:gap-14">
         {NAV_LINKS.map((link) => (
           <a
             key={link.label}
             href={link.href}
-            className="text-xs uppercase tracking-[0.25em] text-muted hover:text-white transition-colors duration-200 font-mono relative py-1"
+            className="font-holiday text-xl lg:text-2xl text-muted hover:text-white transition-colors duration-200 relative py-1 tracking-wide"
           >
             {link.label}
           </a>
@@ -47,27 +46,27 @@ export default function Navigation() {
         aria-label="Toggle navigation menu"
         aria-expanded={mobileMenuOpen}
       >
-        {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-[72px] bg-background/95 backdrop-blur-md z-50 p-8 flex flex-col justify-between border-t border-border">
-          <div className="flex flex-col space-y-6 pt-6">
+        <div className="md:hidden fixed inset-0 top-[76px] bg-background/95 backdrop-blur-md z-50 p-8 flex flex-col justify-between border-t border-border">
+          <div className="flex flex-col space-y-8 pt-8">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-xl font-moara tracking-[0.2em] uppercase text-white hover:text-accent transition-colors"
+                className="font-holiday text-4xl text-white hover:text-accent transition-colors tracking-wide"
               >
                 {link.label}
               </a>
             ))}
           </div>
-          <div className="text-xs font-mono text-muted border-t border-border pt-6">
-            <p>ADITYA SHARMA®</p>
-            <p className="mt-1">FOLIO 26 — All Rights Reserved</p>
+          <div className="text-xs font-mono text-muted/60 border-t border-border pt-6">
+            <span className="font-holiday text-lg text-white block mb-1">Aditya Sharma</span>
+            <span>FOLIO 26</span>
           </div>
         </div>
       )}
