@@ -1,10 +1,20 @@
 /**
  * FOLIO 26 — Typography & Font Faces
  * Custom brand fonts:
+ * - Lastoria: Signature script font
  * - Holiday: Handwritten signature script (alphArt)
  * - Moara: Primary display & editorial typography (Limitype)
  * - Citadel: Experimental alternate geometric display (Tobias Frere-Jones)
+ * - Roboto: Clean modern secondary sans-serif (Google Fonts)
  */
+
+@font-face {
+  font-family: 'Lastoria';
+  src: url('/fonts/Lastoria/LastoriaBoldRegular.otf') format('opentype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: 'Holiday';

@@ -16,22 +16,22 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 md:px-16 py-6 md:py-8 flex items-center justify-between">
-      {/* Brand Identity in Holiday handwritten signature typography */}
+    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 md:px-16 py-7 md:py-9 flex items-center justify-between">
+      {/* Brand Identity in Lastoria signature typography */}
       <a
         href="#"
-        className="font-holiday text-2xl sm:text-3xl md:text-[2.15rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide"
+        className="font-lastoria text-2xl sm:text-3xl md:text-[2.15rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide inline-block pt-1"
       >
         Aditya Sharma
       </a>
 
-      {/* Desktop Navigation Links in Holiday script */}
+      {/* Desktop Navigation Links in Google Roboto */}
       <div className="hidden md:flex items-center gap-10 lg:gap-14">
         {NAV_LINKS.map((link) => (
           <a
             key={link.label}
             href={link.href}
-            className="font-holiday text-xl lg:text-2xl text-muted hover:text-white transition-colors duration-200 relative py-1 tracking-wide"
+            className="font-roboto text-sm lg:text-[15px] font-medium tracking-[0.06em] text-muted hover:text-white transition-colors duration-200 relative py-1"
           >
             {link.label}
           </a>
@@ -58,14 +58,14 @@ export default function Navigation() {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="font-holiday text-4xl text-white hover:text-accent transition-colors tracking-wide"
+                className="font-roboto text-2xl font-medium tracking-wide text-white hover:text-accent transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </div>
           <div className="text-xs font-mono text-muted/60 border-t border-border pt-6">
-            <span className="font-holiday text-lg text-white block mb-1">Aditya Sharma</span>
+            <span className="font-lastoria text-lg text-white block mb-1">Aditya Sharma</span>
             <span>FOLIO 26</span>
           </div>
         </div>
