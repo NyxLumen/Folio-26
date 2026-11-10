@@ -16,11 +16,11 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 md:px-16 py-7 md:py-9 flex items-center justify-between">
+    <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 md:px-16 py-6 md:py-8 flex items-center justify-between">
       {/* Brand Identity in Lastoria signature typography */}
       <a
         href="#"
-        className="font-lastoria text-2xl sm:text-3xl md:text-[2.15rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide inline-block pt-1"
+        className="font-lastoria text-sm sm:text-base md:text-[1.15rem] text-white hover:text-accent transition-colors duration-200 select-none tracking-wide inline-block"
       >
         Aditya Sharma
       </a>
