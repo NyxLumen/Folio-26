@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 interface HeadlineWord {
   text: string;
@@ -26,65 +26,103 @@ const HEADLINE_LINES: HeadlineLine[] = [
   },
 ];
 
-// Curated interruption patterns: [character indices, hold time ms, pause after ms]
-const INTERRUPTION_CHOREOGRAPHY: { indices: number[]; holdMs: number; pauseMs: number }[] = [
-  { indices: [2], holdMs: 220, pauseMs: 2800 }, // 'G' in DIGITAL
-  { indices: [10], holdMs: 240, pauseMs: 3400 }, // 'I' in DESIGNER
-  { indices: [20, 21], holdMs: 260, pauseMs: 2400 }, // 'TI' in CREATIVE
-  { indices: [0], holdMs: 200, pauseMs: 3800 }, // 'D' in DIGITAL
-  { indices: [29], holdMs: 240, pauseMs: 2900 }, // 'O' in DEVELOPER
-  { indices: [15], holdMs: 220, pauseMs: 3200 }, // '&'
-  { indices: [8, 9], holdMs: 250, pauseMs: 2600 }, // 'ES' in DESIGNER
-  { indices: [26], holdMs: 210, pauseMs: 3600 }, // 'V' in DEVELOPER
-];
+// Flattened word and character references for dynamic random selection
+const ALL_WORDS = HEADLINE_LINES.flatMap((line) => line.words);
+const ALL_CHAR_INDICES = ALL_WORDS.flatMap((w) => w.charIndices);
+
+function getRandomIndices(exclude: number[] = []): number[] {
+  const candidates = ALL_CHAR_INDICES.filter((idx) => !exclude.includes(idx));
+  if (candidates.length === 0) return [ALL_CHAR_INDICES[0]];
+  const primary = candidates[Math.floor(Math.random() * candidates.length)];
+
+  // 15% chance to pair with adjacent character in the same word
+  if (Math.random() < 0.15) {
+    const parentWord = ALL_WORDS.find((w) => w.charIndices.includes(primary));
+    if (parentWord) {
+      const idxInWord = parentWord.charIndices.indexOf(primary);
+      const nextIdx = parentWord.charIndices[idxInWord + 1];
+      if (nextIdx !== undefined && !exclude.includes(nextIdx)) {
+        return [primary, nextIdx];
+      }
+    }
+  }
+
+  return [primary];
+}
 
 export default function KineticHeadline() {
-  const [activeIndices, setActiveIndices] = useState<number[]>([]);
-  const timeoutRef = useRef<number | null>(null);
-  const patternIndexRef = useRef(0);
+  const [streamA, setStreamA] = useState<number[]>([]);
+  const [streamB, setStreamB] = useState<number[]>([]);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
     let isMounted = true;
+    const timeouts: number[] = [];
 
-    const scheduleNext = () => {
+    const currentARef = { current: [] as number[] };
+    const currentBRef = { current: [] as number[] };
+
+    // Asynchronous Stream 1: Random letter interruptions with ~0.7s hold and variable 1.3s - 1.5s interval
+    const runStreamA = () => {
       if (!isMounted) return;
+      const pauseMs = 1300 + Math.random() * 200; // variable 1.3s - 1.5s before next one
+      const holdMs = 700; // 0.7s hold
 
-      const pattern = INTERRUPTION_CHOREOGRAPHY[patternIndexRef.current];
-      patternIndexRef.current = (patternIndexRef.current + 1) % INTERRUPTION_CHOREOGRAPHY.length;
-
-      // Variable pause before triggering font interruption
-      timeoutRef.current = window.setTimeout(() => {
+      const t1 = window.setTimeout(() => {
         if (!isMounted) return;
+        const picked = getRandomIndices(currentBRef.current);
+        currentARef.current = picked;
+        setStreamA(picked);
 
-        // Abruptly switch to Citadel with red block
-        setActiveIndices(pattern.indices);
-
-        // Hold briefly
-        timeoutRef.current = window.setTimeout(() => {
+        const t2 = window.setTimeout(() => {
           if (!isMounted) return;
-
-          // Abruptly return to normal Moara state
-          setActiveIndices([]);
-
-          // Schedule next interruption
-          scheduleNext();
-        }, pattern.holdMs);
-      }, pattern.pauseMs);
+          currentARef.current = [];
+          setStreamA([]);
+          runStreamA();
+        }, holdMs);
+        timeouts.push(t2);
+      }, pauseMs);
+      timeouts.push(t1);
     };
 
-    // Initial delay so the hero settles after loader reveal
-    timeoutRef.current = window.setTimeout(scheduleNext, 2000);
+    // Asynchronous Stream 2: Independent concurrent interruptions with ~0.7s hold and variable 1.3s - 1.5s interval
+    const runStreamB = () => {
+      if (!isMounted) return;
+      const pauseMs = 1300 + Math.random() * 200; // variable 1.3s - 1.5s before next one
+      const holdMs = 700; // 0.7s hold
+
+      const t1 = window.setTimeout(() => {
+        if (!isMounted) return;
+        const picked = getRandomIndices(currentARef.current);
+        currentBRef.current = picked;
+        setStreamB(picked);
+
+        const t2 = window.setTimeout(() => {
+          if (!isMounted) return;
+          currentBRef.current = [];
+          setStreamB([]);
+          runStreamB();
+        }, holdMs);
+        timeouts.push(t2);
+      }, pauseMs);
+      timeouts.push(t1);
+    };
+
+    // Initial staggered launch so they begin at different beats after loader settles
+    const startA = window.setTimeout(runStreamA, 1200);
+    const startB = window.setTimeout(runStreamB, 1950);
+    timeouts.push(startA, startB);
 
     return () => {
       isMounted = false;
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
+      timeouts.forEach((id) => clearTimeout(id));
     };
   }, []);
+
+  // Union of active indices from both asynchronous streams
+  const activeIndices = [...new Set([...streamA, ...streamB])];
 
   return (
     <div className="relative select-none w-full">
