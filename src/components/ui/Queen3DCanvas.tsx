@@ -11,10 +11,11 @@ interface Queen3DCanvasProps {
   style?: React.CSSProperties;
   onReady?: () => void;
   interactive?: boolean;
+  children?: React.ReactNode;
 }
 
 export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps>(
-  function Queen3DCanvas({ className = '', style = {}, onReady, interactive = true }, forwardedRef) {
+  function Queen3DCanvas({ className = '', style = {}, onReady, interactive = true, children }, forwardedRef) {
     const internalRef = useRef<HTMLDivElement>(null);
     const containerRef = (forwardedRef as React.RefObject<HTMLDivElement>) || internalRef;
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -149,10 +150,6 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         sheenRoughness: 0.18,
         bumpMap: bumpTexture,
         bumpScale: 0.0012,
-        transmission: 0.03,
-        thickness: 0.35,
-        attenuationColor: new THREE.Color('#E00025'),
-        attenuationDistance: 0.6,
         envMapIntensity: 1.2,
       });
 
@@ -230,21 +227,17 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
           // 1. Slow, elegant horizontal spin from one side to the other (~23° sweep)
           const spinY = Math.sin(idleAngle * 0.45) * 0.40;
 
-          // 2. Circular / orbital floating path in X and Y
-          const orbitX = Math.cos(idleAngle * 0.65) * 0.055;
-          const orbitY = Math.sin(idleAngle * 0.65) * 0.075;
-
-          // 3. Gentle harmonic pitch and roll tilts linked to circular orbit
+          // 2. Gentle harmonic pitch and roll tilts linked to circular idle cadence
           const tiltX = Math.cos(idleAngle * 0.65) * 0.035;
           const tiltZ = -Math.sin(idleAngle * 0.65) * 0.025;
 
-          // Apply combined transforms: mouse parallax + slow horizontal spin + circular orbit
+          // Apply combined 3D rotations: mouse parallax + slow horizontal spin + harmonic tilt
           queenGroup.rotation.y = mouse.x * 0.28 + spinY;
           queenGroup.rotation.x = -mouse.y * 0.16 + tiltX;
           queenGroup.rotation.z = -mouse.x * 0.08 + tiltZ;
 
-          queenGroup.position.x = orbitX + mouse.x * 0.06;
-          queenGroup.position.y = orbitY - mouse.y * 0.05;
+          // Keep 3D piece centered in canvas for 100% pixel-perfect mask alignment
+          queenGroup.position.set(0, 0, 0);
         }
 
         renderer.render(scene, camera);
@@ -281,6 +274,7 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
           ref={canvasRef}
           className="w-full h-full object-contain pointer-events-none select-none block"
         />
+        {children}
       </div>
     );
   }

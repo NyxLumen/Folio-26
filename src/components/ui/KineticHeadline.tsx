@@ -84,7 +84,6 @@ export default function KineticHeadline({
 
   // Timeline reference & play gate
   const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const playedRef = useRef(false);
   const loaderCompleteRef = useRef(loaderComplete);
   loaderCompleteRef.current = loaderComplete;
 
@@ -117,8 +116,7 @@ export default function KineticHeadline({
         const viewportCenterY = window.innerHeight / 2;
         gsap.set(queenWrapperRef.current, { y: heroCenterY - viewportCenterY });
       }
-      if (tlRef.current && !playedRef.current) {
-        playedRef.current = true;
+      if (tlRef.current) {
         tlRef.current.play();
       }
     }
@@ -212,19 +210,14 @@ export default function KineticHeadline({
         solidLayerRef.current.style.transform = `translate3d(${headX.toFixed(2)}px, ${headY.toFixed(2)}px, 0)`;
       }
 
-      // 2. Inner Queen image receives ONLY entrance + organic idle + parallax
+      // 2. Inner Queen frame receives entrance + organic idle + parallax
       if (queenImgRef.current) {
         queenImgRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${queenY.toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
       }
 
-      // 3. Mask container mirrors Queen transform in 100% lockstep
-      if (maskContainerRef.current) {
-        maskContainerRef.current.style.transform = `translate3d(${queenX.toFixed(2)}px, ${queenY.toFixed(2)}px, 0) rotate(${curRot.toFixed(3)}deg)`;
-      }
-
-      // 4. Outlined text inside mask counter-transforms so its net screen coordinates match headX, headY
+      // 3. Outlined text inside Queen's mask counter-transforms so its screen coordinates lock to solidLayerRef
       if (outlineTextRef.current) {
-        outlineTextRef.current.style.transform = `rotate(${(-curRot).toFixed(3)}deg) translate3d(${(-queenX + headX).toFixed(2)}px, ${(-queenY + headY).toFixed(2)}px, 0)`;
+        outlineTextRef.current.style.transform = `translate(-50%, -50%) rotate(${(-curRot).toFixed(3)}deg) translate3d(${(-queenX + headX).toFixed(2)}px, ${(-queenY + headY).toFixed(2)}px, 0)`;
       }
     };
 
@@ -241,6 +234,9 @@ export default function KineticHeadline({
       if (!queenWrapperRef.current) return;
       const deltaY = calculateStartDeltaY();
       gsap.set(queenWrapperRef.current, { y: deltaY, scale: 1.0, opacity: 1 });
+      if (outlineTextRef.current && containerRef.current) {
+        outlineTextRef.current.style.width = `${containerRef.current.clientWidth}px`;
+      }
     };
 
     // Register queen with SharedQueenContext
@@ -418,16 +414,13 @@ export default function KineticHeadline({
       tlRef.current = tl;
 
       // Handle immediate playback if loader already completed
-      if (loaderCompleteRef.current && !playedRef.current) {
-        playedRef.current = true;
+      if (loaderCompleteRef.current) {
         tl.play();
       } else if (loaderCompleteRef.current === undefined) {
         // Fallback polling only if loaderComplete prop is not explicitly passed
         const checkAndPlay = () => {
-          if (playedRef.current) return;
           const loader = document.querySelector('.fixed.inset-0.z-50');
           if (!loader) {
-            playedRef.current = true;
             tl.play();
           } else {
             rafId = requestAnimationFrame(checkAndPlay);
@@ -555,9 +548,8 @@ export default function KineticHeadline({
       </div>
 
       {/* ========================================================================= */}
-      {/* LAYER 2: Central Red Chess Queen (Middle, z-20)                           */}
-      {/* Outer positioning wrapper: controls shared transition across sections      */}
-      {/* Inner queen image: retains entrance animation & organic idle buoyancy     */}
+      {/* LAYER 2 & 3: Co-located 3D Queen (z-20) and Outlined Masked Text (z-30)   */}
+      {/* Positioned directly in the Queen frame for 100% exact alignment on all screens */}
       {/* ========================================================================= */}
       <div
         ref={queenWrapperRef}
@@ -573,29 +565,34 @@ export default function KineticHeadline({
             maxWidth: 'none',
           }}
           className="select-none pointer-events-none will-change-transform"
-        />
-      </div>
-
-      {/* ========================================================================= */}
-      {/* LAYER 3: Outlined Headline Typography Masked by Queen Silhouette (Top, z-30)*/}
-      {/* Uses CSS mask-image so only letters intersecting the queen are outlined   */}
-      {/* ========================================================================= */}
-      <div
-        ref={maskContainerRef}
-        className="absolute inset-0 pointer-events-none select-none z-30 will-change-transform"
-        style={{
-          WebkitMaskImage: 'url(/queen.png)',
-          WebkitMaskPosition: 'center center',
-          WebkitMaskSize: 'auto 4.2em',
-          WebkitMaskRepeat: 'no-repeat',
-          maskImage: 'url(/queen.png)',
-          maskPosition: 'center center',
-          maskSize: 'auto 4.2em',
-          maskRepeat: 'no-repeat',
-        }}
-        aria-hidden="true"
-      >
-        {renderRows(true)}
+        >
+          {/* LAYER 3: Outlined Headline Typography Masked by Queen Silhouette (Top, z-30) */}
+          <div
+            ref={maskContainerRef}
+            className="absolute inset-0 pointer-events-none select-none z-30 overflow-hidden"
+            style={{
+              WebkitMaskImage: 'url(/queen.png)',
+              WebkitMaskPosition: 'center center',
+              WebkitMaskSize: '100% 100%',
+              WebkitMaskRepeat: 'no-repeat',
+              maskImage: 'url(/queen.png)',
+              maskPosition: 'center center',
+              maskSize: '100% 100%',
+              maskRepeat: 'no-repeat',
+            }}
+          >
+            <div
+              ref={outlineTextRef}
+              className="absolute left-1/2 top-1/2 pointer-events-none select-none will-change-transform"
+              style={{
+                width: containerRef.current ? `${containerRef.current.clientWidth}px` : '90vw',
+                transform: 'translate(-50%, -50%)',
+              }}
+            >
+              {renderRows(true)}
+            </div>
+          </div>
+        </Queen3DCanvas>
       </div>
     </div>
   );
