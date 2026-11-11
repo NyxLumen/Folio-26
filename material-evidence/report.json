@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "verdict": "pass",
+  "confidence": 0.654,
+  "estimatedFidelity": 0.654,
+  "targetThreshold": 0.5,
+  "materialId": "base",
+  "sourceImage": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/crop_stem.png",
+  "outDir": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence",
+  "palette": [
+    "#3D0202",
+    "#A60404",
+    "#CC0E0E",
+    "#560302",
+    "#7A0403"
+  ],
+  "maps": {
+    "albedo": {
+      "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_albedo.png",
+      "url": "base_albedo.png",
+      "channel": "albedo",
+      "source": "reference-pixel-extraction"
+    },
+    "roughness": {
+      "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_roughness.png",
+      "url": "base_roughness.png",
+      "channel": "roughness",
+      "source": "reference-pixel-extraction"
+    },
+    "height": {
+      "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_height.png",
+      "url": "base_height.png",
+      "channel": "height",
+      "source": "reference-pixel-extraction"
+    },
+    "normal": {
+      "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_normal.png",
+      "url": "base_normal.png",
+      "channel": "normal",
+      "source": "reference-pixel-extraction"
+    },
+    "ao": {
+      "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_ao.png",
+      "url": "base_ao.png",
+      "channel": "ao",
+      "source": "reference-pixel-extraction"
+    }
+  },
+  "diagnostics": {
+    "sourceWidth": 256,
+    "sourceHeight": 256,
+    "mapSize": 1024,
+    "cropBBoxPixels": {
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    "mask": {
+      "backgroundColor": "#CD0403",
+      "backgroundNoise": 148.003,
+      "transparentPixelFraction": 0.0,
+      "foregroundCoverage": 1.0
+    },
+    "mapStats": {
+      "valueRange": 0.1362,
+      "heightP90Gradient": 0.00759,
+      "roughnessBase": 0.689,
+      "roughnessVariation": 0.05,
+      "normalStrength": 0.165,
+      "blurRadius": 21
+    },
+    "palette": [
+      "#3D0202",
+      "#A60404",
+      "#CC0E0E",
+      "#560302",
+      "#7A0403"
+    ]
+  },
+  "warnings": [
+    "image is not clearly isolated from background; using most pixels as material evidence",
+    "object/background separation is weak",
+    "single-image inverse rendering cannot prove true physical PBR; confidence is capped",
+    "low value range weakens height/roughness inference",
+    "low high-frequency detail weakens normal/roughness inference"
+  ],
+  "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+}

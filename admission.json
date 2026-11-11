@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/public/queen.png",
+    "width": 2172,
+    "height": 2896,
+    "foregroundCoverage": 0.2297,
+    "largestComponentFraction": 1.0,
+    "pHash": 18283118827955486976,
+    "duplicateOfHash": null
+  }
+}

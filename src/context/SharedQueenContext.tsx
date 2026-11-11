@@ -2,7 +2,7 @@ import React, { createContext, useContext, useRef, useState, useCallback } from 
 
 export interface SharedQueenRefs {
   wrapper: HTMLDivElement | null;
-  img: HTMLImageElement | null;
+  img: HTMLElement | null;
   container: HTMLDivElement | null;
   solidLayer: HTMLDivElement | null;
   maskContainer: HTMLDivElement | null;

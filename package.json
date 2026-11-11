@@ -10,12 +10,14 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@types/three": "^0.187.0",
     "framer-motion": "^14.11.1",
     "gsap": "^3.12.7",
     "lucide-react": "^1.16.0",
     "opentype.js": "^2.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

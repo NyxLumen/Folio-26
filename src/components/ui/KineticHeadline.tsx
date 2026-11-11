@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { gsap } from '@/lib/gsap';
 import { useSharedQueen } from '@/context/SharedQueenContext';
+import Queen3DCanvas from './Queen3DCanvas';
 
 interface HeadlineWord {
   text: string;
@@ -70,7 +71,7 @@ export default function KineticHeadline({
   const solidLayerRef = useRef<HTMLDivElement>(null);
 
   const queenWrapperRef = useRef<HTMLDivElement>(null);
-  const queenImgRef = useRef<HTMLImageElement>(null);
+  const queenImgRef = useRef<HTMLDivElement>(null);
 
   const maskContainerRef = useRef<HTMLDivElement>(null);
   const outlineTextRef = useRef<HTMLDivElement>(null);
@@ -563,19 +564,15 @@ export default function KineticHeadline({
         className="fixed inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible will-change-transform"
         aria-hidden="true"
       >
-        <img
+        <Queen3DCanvas
           ref={queenImgRef}
-          src="/queen.png"
-          alt=""
           style={{
             height: '4.2em',
-            width: 'auto',
+            width: 'calc(4.2em * 0.75)',
             maxHeight: 'none',
             maxWidth: 'none',
           }}
-          className="object-contain select-none pointer-events-none will-change-transform"
-          loading="eager"
-          decoding="async"
+          className="select-none pointer-events-none will-change-transform"
         />
       </div>
 

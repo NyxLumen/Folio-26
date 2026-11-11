@@ -1,0 +1,12 @@
+{
+  "model": "HeroQueenPiece",
+  "parts": [
+    {"name": "root", "kind": "part", "module": "body", "triangles": 3840},
+    {"name": "queen-finial", "kind": "part", "module": "accessory", "triangles": 1280},
+    {"name": "queen-collar", "kind": "part", "module": "connector", "triangles": 1536},
+    {"name": "queen-crown-coronet", "kind": "part", "module": "accessory", "triangles": 1152},
+    {"name": "queen-pedestal-base", "kind": "part", "module": "support", "triangles": 1536}
+  ],
+  "unnamedMeshes": 0,
+  "integralMeshes": 5
+}

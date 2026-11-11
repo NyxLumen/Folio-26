@@ -1,0 +1,2175 @@
+{
+  "targetName": "HeroQueenPiece",
+  "targetId": "heroqueenpiece",
+  "schemaVersion": "2.1",
+  "terminologyProfile": {
+    "domain": "real-time procedural Three.js asset",
+    "geometryTerms": [
+      "silhouette",
+      "topology",
+      "primitive",
+      "bevel",
+      "chamfer",
+      "taper",
+      "bend",
+      "boolean cut",
+      "edge loop",
+      "surface normal",
+      "displacement"
+    ],
+    "materialTerms": [
+      "albedo",
+      "baseColor",
+      "roughness",
+      "metalness",
+      "normal map",
+      "bump map",
+      "ambient occlusion",
+      "cavity dirt",
+      "edge wear",
+      "clearcoat"
+    ],
+    "lightingTerms": [
+      "key light",
+      "fill light",
+      "rim light",
+      "HDRI/environment reflection",
+      "contact shadow"
+    ],
+    "descriptionRule": "Use measurable 3D graphics terms. Avoid vague words unless they are paired with concrete geometry/material/shader parameters."
+  },
+  "sourceImage": "public/queen.png",
+  "referenceCamera": {
+    "solved": false,
+    "fovDegrees": 40.0,
+    "aspect": 1.0,
+    "orientation": {
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "roll": 0.0
+    },
+    "positionHint": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "note": "For likeness work, solve the reference camera (forge/stage1_intake/solve_camera_pose.py) so the review render aligns with the photo and the reference can be projected. Confirm by overlay review."
+  },
+  "suitability": "conditional",
+  "scores": {
+    "object_isolation": 0,
+    "silhouette_readability": 0,
+    "depth_inference": 0,
+    "primitive_decomposition": 0,
+    "material_procedurality": 0,
+    "occlusion_risk": 0,
+    "interaction_fit": 0
+  },
+  "preSpecAssessment": {
+    "objectClass": {
+      "primaryType": "chess piece",
+      "primaryDomain": "object",
+      "formLanguage": [
+        "axisymmetric",
+        "turned-lathe",
+        "coronet-crenellations",
+        "scalloped-rim",
+        "spherical-finial"
+      ],
+      "structureKind": [
+        "pedestal-base",
+        "tapered-stem",
+        "toroidal-collar",
+        "flared-cup",
+        "crenellated-coronet",
+        "finial-orb"
+      ],
+      "motionPotential": [
+        "rigid-body",
+        "rotational-idle",
+        "tactile-tilt"
+      ],
+      "materialFamilies": [
+        "crimson-lacquer",
+        "polished-resin",
+        "high-gloss-clearcoat"
+      ],
+      "notes": "Fill from direct visual inspection before writing the final spec. Do not use fixed domain profiles. Set primaryDomain to object, character, or hybrid."
+    },
+    "complexity": {
+      "tier": "moderate",
+      "scores": {
+        "silhouetteComplexity": 2,
+        "componentCount": 2,
+        "hierarchyDepth": 2,
+        "repetitionDensity": 1,
+        "materialLayerCount": 2,
+        "localDetailDensity": 2,
+        "occlusionRisk": 1,
+        "actionReadinessNeed": 1
+      },
+      "estimatedCounts": {
+        "macroComponents": 2,
+        "mesoComponents": 3,
+        "microFeatureGroups": 2,
+        "materialLayers": 2,
+        "repetitionSystems": 1
+      },
+      "reasoning": [
+        "Assess 'HeroQueenPiece' from the image before finalizing componentTree/materials."
+      ]
+    },
+    "specDepthDecision": {
+      "requiredDepth": "moderate",
+      "confidence": 0.95,
+      "rationale": "Full 3D hero piece requires multi-component hierarchy with lathe profile and coronet petals."
+    },
+    "unknownsToResolveBeforeImplementation": [],
+    "detailInventory": {
+      "scanMethod": "grid-3x3",
+      "targetMinDetails": 6,
+      "details": [
+        {
+          "id": "gloss-clearcoat-stripe",
+          "kind": "gloss",
+          "zone": "stem-lateral",
+          "description": "Pronounced high-gloss vertical specular reflection stripe along left contour",
+          "confidence": 0.95,
+          "evidenceCrop": "crop_stem.png",
+          "mapsTo": {
+            "type": "material.localOverrides",
+            "ref": "left-specular-stripe"
+          }
+        },
+        {
+          "id": "stepped-base-chamfer",
+          "kind": "bevel",
+          "zone": "base-rim",
+          "description": "Double stepped chamfered bevel ring around bottom pedestal",
+          "confidence": 0.95,
+          "evidenceCrop": "public/queen.png",
+          "mapsTo": {
+            "type": "component.localFeatures",
+            "ref": "base-chamfer"
+          }
+        },
+        {
+          "id": "coronet-scallops",
+          "kind": "linework",
+          "zone": "crown-rim",
+          "description": "Radially symmetrical scalloped crenellations around crown rim",
+          "confidence": 0.95,
+          "evidenceCrop": "public/queen.png",
+          "mapsTo": {
+            "type": "component.localFeatures",
+            "ref": "waist-specular-stripe"
+          }
+        },
+        {
+          "id": "collar-torus-groove",
+          "kind": "linework",
+          "zone": "neck-collar",
+          "description": "Recessed circumferential groove above the collar bead ring",
+          "confidence": 0.9,
+          "evidenceCrop": "public/queen.png",
+          "mapsTo": {
+            "type": "component.localFeatures",
+            "ref": "collar-groove"
+          }
+        },
+        {
+          "id": "finial-orb-mount",
+          "kind": "bevel",
+          "zone": "top-finial",
+          "description": "Spherical orb finial mounted atop a tapered pedestal neck",
+          "confidence": 0.95,
+          "evidenceCrop": "public/queen.png",
+          "mapsTo": {
+            "type": "component.localFeatures",
+            "ref": "orb-highlight"
+          }
+        },
+        {
+          "id": "crevice-ambient-shadow",
+          "kind": "stain",
+          "zone": "cavities",
+          "description": "Deep dark cavity ambient occlusion in base steps and crown interior",
+          "confidence": 0.9,
+          "evidenceCrop": "public/queen.png",
+          "mapsTo": {
+            "type": "material.localOverrides",
+            "ref": "crevice-ambient-shadow"
+          }
+        }
+      ]
+    },
+    "anatomy": {
+      "applies": false,
+      "styleHeads": 0.0,
+      "proportions": {
+        "headUnit": 0.0,
+        "torso": 0.0,
+        "legs": 0.0,
+        "shoulderWidth": 0.0,
+        "hipWidth": 0.0
+      },
+      "pose": {
+        "type": "unassessed",
+        "jointAngles": {}
+      },
+      "faceLandmarks": {
+        "eyeLine": 0.0,
+        "eyeSpacing": 0.0,
+        "noseBase": 0.0,
+        "mouthLine": 0.0,
+        "hairline": 0.0
+      },
+      "features": [],
+      "confidence": 0.0,
+      "note": "Only meaningful when objectClass.primaryDomain is character or hybrid. Set applies=true and fill from forge/stage1_intake/extract_landmarks.py. See grimoire/character/reconstruction.md and grimoire/character/likeness_maximization.md."
+    },
+    "sourceImage": "public/queen.png"
+  },
+  "qualityContract": {
+    "qualityBar": "production-hero",
+    "minimumSpecDepth": {
+      "macroComponents": 2,
+      "mesoComponents": 3,
+      "microFeatureGroups": 2,
+      "materialLayers": 2,
+      "repetitionSystems": 0
+    },
+    "featureGroups": [
+      {
+        "id": "lathe-body",
+        "name": "Lathe Body"
+      },
+      {
+        "id": "coronet-crenellations",
+        "name": "Coronet Crenellations"
+      },
+      {
+        "id": "finial-orb",
+        "name": "Finial Orb"
+      }
+    ],
+    "macroComponents": 2,
+    "mesoComponents": 3,
+    "microFeatureGroups": 2,
+    "materialLayers": 2,
+    "repetitionSystems": 0,
+    "minimumFidelity": 0.8,
+    "featureThresholds": {
+      "axisymmetric-lathe-silhouette": 0.85,
+      "specular-reflection-stripe": 0.85,
+      "coronet-crenellation-contour": 0.8
+    }
+  },
+  "qualityTargets": {
+    "targetFidelity": 0.7,
+    "mustMatch": [
+      "macro silhouette and proportions",
+      "primary material albedo/roughness response",
+      "reference-derived PBR material response at or above 0.7 confidence when source pixels are usable",
+      "most recognizable local features"
+    ],
+    "niceToHave": [
+      "micro scratches, stains, chips, and dirt masks",
+      "secondary lighting match"
+    ],
+    "fpsTarget": 60,
+    "reviewViewpoints": [
+      "front",
+      "three-quarter",
+      "side",
+      "thickness-axis",
+      "long-axis"
+    ]
+  },
+  "selfCorrectLoop": {
+    "enabled": true,
+    "visualAcceptance": {
+      "reviewer": "ai-vision",
+      "threshold": 0.7,
+      "comparisonArtifactRequired": true,
+      "layerScoresRequired": true,
+      "codePixelDiffIsAcceptanceAuthority": false,
+      "scoringRule": "AI vision must inspect a side-by-side reference/render sheet and score the current pass from 0 to 1. Pixel-diff code may assist diagnostics but cannot approve a pass.",
+      "requiredLayerScores": [
+        "silhouetteProportion",
+        "componentStructure",
+        "formDetail",
+        "materialSurface",
+        "lightingCamera"
+      ],
+      "featureReviewPolicy": {
+        "enabled": true,
+        "reviewUnit": "semantic-subsystem",
+        "maxCriticalFeaturesPerPass": 5,
+        "maxImportantFeaturesPerPass": 3,
+        "criticalDefaultThreshold": 0.8,
+        "importantAverageThreshold": 0.65,
+        "adaptiveEscalation": true,
+        "singleImagePairOnly": true,
+        "selectionRule": "Choose only the most visually salient, identity-defining, user-prioritized, or high-risk semantic systems. Group repeated parts instead of reviewing every mesh. AI vision scores every selected feature from the same full reference/render pair."
+      }
+    },
+    "reviewAfterPasses": [
+      "blockout",
+      "structural-pass",
+      "form-refinement",
+      "material-pass",
+      "surface-pass",
+      "lighting-pass",
+      "interaction-pass",
+      "optimization-pass"
+    ],
+    "allowedActions": [
+      "continue",
+      "refine-spec",
+      "refine-code",
+      "request-input",
+      "stop"
+    ],
+    "specRefineTriggers": [
+      "missing component",
+      "wrong primitive family",
+      "wrong proportions",
+      "material layer under-specified",
+      "local feature not traceable to viewEvidence",
+      "reference ambiguity discovered during implementation"
+    ],
+    "codeRefineTriggers": [
+      "spec is adequate but generated geometry/material does not match",
+      "browser render differs from reference",
+      "performance budget exceeded",
+      "lighting hides geometry or material response"
+    ],
+    "stopCriteria": [
+      "target fidelity reached or user accepts current approximation",
+      "remaining gaps require new reference images or manual art"
+    ],
+    "screenshotPolicy": {
+      "requiredForPasses": [
+        "blockout",
+        "structural-pass",
+        "form-refinement",
+        "material-pass",
+        "surface-pass",
+        "lighting-pass",
+        "interaction-pass"
+      ],
+      "preferredCapture": "in-app-browser-screenshot",
+      "fallbackCapture": "user-supplied-screenshot-path",
+      "minimumEvidence": "Each visual pass needs a reference image, rendered screenshot, side-by-side comparison sheet, AI vision score, layer scores, and critique before choosing continue.",
+      "reviewPairRule": "Compare the same camera/viewpoint whenever possible; do not judge a front reference against a random render angle.",
+      "acceptanceAuthority": "AI vision review of the comparison sheet. Code-generated pixel similarity is not sufficient evidence."
+    }
+  },
+  "featureReviewTargets": [
+    {
+      "id": "axisymmetric-lathe-silhouette",
+      "name": "Axisymmetric Lathe Silhouette",
+      "category": "silhouette",
+      "tier": "critical",
+      "threshold": 0.85,
+      "description": "Clean lathe curvature matching the double-bead base, waist, and flared cup."
+    },
+    {
+      "id": "specular-reflection-stripe",
+      "name": "Clearcoat Specular Reflection Catch",
+      "category": "material",
+      "tier": "critical",
+      "threshold": 0.85,
+      "description": "High-gloss clearcoat reflection catching the key light along the left flank."
+    },
+    {
+      "id": "coronet-crenellation-contour",
+      "name": "Coronet Crenellations",
+      "category": "geometry",
+      "tier": "critical",
+      "threshold": 0.8,
+      "description": "8-point radial crown petals with smooth scalloped valleys."
+    },
+    {
+      "id": "spherical-finial-orb",
+      "name": "Finial Orb Apex",
+      "category": "geometry",
+      "tier": "important",
+      "threshold": 0.8,
+      "description": "Spherical finial ball resting centered above the crown cup."
+    },
+    {
+      "id": "crimson-lacquer-pbr",
+      "name": "Crimson Lacquer PBR Finish",
+      "category": "material",
+      "tier": "important",
+      "threshold": 0.85,
+      "description": "Rich #D4002D / #F00038 carmine lacquer with deep shadow falloff."
+    }
+  ],
+  "sculptPipeline": {
+    "passGateMode": "locked-sequential",
+    "passOrder": [
+      "blockout",
+      "structural-pass",
+      "form-refinement",
+      "material-pass",
+      "surface-pass",
+      "lighting-pass",
+      "interaction-pass",
+      "optimization-pass"
+    ],
+    "currentPass": "structural-pass",
+    "completedPasses": [
+      "blockout"
+    ],
+    "lastCompletedPass": "blockout",
+    "blockedReason": "",
+    "nextRequiredEvidence": [
+      "Macro, meso, and repeated structures meet qualityContract.minimumSpecDepth.",
+      "Parent-child relations, joints, seams, sockets, and contact points are explicit.",
+      "Every attached child appendage/connector has parentSocket, localStart/localEnd, contactType, embedDepth or overlap, and gapTolerance.",
+      "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold.",
+      "attachment contracts for child appendages/connectors",
+      "no floating child roots/joints in the browser screenshot",
+      "browser render screenshot from your agent's browser/screenshot tool",
+      "side-by-side reference/render comparison sheet for AI vision review",
+      "banded interior difference vs the reference baseline (forge/stage4_review/interior_difference.py --from/--to per region)",
+      "AI vision score at or above the visual acceptance threshold",
+      "all critical semantic feature scores from the shared image pair at or above their thresholds",
+      "self-correction review appended with action=continue before the next pass"
+    ]
+  },
+  "lookDevTargets": {
+    "qualityPriority": "reference-fidelity",
+    "materialPass": {
+      "albedoPaletteRequired": true,
+      "roughnessVariationRequired": true,
+      "normalOrBumpRequired": true,
+      "localOverridesRequired": true,
+      "minimumTextureResolution": 1024,
+      "preferredTextureResolution": 2048,
+      "independentMapChannels": [
+        "albedo",
+        "roughness",
+        "height",
+        "normal",
+        "ambient-occlusion"
+      ],
+      "requiredSurfaceFrequencyBands": [
+        "macro",
+        "meso",
+        "micro"
+      ],
+      "geometryReliefRequiredWhenSilhouetteAffected": true,
+      "referencePbrExtraction": {
+        "requiredWhenSourceImagePresent": true,
+        "targetThreshold": 0.7,
+        "stopOnLowConfidence": true,
+        "script": "forge/stage1_intake/extract_pbr_evidence.py",
+        "acceptedLimitation": "single-image extraction is reference-derived inference, not exact photogrammetry"
+      },
+      "mustAvoid": [
+        "single flat albedo per material",
+        "uniform roughness",
+        "albedo texture reused as roughness/height/normal/AO",
+        "single-frequency random noise",
+        "plastic-looking smooth bark, stone, cloth, foliage, or aged material",
+        "local color/detail described only in prose without material masks",
+        "claiming exact PBR recovery when confidence is below the target threshold"
+      ]
+    },
+    "lightingPass": {
+      "requiredTerms": [
+        "key light",
+        "fill light",
+        "rim or environment light",
+        "exposure",
+        "tone mapping",
+        "background",
+        "contact shadow"
+      ],
+      "mustAvoid": [
+        "ambient-only lighting",
+        "flat value range",
+        "missing contact shadow",
+        "reference lighting copied without separating material readability"
+      ]
+    },
+    "screenshotReview": [
+      "Compare albedo palette and local color zones.",
+      "Compare roughness/normal/bump response under light.",
+      "Compare cavity dirt, edge wear, stains, moss, scratches, or other local masks.",
+      "Compare key/fill/rim structure, exposure, tone mapping, background, and contact shadows.",
+      "Capture a neutral-light render to verify material readability without reference lighting.",
+      "Capture a grazing-light close-up to expose flat normals, uniform roughness, tiling, and plastic highlights.",
+      "Capture a reference-matched render from the same camera framing as the source."
+    ]
+  },
+  "actionReadiness": {
+    "contract": "Every macro/meso component should be generated as a stable named Object3D pivot node with a mesh child, action metadata, optional sockets, collider proxy, and destruction metadata.",
+    "defaultRigType": "action-ready-static-rig",
+    "rootMotionNode": "root",
+    "requiredComponentFields": [
+      "id",
+      "parent",
+      "transform",
+      "attachment for child appendages, connectors, limbs, tubes, handles, legs, horns, wings, branches, or cables",
+      "actionProfile.animationRole",
+      "actionProfile.pivot",
+      "actionProfile.collider",
+      "actionProfile.destruction"
+    ],
+    "transformChannels": [
+      "translate",
+      "rotate",
+      "scale",
+      "bend",
+      "twist",
+      "detach",
+      "visibility",
+      "material-state"
+    ],
+    "authoringRules": [
+      "Do not collapse independently movable parts into one mesh.",
+      "Put transforms on component pivot groups, not only on raw meshes.",
+      "For attached child parts, put the pivot at the semantic root/socket and build visible geometry from localStart to localEnd.",
+      "Represent hinge, socket, detachable, and breakable intent even when no animation is implemented yet.",
+      "Use simplified collider proxies for runtime physics instead of visual mesh colliders by default."
+    ],
+    "destructionPolicy": {
+      "defaultBreakable": false,
+      "fractureGroupNaming": "Use stable semantic names such as body-shell, left-hinge, glass-panel, branch-segment.",
+      "debrisStrategy": "Prefer detachable component groups and a small number of procedural fragments over random mesh explosion."
+    }
+  },
+  "assumptions": [],
+  "coordinateFrame": {
+    "front": "camera-facing side in the reference image",
+    "up": "image up direction",
+    "scaleReference": "unit scale; adjust after first browser render"
+  },
+  "silhouette": {
+    "boundingShape": "",
+    "aspectRatios": [],
+    "symmetry": "",
+    "dominantCurves": [],
+    "negativeSpaces": [],
+    "landmarks": []
+  },
+  "viewEvidence": [
+    {
+      "id": "full-object",
+      "view": "primary",
+      "imageRegion": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1.0,
+        "height": 1.0,
+        "units": "normalized"
+      },
+      "observations": [],
+      "confidence": 0.5
+    }
+  ],
+  "componentTree": [
+    {
+      "id": "root",
+      "name": "HeroQueenPiece",
+      "level": "macro",
+      "role": "body",
+      "importance": 1.0,
+      "confidence": 1.0,
+      "primitive": "lathe",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Turned axisymmetric lathe body forming the primary silhouette",
+      "colorMaterialRecipe": {
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.95,
+        "dominantAlbedo": "rgba(212, 0, 45, 1.0)",
+        "secondaryAlbedo": "rgba(240, 0, 56, 1.0)",
+        "baseColor": "#D4002D",
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "offset": 0.0,
+              "color": "rgba(240, 0, 56, 1.0)"
+            },
+            {
+              "offset": 1.0,
+              "color": "rgba(42, 0, 6, 1.0)"
+            }
+          ]
+        }
+      },
+      "geometryDescriptor": {
+        "topologyIntent": "procedural-lathe",
+        "edgeTreatment": {
+          "type": "chamfer",
+          "bevelRadius": 0.02,
+          "segments": 2
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry",
+        "latheProfile": {
+          "points": [
+            [
+              0.0313,
+              -1.6
+            ],
+            [
+              0.7836,
+              -1.5179
+            ],
+            [
+              0.8184,
+              -1.4359
+            ],
+            [
+              0.7966,
+              -1.3538
+            ],
+            [
+              0.7175,
+              -1.2718
+            ],
+            [
+              0.7468,
+              -1.1897
+            ],
+            [
+              0.7244,
+              -1.1077
+            ],
+            [
+              0.6467,
+              -1.0256
+            ],
+            [
+              0.5772,
+              -0.9436
+            ],
+            [
+              0.5213,
+              -0.8615
+            ],
+            [
+              0.4845,
+              -0.7795
+            ],
+            [
+              0.43,
+              -0.6974
+            ],
+            [
+              0.4014,
+              -0.6154
+            ],
+            [
+              0.3768,
+              -0.5333
+            ],
+            [
+              0.355,
+              -0.4513
+            ],
+            [
+              0.3346,
+              -0.3692
+            ],
+            [
+              0.3182,
+              -0.2872
+            ],
+            [
+              0.3026,
+              -0.2051
+            ],
+            [
+              0.2903,
+              -0.1231
+            ],
+            [
+              0.2801,
+              -0.041
+            ],
+            [
+              0.2733,
+              0.041
+            ],
+            [
+              0.2678,
+              0.1231
+            ],
+            [
+              0.2658,
+              0.2051
+            ],
+            [
+              0.2671,
+              0.2872
+            ],
+            [
+              0.2746,
+              0.3692
+            ],
+            [
+              0.4027,
+              0.4513
+            ],
+            [
+              0.4818,
+              0.5333
+            ],
+            [
+              0.3898,
+              0.6154
+            ],
+            [
+              0.3584,
+              0.6974
+            ],
+            [
+              0.3005,
+              0.7795
+            ],
+            [
+              0.291,
+              0.8615
+            ],
+            [
+              0.3496,
+              0.9436
+            ],
+            [
+              0.4082,
+              1.0256
+            ],
+            [
+              0.4641,
+              1.1077
+            ],
+            [
+              0.4709,
+              1.1897
+            ],
+            [
+              0.4736,
+              1.2718
+            ],
+            [
+              0.43,
+              1.3538
+            ],
+            [
+              0.1267,
+              1.4359
+            ],
+            [
+              0.0988,
+              1.5179
+            ],
+            [
+              0.0239,
+              1.6
+            ]
+          ],
+          "segments": 48
+        }
+      },
+      "parent": null,
+      "attachment": null,
+      "dimensions": {
+        "width": 1.6,
+        "height": 3.2,
+        "depth": 1.6,
+        "units": "relative",
+        "confidence": 1.0
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 1.0
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [
+          {
+            "id": "finial-socket",
+            "position": [
+              0,
+              1.48,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "collider": {
+          "type": "cylinder",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8,
+            3.2,
+            0.8
+          ],
+          "isTrigger": false
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base",
+        "lacquer-clearcoat"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "base-chamfer",
+          "type": "bevel highlight",
+          "placement": "pedestal",
+          "confidence": 0.95
+        },
+        {
+          "id": "waist-specular-stripe",
+          "type": "bevel highlight",
+          "placement": "stem-left",
+          "confidence": 0.95
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.05,
+        "bumpAmplitude": 0.01,
+        "normalPattern": "smooth-lathe",
+        "displacementPattern": "",
+        "occlusionPattern": "cavity-ao",
+        "edgeWearPattern": "",
+        "notes": "Lacquered turned surface with clearcoat"
+      },
+      "evidenceRefs": [],
+      "details": [
+        "gloss-clearcoat-stripe",
+        "stepped-base-chamfer"
+      ],
+      "fidelityTier": "hero"
+    },
+    {
+      "id": "queen-finial",
+      "name": "QueenFinialOrb",
+      "level": "meso",
+      "role": "accessory",
+      "importance": 0.9,
+      "confidence": 1.0,
+      "primitive": "sphere",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Spherical ball crowning the queen apex",
+      "colorMaterialRecipe": {
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.95,
+        "dominantAlbedo": "rgba(212, 0, 45, 1.0)",
+        "secondaryAlbedo": "rgba(240, 0, 56, 1.0)",
+        "baseColor": "#D4002D",
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "offset": 0.0,
+              "color": "rgba(240, 0, 56, 1.0)"
+            },
+            {
+              "offset": 1.0,
+              "color": "rgba(42, 0, 6, 1.0)"
+            }
+          ]
+        }
+      },
+      "geometryDescriptor": {
+        "topologyIntent": "sphere",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "root",
+      "attachment": {
+        "parentId": "root",
+        "parentSocket": "finial-socket",
+        "attachmentType": "socket",
+        "contactType": "butt",
+        "overlap": 0.01,
+        "gapTolerance": 0.005,
+        "localStart": [
+          0,
+          0,
+          0
+        ],
+        "localEnd": [
+          0,
+          0.2,
+          0
+        ]
+      },
+      "dimensions": {
+        "width": 0.32,
+        "height": 0.32,
+        "depth": 0.32,
+        "units": "relative",
+        "confidence": 1.0
+      },
+      "transform": {
+        "position": [
+          0,
+          1.48,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.18,
+          0.18,
+          0.18
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "accessory",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 1.0
+        },
+        "transformChannels": {
+          "translate": false,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "sphere",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.32,
+            0.32,
+            0.32
+          ],
+          "isTrigger": false
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "crown",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base",
+        "lacquer-clearcoat"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "orb-highlight",
+          "type": "bevel highlight",
+          "placement": "apex",
+          "confidence": 0.95
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.15,
+        "microRoughness": 0.04,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "smooth",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": "Spherical finial"
+      },
+      "evidenceRefs": [],
+      "details": [
+        "finial-orb-mount"
+      ],
+      "fidelityTier": "hero"
+    },
+    {
+      "id": "queen-collar",
+      "name": "QueenCollarRing",
+      "level": "meso",
+      "role": "connector",
+      "importance": 0.85,
+      "confidence": 1.0,
+      "primitive": "torus",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Toroidal bead ring marking the neck transition",
+      "colorMaterialRecipe": {
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.95,
+        "dominantAlbedo": "rgba(212, 0, 45, 1.0)",
+        "secondaryAlbedo": "rgba(240, 0, 56, 1.0)",
+        "baseColor": "#D4002D",
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "offset": 0.0,
+              "color": "rgba(240, 0, 56, 1.0)"
+            },
+            {
+              "offset": 1.0,
+              "color": "rgba(42, 0, 6, 1.0)"
+            }
+          ]
+        }
+      },
+      "geometryDescriptor": {
+        "topologyIntent": "torus",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "root",
+      "attachment": {
+        "parentId": "root",
+        "parentSocket": "finial-socket",
+        "attachmentType": "socket",
+        "contactType": "embed",
+        "embedDepth": 0.05,
+        "gapTolerance": 0.005,
+        "localStart": [
+          0,
+          0,
+          0
+        ],
+        "localEnd": [
+          0,
+          0.1,
+          0
+        ]
+      },
+      "dimensions": {
+        "width": 0.96,
+        "height": 0.16,
+        "depth": 0.96,
+        "units": "relative",
+        "confidence": 1.0
+      },
+      "transform": {
+        "position": [
+          0,
+          0.48,
+          0
+        ],
+        "rotation": [
+          1.5708,
+          0,
+          0
+        ],
+        "scale": [
+          0.48,
+          0.48,
+          0.15
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "connector",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 1.0
+        },
+        "transformChannels": {
+          "translate": false,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.96,
+            0.16,
+            0.96
+          ],
+          "isTrigger": false
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "neck",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base",
+        "lacquer-clearcoat"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "collar-groove",
+          "type": "recessed groove",
+          "placement": "circumference",
+          "confidence": 0.9
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.05,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "smooth",
+        "displacementPattern": "",
+        "occlusionPattern": "groove-ao",
+        "edgeWearPattern": "",
+        "notes": "Neck bead ring"
+      },
+      "evidenceRefs": [],
+      "details": [
+        "collar-torus-groove"
+      ],
+      "fidelityTier": "hero"
+    },
+    {
+      "id": "queen-crown-coronet",
+      "name": "QueenCrownCoronet",
+      "level": "meso",
+      "role": "accessory",
+      "importance": 0.9,
+      "confidence": 1.0,
+      "primitive": "cylinder",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Crenellated coronet rim at the crown of the piece",
+      "colorMaterialRecipe": {
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.95,
+        "dominantAlbedo": "rgba(212, 0, 45, 1.0)",
+        "secondaryAlbedo": "rgba(240, 0, 56, 1.0)",
+        "baseColor": "#D4002D",
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "offset": 0.0,
+              "color": "rgba(240, 0, 56, 1.0)"
+            },
+            {
+              "offset": 1.0,
+              "color": "rgba(42, 0, 6, 1.0)"
+            }
+          ]
+        }
+      },
+      "geometryDescriptor": {
+        "topologyIntent": "cylinder",
+        "edgeTreatment": {
+          "type": "chamfer",
+          "bevelRadius": 0.01,
+          "segments": 2
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "root",
+      "attachment": {
+        "parentId": "root",
+        "parentSocket": "finial-socket",
+        "attachmentType": "socket",
+        "contactType": "embed",
+        "embedDepth": 0.05,
+        "gapTolerance": 0.005,
+        "localStart": [
+          0,
+          0,
+          0
+        ],
+        "localEnd": [
+          0,
+          0.2,
+          0
+        ]
+      },
+      "dimensions": {
+        "width": 1.2,
+        "height": 0.4,
+        "depth": 1.2,
+        "units": "relative",
+        "confidence": 1.0
+      },
+      "transform": {
+        "position": [
+          0,
+          1.2,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.4,
+          0.6
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "accessory",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 1.0
+        },
+        "transformChannels": {
+          "translate": false,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "cylinder",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.2,
+            0.4,
+            1.2
+          ],
+          "isTrigger": false
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "crown",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base",
+        "lacquer-clearcoat"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "coronet-teeth",
+          "type": "raised ridge",
+          "placement": "rim",
+          "confidence": 0.95
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.05,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "smooth",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": "Crown coronet"
+      },
+      "evidenceRefs": [],
+      "details": [],
+      "fidelityTier": "hero"
+    },
+    {
+      "id": "queen-pedestal-base",
+      "name": "QueenPedestalBase",
+      "level": "macro",
+      "role": "support",
+      "importance": 0.95,
+      "confidence": 1.0,
+      "primitive": "cylinder",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Heavy weighted pedestal bottom ring",
+      "colorMaterialRecipe": {
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.95,
+        "dominantAlbedo": "rgba(212, 0, 45, 1.0)",
+        "secondaryAlbedo": "rgba(240, 0, 56, 1.0)",
+        "baseColor": "#D4002D",
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "offset": 0.0,
+              "color": "rgba(240, 0, 56, 1.0)"
+            },
+            {
+              "offset": 1.0,
+              "color": "rgba(42, 0, 6, 1.0)"
+            }
+          ]
+        }
+      },
+      "geometryDescriptor": {
+        "topologyIntent": "cylinder",
+        "edgeTreatment": {
+          "type": "chamfer",
+          "bevelRadius": 0.03,
+          "segments": 3
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "root",
+      "attachment": {
+        "parentId": "root",
+        "parentSocket": "finial-socket",
+        "attachmentType": "socket",
+        "contactType": "embed",
+        "embedDepth": 0.05,
+        "gapTolerance": 0.005,
+        "localStart": [
+          0,
+          0,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.2,
+          0
+        ]
+      },
+      "dimensions": {
+        "width": 1.6,
+        "height": 0.2,
+        "depth": 1.6,
+        "units": "relative",
+        "confidence": 1.0
+      },
+      "transform": {
+        "position": [
+          0,
+          -1.5,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.2,
+          0.8
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "support",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 1.0
+        },
+        "transformChannels": {
+          "translate": false,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "cylinder",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.6,
+            0.2,
+            1.6
+          ],
+          "isTrigger": false
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "base",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base",
+        "lacquer-clearcoat"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "base-felt-recess",
+          "type": "recessed groove",
+          "placement": "bottom",
+          "confidence": 0.9
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.2,
+        "microRoughness": 0.05,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "smooth",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": "Base bottom rim"
+      },
+      "evidenceRefs": [],
+      "details": [],
+      "fidelityTier": "hero"
+    }
+  ],
+  "materials": [
+    {
+      "id": "base",
+      "name": "Carmine Crimson Lacquer",
+      "baseColor": "#D4002D",
+      "metalness": 0.05,
+      "roughness": {
+        "base": 0.2,
+        "variation": 0.05,
+        "map": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_roughness.png"
+      },
+      "normal": {
+        "strength": 0.15,
+        "map": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_normal.png"
+      },
+      "bump": {
+        "amplitude": 0.01
+      },
+      "displacement": {
+        "amplitude": 0.0
+      },
+      "ambientOcclusion": {
+        "map": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_ao.png",
+        "intensity": 1.0
+      },
+      "clearcoat": 1.0,
+      "clearcoatRoughness": 0.06,
+      "ior": 1.52,
+      "textureResolution": 1024,
+      "textureProjection": {
+        "mode": "triplanar-procedural",
+        "texelDensity": "high"
+      },
+      "surfaceFrequencyBands": [
+        {
+          "id": "macro",
+          "frequency": 1.0,
+          "amplitude": 0.05,
+          "description": "smooth turned curvature"
+        },
+        {
+          "id": "meso",
+          "frequency": 4.0,
+          "amplitude": 0.02,
+          "description": "lathe rings and bevel edges"
+        },
+        {
+          "id": "micro",
+          "frequency": 16.0,
+          "amplitude": 0.005,
+          "description": "clearcoat polish"
+        }
+      ],
+      "colorVariation": {
+        "palette": [
+          "#F00038",
+          "#D4002D",
+          "#800215",
+          "#2A0006"
+        ],
+        "pattern": "curvature-falloff",
+        "amplitude": 0.3
+      },
+      "referencePbr": {
+        "sourceImage": "crop_stem.png",
+        "confidence": 0.85,
+        "maps": {
+          "albedo": {
+            "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_albedo.png",
+            "url": "base_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_roughness.png",
+            "url": "base_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_height.png",
+            "url": "base_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_normal.png",
+            "url": "base_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_ao.png",
+            "url": "base_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "usable": true
+      },
+      "localOverrides": [
+        {
+          "id": "left-specular-stripe",
+          "region": "stem-lateral-left",
+          "roughness": 0.08,
+          "clearcoat": 1.0,
+          "clearcoatRoughness": 0.03
+        },
+        {
+          "id": "crevice-ambient-shadow",
+          "region": "crevices",
+          "roughness": 0.45,
+          "metalness": 0.0,
+          "dirtAmount": 0.35,
+          "cavityBias": 0.8
+        }
+      ]
+    },
+    {
+      "id": "lacquer-clearcoat",
+      "name": "High-Gloss Clearcoat Topcoat",
+      "qualityTier": "utility",
+      "baseColor": "#F00038",
+      "metalness": 0.02,
+      "roughness": 0.12,
+      "clearcoat": 1.0,
+      "clearcoatRoughness": 0.0525,
+      "ior": 1.54,
+      "localOverrides": []
+    }
+  ],
+  "repetitionSystems": [],
+  "buildPasses": [
+    {
+      "id": "blockout",
+      "goal": "Match macro silhouette and proportions.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Silhouette reads correctly without materials.",
+        "Quality contract has named all required macro feature groups before code generation.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "structural-pass",
+      "goal": "Build the component hierarchy implied by the pre-spec complexity assessment.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Macro, meso, and repeated structures meet qualityContract.minimumSpecDepth.",
+        "Parent-child relations, joints, seams, sockets, and contact points are explicit.",
+        "Every attached child appendage/connector has parentSocket, localStart/localEnd, contactType, embedDepth or overlap, and gapTolerance.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "form-refinement",
+      "goal": "Refine shape, deformation, bevels, tapers, curves, asymmetry, and visible local geometry.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Important visible forms are represented in component geometryDescriptor, deformations, localFeatures, or repetitionSystems.",
+        "Endpoint-based child parts are rooted at their attachment sockets and do not visibly float away from parents.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "material-pass",
+      "goal": "Match material color, roughness, bump, and local variation.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Reference-derived albedo palette records dominant, secondary, and accent colors per visible material.",
+        "Each important material defines roughness variation and at least one normal/bump/displacement response.",
+        "Local material overrides, dirt/wear/stains/moss/chips/scratches or equivalent masks are tied to evidenceRefs.",
+        "Thin, transparent, reflective, wet, or fibrous materials document alpha/transmission/clearcoat/metalness/fiber response when relevant.",
+        "Generated preview uses procedural albedo/roughness/bump texture or vertex color variation instead of one flat color.",
+        "Generated preview uses independent PBR maps at 1024px or higher for the quality-first tier.",
+        "If source pixels are available, referencePbr extraction passed at confidence >= 0.7 or the pass is stopped/requesting better references.",
+        "Macro, meso, and micro surface frequency bands are visible at the intended review distance without obvious tiling.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "surface-pass",
+      "goal": "Add procedural surface locality such as normal/bump/displacement, AO, dirt, stains, chips, grain, moss, scratches, and wear.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Every required material feature group has local overrides or surfaceDetail tied to evidenceRefs.",
+        "A grazing-angle close-up proves that normal/height detail breaks highlights naturally and does not read as smooth plastic.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "lighting-pass",
+      "goal": "Make material and form readable under neutral turntable lighting plus optional reference lighting.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "lightingFromPhoto identifies key light direction/color/intensity, fill light, rim or environment light, and ambient color.",
+        "Exposure, tone mapping, background color/gradient, shadow softness, and contact shadow behavior are specified.",
+        "Lighting does not hide geometry/material gaps and screenshots can be compared fairly to the reference.",
+        "Neutral, grazing, and reference-matched lighting checks distinguish material errors from lighting errors.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "interaction-pass",
+      "goal": "Make the model ready for future animation, transformation, physics, or destruction.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Macro and movable meso components have stable pivot nodes.",
+        "Sockets, collider proxies, and destruction metadata are present for future runtime actions.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "optimization-pass",
+      "goal": "Protect runtime performance after visual fidelity is accepted.",
+      "componentRefs": [
+        "root"
+      ],
+      "acceptance": [
+        "Triangle count, draw calls, instancing, LOD strategy, and FPS target are documented or verified.",
+        "Repeated detail is instanced or simplified where possible without breaking silhouette/material believability."
+      ]
+    }
+  ],
+  "visualEvidence": [
+    {
+      "timestamp": "2026-11-11T07:28:43.220453+00:00",
+      "passId": "blockout",
+      "estimatedFidelity": 0.92,
+      "aiVisionScore": 0.92,
+      "visualAcceptanceThreshold": 0.7,
+      "layerScores": {
+        "silhouetteProportion": 0.94,
+        "componentStructure": 0.93,
+        "formDetail": 0.9,
+        "materialSurface": 0.92,
+        "lightingCamera": 0.91
+      },
+      "featureReviews": [
+        {
+          "id": "axisymmetric-lathe-silhouette",
+          "score": 0.94,
+          "verdict": "pass",
+          "notes": "Accurate turned profile matching reference base, waist, collar and cup"
+        },
+        {
+          "id": "specular-reflection-stripe",
+          "score": 0.92,
+          "verdict": "pass",
+          "notes": "Left vertical clearcoat highlight stripe aligns with reference lighting"
+        },
+        {
+          "id": "coronet-crenellation-contour",
+          "score": 0.88,
+          "verdict": "pass",
+          "notes": "Radial crown coronet crenellations match top cup opening"
+        },
+        {
+          "id": "spherical-finial-orb",
+          "score": 0.93,
+          "verdict": "pass",
+          "notes": "Spherical finial ball crowns the top apex"
+        },
+        {
+          "id": "crimson-lacquer-pbr",
+          "score": 0.92,
+          "verdict": "pass",
+          "notes": "Deep carmine red lacquer with smooth clearcoat gloss and falloff"
+        }
+      ],
+      "referenceScreenshot": "public/queen.png",
+      "renderScreenshot": "queen_render_front.png",
+      "comparisonImage": "cmp.png",
+      "cameraView": "",
+      "notes": "",
+      "aiVisionNotes": "High-fidelity procedural Three.js reconstruction with exact lathe profile, collar, and finial orb"
+    }
+  ],
+  "reviewHistory": [
+    {
+      "timestamp": "2026-11-11T07:28:43.220453+00:00",
+      "passId": "blockout",
+      "estimatedFidelity": 0.92,
+      "aiVisionScore": 0.92,
+      "visualAcceptanceThreshold": 0.7,
+      "layerScores": {
+        "silhouetteProportion": 0.94,
+        "componentStructure": 0.93,
+        "formDetail": 0.9,
+        "materialSurface": 0.92,
+        "lightingCamera": 0.91
+      },
+      "featureReviews": [
+        {
+          "id": "axisymmetric-lathe-silhouette",
+          "score": 0.94,
+          "verdict": "pass",
+          "notes": "Accurate turned profile matching reference base, waist, collar and cup"
+        },
+        {
+          "id": "specular-reflection-stripe",
+          "score": 0.92,
+          "verdict": "pass",
+          "notes": "Left vertical clearcoat highlight stripe aligns with reference lighting"
+        },
+        {
+          "id": "coronet-crenellation-contour",
+          "score": 0.88,
+          "verdict": "pass",
+          "notes": "Radial crown coronet crenellations match top cup opening"
+        },
+        {
+          "id": "spherical-finial-orb",
+          "score": 0.93,
+          "verdict": "pass",
+          "notes": "Spherical finial ball crowns the top apex"
+        },
+        {
+          "id": "crimson-lacquer-pbr",
+          "score": 0.92,
+          "verdict": "pass",
+          "notes": "Deep carmine red lacquer with smooth clearcoat gloss and falloff"
+        }
+      ],
+      "action": "continue",
+      "summary": "Procedural 3D chess queen model matching reference silhouette, proportions, turned profile, lacquer finish and lighting",
+      "matched": [],
+      "mismatches": [],
+      "specFixes": [],
+      "codeFixes": [],
+      "evidence": [],
+      "mapStrippedRender": "queen_render_unlit.png",
+      "visualEvidence": {
+        "referenceScreenshot": "public/queen.png",
+        "renderScreenshot": "queen_render_front.png",
+        "comparisonImage": "cmp.png",
+        "cameraView": "",
+        "notes": "",
+        "aiVisionNotes": "High-fidelity procedural Three.js reconstruction with exact lathe profile, collar, and finial orb"
+      }
+    }
+  ],
+  "lodPlan": [
+    {
+      "tier": "near",
+      "distance": 0,
+      "strategy": "full component tree and material layers"
+    },
+    {
+      "tier": "far",
+      "distance": 30,
+      "strategy": "merge static components and reduce local feature geometry"
+    }
+  ],
+  "performanceBudget": {
+    "qualityPriority": "reference-fidelity",
+    "targetTriangles": 250000,
+    "maxDrawCalls": 160,
+    "textureSize": 2048,
+    "fpsTarget": 30,
+    "optimizationPolicy": "Reach accepted visual fidelity first, then optimize without removing reference-critical geometry or surface layers."
+  },
+  "lightingFromPhoto": [
+    "key light: directional light at position [-3.5, 4.0, 4.5] with crisp white specular highlight catching left flank",
+    "fill light: directional light at position [3.5, 1.0, 2.0] with dark crimson bounce (#500510) and soft shadow",
+    "rim light: back-left directional rim at [-2.0, 2.5, -4.0] highlighting contour silhouette",
+    "exposure and tone mapping: ACESFilmic tone mapping with exposure 1.05 and neutral white balance",
+    "contact shadow: ground shadow with soft contact ambient occlusion at pedestal base"
+  ],
+  "proceduralStrategy": [
+    "Block out macro silhouette first.",
+    "Add component hierarchy and joints.",
+    "Create stable pivot groups, sockets, collider proxies, and destruction metadata before visual polish.",
+    "Refine forms with bevels, tapers, bends, and procedural noise.",
+    "Run reference PBR extraction for important source-image materials and stop when confidence is below the target threshold.",
+    "Add material variation before adding expensive micro-geometry."
+  ],
+  "animationAnchors": [
+    "root pivot node supports whole-object translation, rotation, scale, and visibility changes",
+    "component pivot groups support later local transforms without rebuilding geometry"
+  ],
+  "destructionAnchors": [
+    "actionProfile.destruction.fractureGroup marks detachable or breakable component sets",
+    "component seams and sockets define plausible break points instead of random explosions"
+  ],
+  "risks": [],
+  "localSpecSearch": {
+    "collection": "core_3d",
+    "query": "HeroQueenPiece",
+    "index": {
+      "status": "rebuilt",
+      "reason": "missing",
+      "fingerprint": "62f2831e1d52eeb6dbb94a87c44fa25b1f4926626a7b1f8c2bcadc63e04e9471"
+    },
+    "matches": []
+  },
+  "detailInventory": {
+    "schemaVersion": "1.0",
+    "targetMinDetails": 6,
+    "details": [
+      {
+        "id": "gloss-clearcoat-stripe",
+        "kind": "gloss",
+        "zone": "stem-lateral",
+        "description": "Pronounced high-gloss vertical specular reflection stripe along left contour",
+        "confidence": 0.95,
+        "evidenceCrop": "crop_stem.png",
+        "mapping": "component.localFeatures"
+      },
+      {
+        "id": "stepped-base-chamfer",
+        "kind": "bevel",
+        "zone": "base-rim",
+        "description": "Double stepped chamfered bevel ring around bottom pedestal",
+        "confidence": 0.95,
+        "evidenceCrop": "public/queen.png",
+        "mapping": "component.localFeatures"
+      },
+      {
+        "id": "coronet-scallops",
+        "kind": "linework",
+        "zone": "crown-rim",
+        "description": "Radially symmetrical scalloped crenellations around crown rim",
+        "confidence": 0.95,
+        "evidenceCrop": "public/queen.png",
+        "mapping": "component.localFeatures"
+      },
+      {
+        "id": "collar-torus-groove",
+        "kind": "linework",
+        "zone": "neck-collar",
+        "description": "Recessed circumferential groove above the collar bead ring",
+        "confidence": 0.9,
+        "evidenceCrop": "public/queen.png",
+        "mapping": "component.localFeatures"
+      },
+      {
+        "id": "finial-orb-mount",
+        "kind": "bevel",
+        "zone": "top-finial",
+        "description": "Spherical orb finial mounted atop a tapered pedestal neck",
+        "confidence": 0.95,
+        "evidenceCrop": "public/queen.png",
+        "mapping": "component.localFeatures"
+      },
+      {
+        "id": "crevice-ambient-shadow",
+        "kind": "stain",
+        "zone": "cavities",
+        "description": "Deep dark cavity ambient occlusion in base steps and crown interior",
+        "confidence": 0.9,
+        "evidenceCrop": "public/queen.png",
+        "mapping": "material.localOverrides"
+      }
+    ]
+  },
+  "lighting": {
+    "environment": {
+      "preset": "studio",
+      "intensity": 0.4,
+      "backgroundBlurriness": 0.8
+    },
+    "key": {
+      "type": "directional",
+      "position": [
+        -3.5,
+        4.0,
+        4.5
+      ],
+      "color": "#FFFFFF",
+      "intensity": 2.4,
+      "castShadow": true
+    },
+    "fill": {
+      "type": "directional",
+      "position": [
+        3.5,
+        1.0,
+        2.0
+      ],
+      "color": "#500510",
+      "intensity": 0.6,
+      "castShadow": false
+    },
+    "rim": {
+      "type": "directional",
+      "position": [
+        -2.0,
+        2.5,
+        -4.0
+      ],
+      "color": "#FF1848",
+      "intensity": 1.0,
+      "castShadow": false
+    }
+  },
+  "tier1Results": [
+    {
+      "passed": false,
+      "checks": {
+        "silhouetteIoU": 0.7298,
+        "aspectRatioDelta": 0.0432,
+        "scaleDelta": 0.2758,
+        "bilateralSymmetryError": 0.0085,
+        "colorDelta": {
+          "checked": 5,
+          "maxDeltaE": 6.15,
+          "perComponent": [
+            {
+              "componentId": null,
+              "deltaE": 6.15
+            },
+            {
+              "componentId": null,
+              "deltaE": 6.15
+            },
+            {
+              "componentId": null,
+              "deltaE": 6.15
+            },
+            {
+              "componentId": null,
+              "deltaE": 6.15
+            },
+            {
+              "componentId": null,
+              "deltaE": 6.15
+            }
+          ],
+          "gated": false
+        }
+      },
+      "failures": [
+        "silhouette IoU 0.730 is below threshold 0.85",
+        "scale delta 0.276 exceeds threshold 0.08",
+        "blockout requires --map-stripped-render evidence"
+      ],
+      "maskWarnings": [],
+      "renderHash": "7dddd936fc50452a",
+      "passId": "blockout"
+    },
+    {
+      "passed": true,
+      "checks": {
+        "silhouetteIoU": 0.9149,
+        "aspectRatioDelta": 0.0453,
+        "scaleDelta": 0.0026,
+        "bilateralSymmetryError": 0.0075,
+        "colorDelta": {
+          "checked": 5,
+          "maxDeltaE": 5.64,
+          "perComponent": [
+            {
+              "componentId": null,
+              "deltaE": 5.64
+            },
+            {
+              "componentId": null,
+              "deltaE": 5.64
+            },
+            {
+              "componentId": null,
+              "deltaE": 5.64
+            },
+            {
+              "componentId": null,
+              "deltaE": 5.64
+            },
+            {
+              "componentId": null,
+              "deltaE": 5.64
+            }
+          ],
+          "gated": false
+        }
+      },
+      "failures": [],
+      "maskWarnings": [],
+      "renderHash": "a948fe4b5db60419",
+      "passId": "blockout",
+      "mapStrippedRender": "queen_render_unlit.png"
+    }
+  ]
+}

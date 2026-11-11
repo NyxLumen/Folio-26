@@ -6,7 +6,12 @@ import CircleReveal from '@/components/loader/CircleReveal';
 import { SharedQueenProvider } from '@/context/SharedQueenContext';
 
 export default function App() {
-  const [loaderComplete, setLoaderComplete] = useState(false);
+  const [loaderComplete, setLoaderComplete] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).has('skipLoader');
+    }
+    return false;
+  });
 
   return (
     <SharedQueenProvider>
