@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import {
-  QUEEN_LOWER_BODY_PROFILE,
+  createFacetedBodyGeometry,
   createFacetedCrownGeometry,
   createFinialDomeGeometry,
 } from './queenProfileData';
@@ -156,28 +156,27 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         envMapIntensity: 1.2,
       });
 
-      // Flat-shaded material variant for crisp geometric reflections on the chiseled crown facets
-      const facetedCrownMaterial = lacquerMaterial.clone();
-      facetedCrownMaterial.flatShading = true;
-      facetedCrownMaterial.side = THREE.DoubleSide;
+      // Flat-shaded material for crisp geometric planar reflections across the entire faceted piece
+      const facetedMaterial = lacquerMaterial.clone();
+      facetedMaterial.flatShading = true;
+      facetedMaterial.side = THREE.DoubleSide;
 
-      // 7. High-Fidelity Geometry Assembly
+      // 7. High-Fidelity Unified Faceted Geometry Assembly
       const queenGroup = new THREE.Group();
 
-      // (A) Turned Lower Body Lathe: base plinth, scotia, torus, skirt, waist, and double collar
-      const lowerBodyPoints = QUEEN_LOWER_BODY_PROFILE.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
-      const lowerGeo = new THREE.LatheGeometry(lowerBodyPoints, 128);
-      const lowerMesh = new THREE.Mesh(lowerGeo, lacquerMaterial);
+      // (A) Faceted Lower Body: 8-sided chiseled base plinth, scotia, torus, waist, and double collar
+      const lowerGeo = createFacetedBodyGeometry(8);
+      const lowerMesh = new THREE.Mesh(lowerGeo, facetedMaterial);
       queenGroup.add(lowerMesh);
 
       // (B) 8-Point Diamond Faceted Coronet Crown with deep V-cuts and interior cavity depth
       const crownGeo = createFacetedCrownGeometry();
-      const crownMesh = new THREE.Mesh(crownGeo, facetedCrownMaterial);
+      const crownMesh = new THREE.Mesh(crownGeo, facetedMaterial);
       queenGroup.add(crownMesh);
 
-      // (C) Turned Central Finial Dome & Apex Orb rising from inside the crown cup
-      const domeGeo = createFinialDomeGeometry();
-      const domeMesh = new THREE.Mesh(domeGeo, lacquerMaterial);
+      // (C) Faceted Central Finial Dome & Apex Orb rising from inside the crown cup
+      const domeGeo = createFinialDomeGeometry(8);
+      const domeMesh = new THREE.Mesh(domeGeo, facetedMaterial);
       queenGroup.add(domeMesh);
 
       // Add assembled model to scene
@@ -251,7 +250,7 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         crownGeo.dispose();
         domeGeo.dispose();
         lacquerMaterial.dispose();
-        facetedCrownMaterial.dispose();
+        facetedMaterial.dispose();
         bumpTexture.dispose();
         envTexture.dispose();
         renderer.dispose();

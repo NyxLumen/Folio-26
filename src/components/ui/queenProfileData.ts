@@ -10,6 +10,50 @@ export const QUEEN_FINIAL_PROFILE: [number, number][] = [[0.001, 1.1591], [0.194
 export const QUEEN_LOWER_BODY_PROFILE: [number, number][] = QUEEN_BODY_PROFILE.filter(([_, y]) => y <= 0.8815);
 
 /**
+ * 27 high-precision architectural landmark points defining the Staunton queen's
+ * two-tier base pedestal, scotia, torus, tapered waist column, and double collar.
+ * Optimized for bold, architectural planar facets matching the chiseled crown.
+ */
+export const QUEEN_FACETED_BODY_PROFILE: [number, number][] = [
+  [0.0010, -1.6000],
+  [0.4506, -1.6000],
+  [0.6865, -1.5727],
+  [0.7778, -1.5318],
+  [0.8215, -1.4228],
+  [0.7997, -1.3546],
+  [0.6988, -1.2864],
+  [0.7451, -1.2182],
+  [0.7451, -1.1501],
+  [0.7179, -1.0955],
+  [0.5651, -0.9319],
+  [0.4779, -0.7547],
+  [0.4383, -0.7138],
+  [0.3388, -0.3729],
+  [0.2734, 0.0634],
+  [0.2734, 0.3634],
+  [0.3006, 0.4179],
+  [0.4588, 0.4724],
+  [0.4861, 0.5406],
+  [0.4643, 0.5815],
+  [0.3906, 0.6224],
+  [0.3879, 0.6906],
+  [0.2816, 0.7315],
+  [0.3143, 0.7997],
+  [0.3143, 0.8269],
+  [0.2897, 0.8406],
+  [0.3102, 0.8815]
+];
+
+/**
+ * Generates the faceted lower body geometry (base plinth, scotia, torus, waist, collar)
+ * with matching planar facets.
+ */
+export function createFacetedBodyGeometry(segments = 8): THREE.LatheGeometry {
+  const points = QUEEN_FACETED_BODY_PROFILE.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
+  return new THREE.LatheGeometry(points, segments, 0, Math.PI * 2);
+}
+
+/**
  * Generates the authentic 8-point faceted diamond coronet crown geometry:
  * - 8 chiseled triangular teeth with sharp diamond ridges
  * - Deep V-cuts showing the spatial interior cavity depth
@@ -158,40 +202,26 @@ export function createFacetedCrownGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Generates the turned central dome and spherical apex orb rising from the interior cup cavity
+ * Generates the faceted central dome and spherical apex orb rising from the interior cup cavity
  */
-export function createFinialDomeGeometry(): THREE.LatheGeometry {
+export function createFinialDomeGeometry(segments = 8): THREE.LatheGeometry {
   const domePoints: THREE.Vector2[] = [];
   
   // Interior floor connecting to the crown cavity
   domePoints.push(new THREE.Vector2(0.001, 0.94));
   domePoints.push(new THREE.Vector2(0.280, 0.94));
-  domePoints.push(new THREE.Vector2(0.300, 1.00));
   domePoints.push(new THREE.Vector2(0.310, 1.08));
-  domePoints.push(new THREE.Vector2(0.308, 1.18));
   domePoints.push(new THREE.Vector2(0.295, 1.26));
   domePoints.push(new THREE.Vector2(0.265, 1.33));
-  domePoints.push(new THREE.Vector2(0.215, 1.38));
-  domePoints.push(new THREE.Vector2(0.165, 1.41));
+  domePoints.push(new THREE.Vector2(0.200, 1.38));
   domePoints.push(new THREE.Vector2(0.125, 1.435));
   domePoints.push(new THREE.Vector2(0.082, 1.452));
   domePoints.push(new THREE.Vector2(0.080, 1.463));
-
-  // Spherical apex orb rising to y = 1.60
-  const yCenter = 1.518;
-  const rSphere = 0.099;
-  const ballSteps = 16;
-  for (let s = -ballSteps; s <= ballSteps; s++) {
-    const angle = (s / ballSteps) * (Math.PI / 2.0);
-    const yB = yCenter + Math.sin(angle) * rSphere;
-    const rB = Math.cos(angle) * rSphere;
-    if (yB >= 1.463) {
-      domePoints.push(new THREE.Vector2(Math.max(0.001, rB), yB));
-    }
-  }
+  domePoints.push(new THREE.Vector2(0.099, 1.518));
+  domePoints.push(new THREE.Vector2(0.070, 1.570));
   domePoints.push(new THREE.Vector2(0.001, 1.600));
 
-  return new THREE.LatheGeometry(domePoints, 64);
+  return new THREE.LatheGeometry(domePoints, segments, 0, Math.PI * 2);
 }
 
 

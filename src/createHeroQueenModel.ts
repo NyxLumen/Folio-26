@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import {
-  QUEEN_LOWER_BODY_PROFILE,
+  createFacetedBodyGeometry,
   createFacetedCrownGeometry,
   createFinialDomeGeometry,
 } from './components/ui/queenProfileData';
@@ -586,6 +586,7 @@ export function createHeroQueenPieceModel(options: ProceduralModelOptions = {}):
     {"id": "base", "name": "Carmine Crimson Lacquer", "baseColor": "#D4002D", "metalness": 0.05, "roughness": {"base": 0.2, "variation": 0.05, "map": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_roughness.png"}, "normal": {"strength": 0.15, "map": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_normal.png"}, "bump": {"amplitude": 0.01}, "displacement": {"amplitude": 0.0}, "ambientOcclusion": {"map": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_ao.png", "intensity": 1.0}, "clearcoat": 1.0, "clearcoatRoughness": 0.06, "ior": 1.52, "textureResolution": 1024, "textureProjection": {"mode": "triplanar-procedural", "texelDensity": "high"}, "surfaceFrequencyBands": [{"id": "macro", "frequency": 1.0, "amplitude": 0.05, "description": "smooth turned curvature"}, {"id": "meso", "frequency": 4.0, "amplitude": 0.02, "description": "lathe rings and bevel edges"}, {"id": "micro", "frequency": 16.0, "amplitude": 0.005, "description": "clearcoat polish"}], "colorVariation": {"palette": ["#F00038", "#D4002D", "#800215", "#2A0006"], "pattern": "curvature-falloff", "amplitude": 0.3}, "referencePbr": {"sourceImage": "crop_stem.png", "confidence": 0.85, "maps": {"albedo": {"path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_albedo.png", "url": "base_albedo.png", "channel": "albedo", "source": "reference-pixel-extraction"}, "roughness": {"path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_roughness.png", "url": "base_roughness.png", "channel": "roughness", "source": "reference-pixel-extraction"}, "height": {"path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_height.png", "url": "base_height.png", "channel": "height", "source": "reference-pixel-extraction"}, "normal": {"path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_normal.png", "url": "base_normal.png", "channel": "normal", "source": "reference-pixel-extraction"}, "ao": {"path": "/home/lumen/.gemini/antigravity/worktrees/Folio-26/replace_hero_queen_3d/material-evidence/base_ao.png", "url": "base_ao.png", "channel": "ao", "source": "reference-pixel-extraction"}}, "usable": true}, "localOverrides": [{"id": "left-specular-stripe", "region": "stem-lateral-left", "roughness": 0.08, "clearcoat": 1.0, "clearcoatRoughness": 0.03}, {"id": "crevice-ambient-shadow", "region": "crevices", "roughness": 0.45, "metalness": 0.0, "dirtAmount": 0.35, "cavityBias": 0.8}]},
     options
   );
+  (materialMap["base"] as THREE.MeshPhysicalMaterial).flatShading = true;
   materialMap["lacquer-clearcoat"] = createSculptMaterial(
     "lacquer-clearcoat",
     {"id": "lacquer-clearcoat", "name": "High-Gloss Clearcoat Topcoat", "qualityTier": "utility", "baseColor": "#F00038", "metalness": 0.02, "roughness": 0.12, "clearcoat": 1.0, "clearcoatRoughness": 0.0525, "ior": 1.54, "localOverrides": []},
@@ -613,8 +614,7 @@ export function createHeroQueenPieceModel(options: ProceduralModelOptions = {}):
   node_root_0.userData.actionProfile = {"animationRole": "root", "pivot": {"mode": "center", "localPosition": [0, 0, 0], "axis": [0, 1, 0], "confidence": 1.0}, "transformChannels": {"translate": true, "rotate": true, "scale": true, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": true}, "sockets": [{"id": "finial-socket", "position": [0, 1.48, 0], "rotation": [0, 0, 0]}], "collider": {"type": "cylinder", "offset": [0, 0, 0], "scale": [0.8, 3.2, 0.8], "isTrigger": false}, "constraints": [], "destruction": {"breakable": false, "fractureGroup": "root", "seamRefs": [], "detachableFragments": [], "breakImpulse": 0.0, "debrisMaterial": "base"}};
   (nodes["root"] ?? root).add(node_root_0);
   nodes["root"] = node_root_0;
-  const lowerBodyPoints = QUEEN_LOWER_BODY_PROFILE.map(([x, y]) => new THREE.Vector2(Math.max(0.0001, x), y));
-  const mesh_root_0Geometry = new THREE.LatheGeometry(lowerBodyPoints, 128);
+  const mesh_root_0Geometry = createFacetedBodyGeometry(8);
 
   const mesh_root_0 = new THREE.Mesh(
     mesh_root_0Geometry,
