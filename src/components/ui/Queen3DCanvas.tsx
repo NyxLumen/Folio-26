@@ -1,10 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import {
-  QUEEN_BODY_PROFILE,
-  QUEEN_FINIAL_PROFILE,
-  applyQueenCrownCarvings,
-  createCoronetPearls,
+  QUEEN_LOWER_BODY_PROFILE,
+  createFacetedCrownGeometry,
+  createFinialDomeGeometry,
 } from './queenProfileData';
 
 interface Queen3DCanvasProps {
@@ -157,30 +156,29 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         envMapIntensity: 1.2,
       });
 
-      // 7. High-Fidelity Geometry Assembly from queen.png Lathe Profile Curves
+      // Flat-shaded material variant for crisp geometric reflections on the chiseled crown facets
+      const facetedCrownMaterial = lacquerMaterial.clone();
+      facetedCrownMaterial.flatShading = true;
+      facetedCrownMaterial.side = THREE.DoubleSide;
+
+      // 7. High-Fidelity Geometry Assembly
       const queenGroup = new THREE.Group();
 
-      // (A) Turned Lathe Body: 223 points tracing base plinth, scotia, torus, skirt, waist,
-      //     double-collar rings, neck bead, and hollow crown cup interior cavity
-      const bodyPoints = QUEEN_BODY_PROFILE.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
-      const bodyGeo = new THREE.LatheGeometry(bodyPoints, 128);
+      // (A) Turned Lower Body Lathe: base plinth, scotia, torus, skirt, waist, and double collar
+      const lowerBodyPoints = QUEEN_LOWER_BODY_PROFILE.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
+      const lowerGeo = new THREE.LatheGeometry(lowerBodyPoints, 128);
+      const lowerMesh = new THREE.Mesh(lowerGeo, lacquerMaterial);
+      queenGroup.add(lowerMesh);
 
-      // Apply authentic Staunton architectural crown carvings:
-      // 8-point scalloped coronet crenellations, 8 fluted relief channels, and 16-point neck bead notches
-      applyQueenCrownCarvings(bodyGeo);
+      // (B) 8-Point Diamond Faceted Coronet Crown with deep V-cuts and interior cavity depth
+      const crownGeo = createFacetedCrownGeometry();
+      const crownMesh = new THREE.Mesh(crownGeo, facetedCrownMaterial);
+      queenGroup.add(crownMesh);
 
-      const bodyMesh = new THREE.Mesh(bodyGeo, lacquerMaterial);
-      queenGroup.add(bodyMesh);
-
-      // (B) Turned Finial Apex: 23 points tracing flared pedestal stem, spherical orb, and apex tip
-      const finialPoints = QUEEN_FINIAL_PROFILE.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
-      const finialGeo = new THREE.LatheGeometry(finialPoints, 128);
-      const finialMesh = new THREE.Mesh(finialGeo, lacquerMaterial);
-      queenGroup.add(finialMesh);
-
-      // (C) 8 Coronet Pearls perched on the 8 scalloped petal tips
-      const { group: pearlsGroup, geometry: pearlGeo } = createCoronetPearls(lacquerMaterial);
-      queenGroup.add(pearlsGroup);
+      // (C) Turned Central Finial Dome & Apex Orb rising from inside the crown cup
+      const domeGeo = createFinialDomeGeometry();
+      const domeMesh = new THREE.Mesh(domeGeo, lacquerMaterial);
+      queenGroup.add(domeMesh);
 
       // Add assembled model to scene
       scene.add(queenGroup);
@@ -249,10 +247,11 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         resizeObserver.disconnect();
 
         // Dispose geometries & materials
-        bodyGeo.dispose();
-        finialGeo.dispose();
-        pearlGeo.dispose();
+        lowerGeo.dispose();
+        crownGeo.dispose();
+        domeGeo.dispose();
         lacquerMaterial.dispose();
+        facetedCrownMaterial.dispose();
         bumpTexture.dispose();
         envTexture.dispose();
         renderer.dispose();

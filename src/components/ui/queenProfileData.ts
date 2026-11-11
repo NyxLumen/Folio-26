@@ -7,75 +7,139 @@ export const QUEEN_BODY_PROFILE: [number, number][] = [[0.001, -1.6], [0.4506, -
 
 export const QUEEN_FINIAL_PROFILE: [number, number][] = [[0.001, 1.1591], [0.1943, 1.3873], [0.182, 1.3982], [0.1677, 1.4091], [0.1534, 1.42], [0.1384, 1.4309], [0.1138, 1.4418], [0.0879, 1.4527], [0.0798, 1.4637], [0.0879, 1.4746], [0.0941, 1.4855], [0.0975, 1.4964], [0.0988, 1.5073], [0.0988, 1.5182], [0.0988, 1.5291], [0.0961, 1.54], [0.0907, 1.5509], [0.0852, 1.5618], [0.075, 1.5727], [0.062, 1.5836], [0.0416, 1.5945], [0.0225, 1.6], [0.001, 1.6]];
 
-/**
- * Applies authentic Staunton crown architectural carvings to the turned Queen body:
- * 1. 8-Point Scalloped Coronet Crenellations around the upper cup rim
- * 2. 8 Fluted relief channels down the outer crown cup
- * 3. 16-Segment milled bead notches at the neck transition ring
- */
-export function applyQueenCrownCarvings(geometry: THREE.BufferGeometry): void {
-  const pos = geometry.attributes.position;
-  const v = new THREE.Vector3();
-  const N = 8; // 8-point coronet symmetry
-
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const theta = Math.atan2(v.z, v.x);
-    const y = v.y;
-
-    // 1. Coronet crenellations / scalloped petals at rim (y from 1.15 to 1.34)
-    if (y > 1.15) {
-      const t = Math.min(1.0, (y - 1.15) / 0.17);
-      const scallop = Math.cos(N * theta);
-      const dy = scallop * 0.032 * Math.pow(t, 1.5);
-      v.y += dy;
-    }
-
-    // 2. Vertical fluting down outer crown cup (y from 0.88 to 1.32)
-    if (y >= 0.88 && y <= 1.32) {
-      const tFlute = Math.sin((Math.PI * (y - 0.88)) / (1.32 - 0.88));
-      const fluteRadial = Math.cos(N * theta) * 0.010 * tFlute;
-      const currentR = Math.hypot(v.x, v.z);
-      if (currentR > 0.01) {
-        v.x += (v.x / currentR) * fluteRadial;
-        v.z += (v.z / currentR) * fluteRadial;
-      }
-    }
-
-    // 3. Milled bead ring notches at neck (y from 0.80 to 0.88)
-    if (y >= 0.80 && y <= 0.88) {
-      const tBead = Math.sin((Math.PI * (y - 0.80)) / 0.08);
-      const beadRadial = Math.cos(16 * theta) * 0.006 * tBead;
-      const currentR = Math.hypot(v.x, v.z);
-      if (currentR > 0.01) {
-        v.x += (v.x / currentR) * beadRadial;
-        v.z += (v.z / currentR) * beadRadial;
-      }
-    }
-
-    pos.setXYZ(i, v.x, v.y, v.z);
-  }
-  geometry.computeVertexNormals();
-}
+export const QUEEN_LOWER_BODY_PROFILE: [number, number][] = QUEEN_BODY_PROFILE.filter(([_, y]) => y <= 0.8815);
 
 /**
- * Creates the 8 coronet pearl jewels perched atop the 8 scalloped crown petals
+ * Generates the authentic 8-point faceted diamond coronet crown geometry:
+ * - 8 chiseled triangular teeth with sharp diamond ridges
+ * - Deep V-cuts showing the spatial interior cavity depth
+ * - Planar face normals for crisp geometric reflections
+ * - Beveled inner rim and inner cavity wall
  */
-export function createCoronetPearls(material: THREE.Material): { group: THREE.Group; geometry: THREE.SphereGeometry } {
-  const group = new THREE.Group();
-  group.name = 'QueenCoronetPearls';
-  const geometry = new THREE.SphereGeometry(0.014, 16, 16);
+export function createFacetedCrownGeometry(): THREE.BufferGeometry {
+  const crownGeo = new THREE.BufferGeometry();
+  const vertices: number[] = [];
+  const normals: number[] = [];
+
   const N = 8;
-  const rPearl = 0.473;
-  const yPearl = 1.319 + 0.032;
+  const rotOffset = (22.5 * Math.PI) / 180; // Align teeth peaks to silhouette
+
+  const yNeck = 0.8815;
+  const rNeck = 0.3102;
+
+  const yMid = 1.10;
+  const rMidRidge = 0.490;
+  const rMidValley = 0.435;
+
+  const yValley = 1.190; // Deep V-cut
+  const rValley = 0.460;
+
+  const yPeak = 1.348;
+  const rPeak = 0.495;
+
+  const yFloor = 0.94;
+  const rFloor = 0.22;
+
+  const tPeak = 0.038;
+  const tValley = 0.042;
+
+  function addTri(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) {
+    const cb = new THREE.Vector3().subVectors(c, b);
+    const ab = new THREE.Vector3().subVectors(a, b);
+    const n = new THREE.Vector3().crossVectors(cb, ab).normalize();
+    vertices.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    normals.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
+  }
 
   for (let k = 0; k < N; k++) {
-    const theta = (k * 2 * Math.PI) / N;
-    const pearlMesh = new THREE.Mesh(geometry, material);
-    pearlMesh.position.set(rPearl * Math.cos(theta), yPearl, rPearl * Math.sin(theta));
-    group.add(pearlMesh);
+    const phi_k = (k * 2 * Math.PI) / N + rotOffset;
+    const theta_k = ((k + 0.5) * 2 * Math.PI) / N + rotOffset;
+    const phi_next = ((k + 1) * 2 * Math.PI) / N + rotOffset;
+
+    const V_k = new THREE.Vector3(rValley * Math.cos(phi_k), yValley, rValley * Math.sin(phi_k));
+    const P_k = new THREE.Vector3(rPeak * Math.cos(theta_k), yPeak, rPeak * Math.sin(theta_k));
+    const V_next = new THREE.Vector3(rValley * Math.cos(phi_next), yValley, rValley * Math.sin(phi_next));
+
+    const M_k = new THREE.Vector3(rMidRidge * Math.cos(theta_k), yMid, rMidRidge * Math.sin(theta_k));
+    const W_k = new THREE.Vector3(rMidValley * Math.cos(phi_k), yMid - 0.03, rMidValley * Math.sin(phi_k));
+    const W_next = new THREE.Vector3(rMidValley * Math.cos(phi_next), yMid - 0.03, rMidValley * Math.sin(phi_next));
+
+    const B_k = new THREE.Vector3(rNeck * Math.cos(phi_k), yNeck, rNeck * Math.sin(phi_k));
+    const B_mid = new THREE.Vector3(rNeck * Math.cos(theta_k), yNeck, rNeck * Math.sin(theta_k));
+    const B_next = new THREE.Vector3(rNeck * Math.cos(phi_next), yNeck, rNeck * Math.sin(phi_next));
+
+    // Inner rim vertices
+    const P_k_in = new THREE.Vector3((rPeak - tPeak) * Math.cos(theta_k), yPeak - 0.015, (rPeak - tPeak) * Math.sin(theta_k));
+    const V_k_in = new THREE.Vector3((rValley - tValley) * Math.cos(phi_k), yValley - 0.015, (rValley - tValley) * Math.sin(phi_k));
+    const V_next_in = new THREE.Vector3((rValley - tValley) * Math.cos(phi_next), yValley - 0.015, (rValley - tValley) * Math.sin(phi_next));
+
+    const F_k = new THREE.Vector3(rFloor * Math.cos(phi_k), yFloor, rFloor * Math.sin(phi_k));
+    const F_mid = new THREE.Vector3(rFloor * Math.cos(theta_k), yFloor, rFloor * Math.sin(theta_k));
+    const F_next = new THREE.Vector3(rFloor * Math.cos(phi_next), yFloor, rFloor * Math.sin(phi_next));
+
+    // Outer diamond / chevron facets (chiseled planar faces)
+    addTri(P_k, V_k, M_k);
+    addTri(P_k, M_k, V_next);
+    addTri(V_k, W_k, M_k);
+    addTri(V_next, M_k, W_next);
+
+    // Lower cup facets to circular neck
+    addTri(M_k, W_k, B_mid);
+    addTri(W_k, B_k, B_mid);
+    addTri(M_k, B_mid, W_next);
+    addTri(W_next, B_mid, B_next);
+
+    // Top rim bevel edges
+    addTri(P_k, P_k_in, V_k);
+    addTri(V_k, P_k_in, V_k_in);
+    addTri(P_k, V_next, P_k_in);
+    addTri(V_next, V_next_in, P_k_in);
+
+    // Inner wall sloping down to floor
+    addTri(P_k_in, F_mid, V_k_in);
+    addTri(V_k_in, F_mid, F_k);
+    addTri(P_k_in, V_next_in, F_mid);
+    addTri(V_next_in, F_next, F_mid);
   }
 
-  return { group, geometry };
+  crownGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  crownGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return crownGeo;
 }
+
+/**
+ * Generates the turned central dome and spherical apex orb rising from the interior cup cavity
+ */
+export function createFinialDomeGeometry(): THREE.LatheGeometry {
+  const domePoints: THREE.Vector2[] = [];
+  const yFloor = 0.94;
+  const rFloor = 0.22;
+
+  domePoints.push(new THREE.Vector2(0.001, yFloor));
+  domePoints.push(new THREE.Vector2(rFloor, yFloor));
+
+  const domeSteps = 30;
+  for (let s = 0; s <= domeSteps; s++) {
+    const u = s / domeSteps;
+    const angle = u * (Math.PI * 0.48);
+    const yD = yFloor + Math.sin(angle) * 0.49;
+    const rD = 0.245 * Math.cos(angle);
+    domePoints.push(new THREE.Vector2(Math.max(0.001, rD), yD));
+  }
+
+  domePoints.push(new THREE.Vector2(0.080, 1.455));
+  domePoints.push(new THREE.Vector2(0.082, 1.465));
+
+  const ballSteps = 24;
+  for (let s = -ballSteps; s <= ballSteps; s++) {
+    const angle = (s / ballSteps) * (Math.PI / 2);
+    const yB = 1.50 + Math.sin(angle) * 0.0995;
+    const rB = Math.cos(angle) * 0.0995;
+    domePoints.push(new THREE.Vector2(Math.max(0.001, rB), yB));
+  }
+  domePoints.push(new THREE.Vector2(0.001, 1.60));
+
+  return new THREE.LatheGeometry(domePoints, 64);
+}
+
 

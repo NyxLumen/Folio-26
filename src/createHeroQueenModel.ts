@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import {
-  QUEEN_BODY_PROFILE,
-  QUEEN_FINIAL_PROFILE,
-  applyQueenCrownCarvings,
-  createCoronetPearls,
+  QUEEN_LOWER_BODY_PROFILE,
+  createFacetedCrownGeometry,
+  createFinialDomeGeometry,
 } from './components/ui/queenProfileData';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
@@ -614,9 +613,8 @@ export function createHeroQueenPieceModel(options: ProceduralModelOptions = {}):
   node_root_0.userData.actionProfile = {"animationRole": "root", "pivot": {"mode": "center", "localPosition": [0, 0, 0], "axis": [0, 1, 0], "confidence": 1.0}, "transformChannels": {"translate": true, "rotate": true, "scale": true, "bend": false, "twist": false, "detach": false, "visibility": true, "materialState": true}, "sockets": [{"id": "finial-socket", "position": [0, 1.48, 0], "rotation": [0, 0, 0]}], "collider": {"type": "cylinder", "offset": [0, 0, 0], "scale": [0.8, 3.2, 0.8], "isTrigger": false}, "constraints": [], "destruction": {"breakable": false, "fractureGroup": "root", "seamRefs": [], "detachableFragments": [], "breakImpulse": 0.0, "debrisMaterial": "base"}};
   (nodes["root"] ?? root).add(node_root_0);
   nodes["root"] = node_root_0;
-  const bodyPoints = QUEEN_BODY_PROFILE.map(([x, y]) => new THREE.Vector2(Math.max(0.0001, x), y));
-  const mesh_root_0Geometry = new THREE.LatheGeometry(bodyPoints, 128);
-  applyQueenCrownCarvings(mesh_root_0Geometry);
+  const lowerBodyPoints = QUEEN_LOWER_BODY_PROFILE.map(([x, y]) => new THREE.Vector2(Math.max(0.0001, x), y));
+  const mesh_root_0Geometry = new THREE.LatheGeometry(lowerBodyPoints, 128);
 
   const mesh_root_0 = new THREE.Mesh(
     mesh_root_0Geometry,
@@ -628,21 +626,27 @@ export function createHeroQueenPieceModel(options: ProceduralModelOptions = {}):
   node_root_0.add(mesh_root_0);
   meshes["root"] = mesh_root_0;
 
-  const finialPoints = QUEEN_FINIAL_PROFILE.map(([x, y]) => new THREE.Vector2(Math.max(0.0001, x), y));
-  const finialGeometry = new THREE.LatheGeometry(finialPoints, 128);
-  const finialMesh = new THREE.Mesh(
-    finialGeometry,
+  const crownGeometry = createFacetedCrownGeometry();
+  const crownMesh = new THREE.Mesh(
+    crownGeometry,
     materialMap["base"] ?? new THREE.MeshStandardMaterial({ color: 0x888888 })
   );
-  finialMesh.name = "HeroQueenPieceFinial";
-  finialMesh.castShadow = options.castShadow ?? true;
-  finialMesh.receiveShadow = options.receiveShadow ?? true;
-  node_root_0.add(finialMesh);
-  meshes["finial"] = finialMesh;
+  crownMesh.name = "HeroQueenPieceCrown";
+  crownMesh.castShadow = options.castShadow ?? true;
+  crownMesh.receiveShadow = options.receiveShadow ?? true;
+  node_root_0.add(crownMesh);
+  meshes["crown"] = crownMesh;
 
-  const { group: pearlsGroup } = createCoronetPearls(materialMap["base"] ?? new THREE.MeshStandardMaterial({ color: 0x888888 }));
-  node_root_0.add(pearlsGroup);
-  meshes["pearls"] = pearlsGroup as unknown as THREE.Mesh;
+  const domeGeometry = createFinialDomeGeometry();
+  const domeMesh = new THREE.Mesh(
+    domeGeometry,
+    materialMap["base"] ?? new THREE.MeshStandardMaterial({ color: 0x888888 })
+  );
+  domeMesh.name = "HeroQueenPieceFinialDome";
+  domeMesh.castShadow = options.castShadow ?? true;
+  domeMesh.receiveShadow = options.receiveShadow ?? true;
+  node_root_0.add(domeMesh);
+  meshes["finial"] = domeMesh;
 
   colliders["root"] = {"type": "cylinder", "offset": [0, 0, 0], "scale": [0.8, 3.2, 0.8], "isTrigger": false};
   destructionGroups["root"] ??= [];
