@@ -1,9 +1,0 @@
-{
-  "verdict": "pass",
-  "reasons": [
-    "Single obvious isolated target object with alpha channel",
-    "High resolution (2172x2896) with sharp silhouette edges",
-    "Axisymmetric rotational symmetry allows full 360-degree reconstruction",
-    "Clear PBR lighting, specular reflection stripe, and subsurface gloss cues"
-  ]
-}
