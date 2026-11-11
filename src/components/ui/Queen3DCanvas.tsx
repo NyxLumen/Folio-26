@@ -224,7 +224,8 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
             mouse.y += (mouse.targetY - mouse.y) * 0.065;
           }
 
-          idleAngle += 0.016;
+          // Continuous slow time progression for circular orbit and spin (reduced by 20%)
+          idleAngle += 0.0128;
 
           // 1. Slow, elegant horizontal spin from one side to the other (~23° sweep)
           const spinY = Math.sin(idleAngle * 0.45) * 0.40;
