@@ -465,69 +465,105 @@ export default function KineticHeadline({
               isLine1 ? 'justify-start text-left' : 'justify-end text-right'
             }`}
           >
-            {line.words.map((word, wordIndex) => (
-              <span key={wordIndex} className="inline-flex items-baseline whitespace-nowrap">
-                {word.text.split('').map((char, charInWordIndex) => {
-                  const globalIndex = word.charIndices[charInWordIndex];
-                  const isInterrupted = activeIndices.includes(globalIndex);
+            {line.words.map((word, wordIndex) => {
+              const isAmpersand = !isLine1 && wordIndex === 0;
 
-                  return (
-                    <span
-                      key={charInWordIndex}
-                      data-char-idx={isOutlined ? undefined : globalIndex}
-                      className="relative inline-block select-none align-baseline leading-none overflow-visible"
-                    >
-                      {/* Red Rectangular Block behind interrupted character (Only in Solid Layer 1) */}
-                      {!isOutlined && (
+              return (
+                <span key={wordIndex} className="contents">
+                  <span
+                    className={`items-baseline whitespace-nowrap ${
+                      isAmpersand
+                        ? 'basis-full md:basis-auto flex justify-center md:inline-flex'
+                        : 'inline-flex'
+                    }`}
+                  >
+                    {word.text.split('').map((char, charInWordIndex) => {
+                      const globalIndex = word.charIndices[charInWordIndex];
+                      const isInterrupted = activeIndices.includes(globalIndex);
+
+                      return (
                         <span
-                          className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#E40804] z-0 pointer-events-none transition-none"
-                          style={{
-                            opacity: isInterrupted ? 1 : 0,
-                            visibility: isInterrupted ? 'visible' : 'hidden',
-                          }}
-                        />
-                      )}
+                          key={charInWordIndex}
+                          data-char-idx={isOutlined ? undefined : globalIndex}
+                          className="relative inline-block select-none align-baseline leading-none overflow-visible"
+                        >
+                          {/* Red Rectangular Block behind interrupted character (Only in Solid Layer 1) */}
+                          {!isOutlined && (
+                            <span
+                              className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#E40804] z-0 pointer-events-none transition-none"
+                              style={{
+                                opacity: isInterrupted ? 1 : 0,
+                                visibility: isInterrupted ? 'visible' : 'hidden',
+                              }}
+                            />
+                          )}
 
-                      {/* Primary Bebas Neue Character */}
-                      <span
-                        className="relative z-10 font-bebas transition-none"
-                        style={{
-                          visibility: isInterrupted ? 'hidden' : 'visible',
-                          ...(isOutlined
-                            ? {
-                                color: 'transparent',
-                                WebkitTextStroke: 'clamp(1px, 0.12vw, 1.35px) #ffffff',
-                              }
-                            : {
-                                color: '#ffffff',
-                              }),
-                        }}
-                      >
-                        {char}
-                      </span>
+                          {/* Primary Bebas Neue Character */}
+                          <span
+                            className="relative z-10 font-bebas transition-none"
+                            style={{
+                              visibility: isInterrupted ? 'hidden' : 'visible',
+                              ...(isOutlined
+                                ? {
+                                    color: 'transparent',
+                                    WebkitTextStroke: 'clamp(1px, 0.12vw, 1.35px) #ffffff',
+                                  }
+                                : {
+                                    color: '#ffffff',
+                                  }),
+                            }}
+                          >
+                            {char}
+                          </span>
 
-                      {/* Interrupted Petit Formal Script Character */}
-                      <span
-                        className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal transition-none text-[0.85em] font-normal"
-                        style={{
-                          visibility: isInterrupted ? 'visible' : 'hidden',
-                          ...(isOutlined
-                            ? {
-                                color: 'transparent',
-                                WebkitTextStroke: 'clamp(1px, 0.12vw, 1.25px) #ffffff',
-                              }
-                            : {
-                                color: '#ffffff',
-                              }),
-                        }}
-                      >
-                        {char}
-                      </span>
-                    </span>
-                  );
-                })}
-              </span>
-            ))}
+                          {/* Interrupted Petit Formal Script Character */}
+                          <span
+                            className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal transition-none text-[0.85em] font-normal"
+                            style={{
+                              visibility: isInterrupted ? 'visible' : 'hidden',
+                              ...(isOutlined
+                                ? {
+                                    color: 'transparent',
+                                    WebkitTextStroke: 'clamp(1px, 0.12vw, 1.25px) #ffffff',
+                                  }
+                                : {
+                                    color: '#ffffff',
+                                  }),
+                            }}
+                          >
+                            {char}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </span>
+
+                  {/* Line 1: Break between DIGITAL and DESIGNER below 1750px */}
+                  {isLine1 && wordIndex === 0 && (
+                    <span
+                      className="basis-full h-0 min-[1750px]:hidden pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {/* Line 2: Break between & and CREATIVE only on mobile (< 768px) */}
+                  {!isLine1 && wordIndex === 0 && (
+                    <span
+                      className="basis-full h-0 md:hidden pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {/* Line 2: Break between CREATIVE and DEVELOPER below 1750px */}
+                  {!isLine1 && wordIndex === 1 && (
+                    <span
+                      className="basis-full h-0 min-[1750px]:hidden pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+              );
+            })}
           </div>
         );
       })}
@@ -558,13 +594,7 @@ export default function KineticHeadline({
       >
         <Queen3DCanvas
           ref={queenImgRef}
-          style={{
-            height: '4.2em',
-            width: 'calc(4.2em * 0.75)',
-            maxHeight: 'none',
-            maxWidth: 'none',
-          }}
-          className="select-none pointer-events-none will-change-transform"
+          className="hero-queen-canvas select-none pointer-events-none will-change-transform"
         >
           {/* LAYER 3: Outlined Headline Typography Masked by Queen Silhouette (Top, z-30) */}
           <div

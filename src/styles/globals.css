@@ -124,3 +124,19 @@ h6 {
     scroll-behavior: auto !important;
   }
 }
+
+/* Responsive Hero Queen 3D Canvas Sizing */
+.hero-queen-canvas {
+  height: calc(4.2em * 1.4);
+  width: calc(4.2em * 1.4 * 0.75);
+  max-height: none;
+  max-width: none;
+}
+
+@media (min-width: 768px) {
+  .hero-queen-canvas {
+    height: 4.2em;
+    width: calc(4.2em * 0.75);
+  }
+}
+
