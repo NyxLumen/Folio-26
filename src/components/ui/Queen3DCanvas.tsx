@@ -198,7 +198,7 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
       resizeObserver.observe(container);
       handleResize();
 
-      // 9. Interactive Mouse / Pointer 3D Parallax & Idle Floating
+      // 9. Interactive Mouse / Pointer 3D Parallax & Idle Circular Orbit and Spin
       const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
       let idleAngle = 0;
       let animFrameId: number;
@@ -217,20 +217,33 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
       const render = () => {
         animFrameId = requestAnimationFrame(render);
 
-        if (!prefersReducedMotion && interactive) {
-          // Smooth mouse damping
-          mouse.x += (mouse.targetX - mouse.x) * 0.065;
-          mouse.y += (mouse.targetY - mouse.y) * 0.065;
+        if (!prefersReducedMotion) {
+          if (interactive) {
+            // Smooth mouse damping
+            mouse.x += (mouse.targetX - mouse.x) * 0.065;
+            mouse.y += (mouse.targetY - mouse.y) * 0.065;
+          }
 
-          idleAngle += 0.018;
+          idleAngle += 0.016;
 
-          // Organic subtle float & pitch/yaw/roll tilt
-          const idleTiltY = Math.sin(idleAngle * 0.8) * 0.025;
-          const idleTiltX = Math.cos(idleAngle * 0.6) * 0.015;
+          // 1. Slow, elegant horizontal spin from one side to the other (~23° sweep)
+          const spinY = Math.sin(idleAngle * 0.45) * 0.40;
 
-          queenGroup.rotation.y = mouse.x * 0.28 + idleTiltY;
-          queenGroup.rotation.x = -mouse.y * 0.16 + idleTiltX;
-          queenGroup.rotation.z = -mouse.x * 0.08;
+          // 2. Circular / orbital floating path in X and Y
+          const orbitX = Math.cos(idleAngle * 0.65) * 0.055;
+          const orbitY = Math.sin(idleAngle * 0.65) * 0.075;
+
+          // 3. Gentle harmonic pitch and roll tilts linked to circular orbit
+          const tiltX = Math.cos(idleAngle * 0.65) * 0.035;
+          const tiltZ = -Math.sin(idleAngle * 0.65) * 0.025;
+
+          // Apply combined transforms: mouse parallax + slow horizontal spin + circular orbit
+          queenGroup.rotation.y = mouse.x * 0.28 + spinY;
+          queenGroup.rotation.x = -mouse.y * 0.16 + tiltX;
+          queenGroup.rotation.z = -mouse.x * 0.08 + tiltZ;
+
+          queenGroup.position.x = orbitX + mouse.x * 0.06;
+          queenGroup.position.y = orbitY - mouse.y * 0.05;
         }
 
         renderer.render(scene, camera);
