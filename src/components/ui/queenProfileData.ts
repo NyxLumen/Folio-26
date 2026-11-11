@@ -13,8 +13,8 @@ export const QUEEN_LOWER_BODY_PROFILE: [number, number][] = QUEEN_BODY_PROFILE.f
  * Generates the authentic 8-point faceted diamond coronet crown geometry:
  * - 8 chiseled triangular teeth with sharp diamond ridges
  * - Deep V-cuts showing the spatial interior cavity depth
- * - Planar face normals for crisp geometric reflections
- * - Beveled inner rim and inner cavity wall
+ * - Planar face normals oriented strictly outward for outer facets, and inward for cavity
+ * - Beveled inner rim and inner cavity wall sloping to interior floor
  */
 export function createFacetedCrownGeometry(): THREE.BufferGeometry {
   const crownGeo = new THREE.BufferGeometry();
@@ -22,84 +22,134 @@ export function createFacetedCrownGeometry(): THREE.BufferGeometry {
   const normals: number[] = [];
 
   const N = 8;
-  const rotOffset = (22.5 * Math.PI) / 180; // Align teeth peaks to silhouette
+  // Tooth 0 aligned along +Z (camera front view, teeth tips at 0, 45, 90, etc.)
+  const rotOffset = 0.0;
 
   const yNeck = 0.8815;
   const rNeck = 0.3102;
 
-  const yMid = 1.10;
-  const rMidRidge = 0.490;
-  const rMidValley = 0.435;
+  const yBot = 0.95;
+  const rBot = 0.365;
 
-  const yValley = 1.190; // Deep V-cut
-  const rValley = 0.460;
+  const yMid = 1.08;
+  const rMidRidge = 0.475;
+  const rMidValley = 0.420;
+
+  const yValley = 1.185; // Deep V-cut
+  const rValley = 0.465;
 
   const yPeak = 1.348;
   const rPeak = 0.495;
 
   const yFloor = 0.94;
-  const rFloor = 0.22;
+  const rFloor = 0.280;
 
   const tPeak = 0.038;
-  const tValley = 0.042;
+  const tValley = 0.040;
 
-  function addTri(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) {
-    const cb = new THREE.Vector3().subVectors(c, b);
-    const ab = new THREE.Vector3().subVectors(a, b);
-    const n = new THREE.Vector3().crossVectors(cb, ab).normalize();
-    vertices.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  function addFacet(
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    c: THREE.Vector3,
+    isOuter: boolean,
+    forceUpward = false
+  ) {
+    const ab = new THREE.Vector3().subVectors(b, a);
+    const ac = new THREE.Vector3().subVectors(c, a);
+    const n = new THREE.Vector3().crossVectors(ab, ac);
+    const len = n.length();
+    if (len > 1e-6) n.divideScalar(len);
+
+    let v1 = a.clone();
+    let v2 = b.clone();
+    let v3 = c.clone();
+
+    if (forceUpward) {
+      if (n.y < 0) {
+        v1 = b.clone();
+        v2 = a.clone();
+        n.negate();
+      }
+    } else {
+      const center = new THREE.Vector3()
+        .add(v1)
+        .add(v2)
+        .add(v3)
+        .divideScalar(3.0);
+      const radial = new THREE.Vector3(center.x, 0, center.z);
+      const rLen = radial.length();
+      if (rLen > 1e-6) {
+        radial.divideScalar(rLen);
+        const dot = n.dot(radial);
+        if ((isOuter && dot < 0) || (!isOuter && dot > 0)) {
+          // Flip winding to guarantee proper normal direction
+          v1 = c.clone();
+          v3 = a.clone();
+          n.negate();
+        }
+      }
+    }
+
+    vertices.push(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, v3.x, v3.y, v3.z);
     normals.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
   }
 
   for (let k = 0; k < N; k++) {
-    const phi_k = (k * 2 * Math.PI) / N + rotOffset;
-    const theta_k = ((k + 0.5) * 2 * Math.PI) / N + rotOffset;
-    const phi_next = ((k + 1) * 2 * Math.PI) / N + rotOffset;
+    const theta_k = (k * 2 * Math.PI) / N + rotOffset;
+    const phi_k = ((k - 0.5) * 2 * Math.PI) / N + rotOffset;
+    const phi_next = ((k + 0.5) * 2 * Math.PI) / N + rotOffset;
 
-    const V_k = new THREE.Vector3(rValley * Math.cos(phi_k), yValley, rValley * Math.sin(phi_k));
-    const P_k = new THREE.Vector3(rPeak * Math.cos(theta_k), yPeak, rPeak * Math.sin(theta_k));
-    const V_next = new THREE.Vector3(rValley * Math.cos(phi_next), yValley, rValley * Math.sin(phi_next));
+    // Peak and valley rim vertices
+    const P_k = new THREE.Vector3(rPeak * Math.sin(theta_k), yPeak, rPeak * Math.cos(theta_k));
+    const V_k = new THREE.Vector3(rValley * Math.sin(phi_k), yValley, rValley * Math.cos(phi_k));
+    const V_next = new THREE.Vector3(rValley * Math.sin(phi_next), yValley, rValley * Math.cos(phi_next));
 
-    const M_k = new THREE.Vector3(rMidRidge * Math.cos(theta_k), yMid, rMidRidge * Math.sin(theta_k));
-    const W_k = new THREE.Vector3(rMidValley * Math.cos(phi_k), yMid - 0.03, rMidValley * Math.sin(phi_k));
-    const W_next = new THREE.Vector3(rMidValley * Math.cos(phi_next), yMid - 0.03, rMidValley * Math.sin(phi_next));
+    // Mid diamond facet vertices
+    const M_k = new THREE.Vector3(rMidRidge * Math.sin(theta_k), yMid, rMidRidge * Math.cos(theta_k));
+    const W_k = new THREE.Vector3(rMidValley * Math.sin(phi_k), yMid - 0.02, rMidValley * Math.cos(phi_k));
+    const W_next = new THREE.Vector3(rMidValley * Math.sin(phi_next), yMid - 0.02, rMidValley * Math.cos(phi_next));
 
-    const B_k = new THREE.Vector3(rNeck * Math.cos(phi_k), yNeck, rNeck * Math.sin(phi_k));
-    const B_mid = new THREE.Vector3(rNeck * Math.cos(theta_k), yNeck, rNeck * Math.sin(theta_k));
-    const B_next = new THREE.Vector3(rNeck * Math.cos(phi_next), yNeck, rNeck * Math.sin(phi_next));
+    // Bottom diamond crease
+    const D_k = new THREE.Vector3(rBot * Math.sin(theta_k), yBot, rBot * Math.cos(theta_k));
 
-    // Inner rim vertices
-    const P_k_in = new THREE.Vector3((rPeak - tPeak) * Math.cos(theta_k), yPeak - 0.015, (rPeak - tPeak) * Math.sin(theta_k));
-    const V_k_in = new THREE.Vector3((rValley - tValley) * Math.cos(phi_k), yValley - 0.015, (rValley - tValley) * Math.sin(phi_k));
-    const V_next_in = new THREE.Vector3((rValley - tValley) * Math.cos(phi_next), yValley - 0.015, (rValley - tValley) * Math.sin(phi_next));
+    // Circular neck boundary vertices
+    const B_k = new THREE.Vector3(rNeck * Math.sin(theta_k), yNeck, rNeck * Math.cos(theta_k));
+    const B_val_k = new THREE.Vector3(rNeck * Math.sin(phi_k), yNeck, rNeck * Math.cos(phi_k));
+    const B_val_next = new THREE.Vector3(rNeck * Math.sin(phi_next), yNeck, rNeck * Math.cos(phi_next));
 
-    const F_k = new THREE.Vector3(rFloor * Math.cos(phi_k), yFloor, rFloor * Math.sin(phi_k));
-    const F_mid = new THREE.Vector3(rFloor * Math.cos(theta_k), yFloor, rFloor * Math.sin(theta_k));
-    const F_next = new THREE.Vector3(rFloor * Math.cos(phi_next), yFloor, rFloor * Math.sin(phi_next));
+    // Inner rim vertices (recessed for wall thickness)
+    const P_k_in = new THREE.Vector3((rPeak - tPeak) * Math.sin(theta_k), yPeak - 0.012, (rPeak - tPeak) * Math.cos(theta_k));
+    const V_k_in = new THREE.Vector3((rValley - tValley) * Math.sin(phi_k), yValley - 0.012, (rValley - tValley) * Math.cos(phi_k));
+    const V_next_in = new THREE.Vector3((rValley - tValley) * Math.sin(phi_next), yValley - 0.012, (rValley - tValley) * Math.cos(phi_next));
 
-    // Outer diamond / chevron facets (chiseled planar faces)
-    addTri(P_k, V_k, M_k);
-    addTri(P_k, M_k, V_next);
-    addTri(V_k, W_k, M_k);
-    addTri(V_next, M_k, W_next);
+    // Interior cavity floor vertices
+    const F_k = new THREE.Vector3(rFloor * Math.sin(theta_k), yFloor, rFloor * Math.cos(theta_k));
+    const F_val_k = new THREE.Vector3(rFloor * Math.sin(phi_k), yFloor, rFloor * Math.cos(phi_k));
+    const F_val_next = new THREE.Vector3(rFloor * Math.sin(phi_next), yFloor, rFloor * Math.cos(phi_next));
 
-    // Lower cup facets to circular neck
-    addTri(M_k, W_k, B_mid);
-    addTri(W_k, B_k, B_mid);
-    addTri(M_k, B_mid, W_next);
-    addTri(W_next, B_mid, B_next);
+    // 1. Outer diamond facets (chiseled planar faces with guaranteed outward normals)
+    addFacet(P_k, V_k, M_k, true);
+    addFacet(P_k, M_k, V_next, true);
+    addFacet(M_k, V_k, W_k, true);
+    addFacet(M_k, W_next, V_next, true);
+    addFacet(M_k, W_k, D_k, true);
+    addFacet(M_k, D_k, W_next, true);
+    addFacet(D_k, W_k, B_k, true);
+    addFacet(D_k, B_k, W_next, true);
+    addFacet(W_k, B_val_k, B_k, true);
+    addFacet(W_next, B_k, B_val_next, true);
 
-    // Top rim bevel edges
-    addTri(P_k, P_k_in, V_k);
-    addTri(V_k, P_k_in, V_k_in);
-    addTri(P_k, V_next, P_k_in);
-    addTri(V_next, V_next_in, P_k_in);
+    // 2. Top rim bevel edge facets (pointing upward)
+    addFacet(P_k, P_k_in, V_k, false, true);
+    addFacet(V_k, P_k_in, V_k_in, false, true);
+    addFacet(P_k, V_next, P_k_in, false, true);
+    addFacet(V_next, V_next_in, P_k_in, false, true);
 
-    // Inner wall sloping down to floor
-    addTri(P_k_in, F_mid, V_k_in);
-    addTri(V_k_in, F_mid, F_k);
-    addTri(P_k_in, V_next_in, F_mid);
-    addTri(V_next_in, F_next, F_mid);
+    // 3. Inner cavity wall sloping down into the hollow cup (normals pointing inward)
+    addFacet(P_k_in, F_k, V_k_in, false);
+    addFacet(V_k_in, F_k, F_val_k, false);
+    addFacet(P_k_in, V_next_in, F_k, false);
+    addFacet(V_next_in, F_val_next, F_k, false);
   }
 
   crownGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
@@ -112,32 +162,34 @@ export function createFacetedCrownGeometry(): THREE.BufferGeometry {
  */
 export function createFinialDomeGeometry(): THREE.LatheGeometry {
   const domePoints: THREE.Vector2[] = [];
-  const yFloor = 0.94;
-  const rFloor = 0.22;
+  
+  // Interior floor connecting to the crown cavity
+  domePoints.push(new THREE.Vector2(0.001, 0.94));
+  domePoints.push(new THREE.Vector2(0.280, 0.94));
+  domePoints.push(new THREE.Vector2(0.300, 1.00));
+  domePoints.push(new THREE.Vector2(0.310, 1.08));
+  domePoints.push(new THREE.Vector2(0.308, 1.18));
+  domePoints.push(new THREE.Vector2(0.295, 1.26));
+  domePoints.push(new THREE.Vector2(0.265, 1.33));
+  domePoints.push(new THREE.Vector2(0.215, 1.38));
+  domePoints.push(new THREE.Vector2(0.165, 1.41));
+  domePoints.push(new THREE.Vector2(0.125, 1.435));
+  domePoints.push(new THREE.Vector2(0.082, 1.452));
+  domePoints.push(new THREE.Vector2(0.080, 1.463));
 
-  domePoints.push(new THREE.Vector2(0.001, yFloor));
-  domePoints.push(new THREE.Vector2(rFloor, yFloor));
-
-  const domeSteps = 30;
-  for (let s = 0; s <= domeSteps; s++) {
-    const u = s / domeSteps;
-    const angle = u * (Math.PI * 0.48);
-    const yD = yFloor + Math.sin(angle) * 0.49;
-    const rD = 0.245 * Math.cos(angle);
-    domePoints.push(new THREE.Vector2(Math.max(0.001, rD), yD));
-  }
-
-  domePoints.push(new THREE.Vector2(0.080, 1.455));
-  domePoints.push(new THREE.Vector2(0.082, 1.465));
-
-  const ballSteps = 24;
+  // Spherical apex orb rising to y = 1.60
+  const yCenter = 1.518;
+  const rSphere = 0.099;
+  const ballSteps = 16;
   for (let s = -ballSteps; s <= ballSteps; s++) {
-    const angle = (s / ballSteps) * (Math.PI / 2);
-    const yB = 1.50 + Math.sin(angle) * 0.0995;
-    const rB = Math.cos(angle) * 0.0995;
-    domePoints.push(new THREE.Vector2(Math.max(0.001, rB), yB));
+    const angle = (s / ballSteps) * (Math.PI / 2.0);
+    const yB = yCenter + Math.sin(angle) * rSphere;
+    const rB = Math.cos(angle) * rSphere;
+    if (yB >= 1.463) {
+      domePoints.push(new THREE.Vector2(Math.max(0.001, rB), yB));
+    }
   }
-  domePoints.push(new THREE.Vector2(0.001, 1.60));
+  domePoints.push(new THREE.Vector2(0.001, 1.600));
 
   return new THREE.LatheGeometry(domePoints, 64);
 }
