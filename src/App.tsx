@@ -2,6 +2,10 @@ import { useState } from 'react';
 import Hero from '@/sections/Hero';
 import CreativeInterlude from '@/sections/CreativeInterlude';
 import AboutPlaceholder from '@/sections/AboutPlaceholder';
+import SelectedWorkPlaceholder from '@/sections/SelectedWorkPlaceholder';
+import OtherWorksPlaceholder from '@/sections/OtherWorksPlaceholder';
+import SkillsetPlaceholder from '@/sections/SkillsetPlaceholder';
+import ContactPlaceholder from '@/sections/ContactPlaceholder';
 import CircleReveal from '@/components/loader/CircleReveal';
 import { SharedQueenProvider } from '@/context/SharedQueenContext';
 
@@ -21,6 +25,10 @@ export default function App() {
           <Hero loaderComplete={loaderComplete} />
           <CreativeInterlude />
           <AboutPlaceholder />
+          <SelectedWorkPlaceholder />
+          <OtherWorksPlaceholder />
+          <SkillsetPlaceholder />
+          <ContactPlaceholder />
         </main>
 
         {/* OPENING SEQUENCE: Two-Circle Reveal & Handwritten Signature Loader */}

@@ -2,36 +2,30 @@ export default function AboutPlaceholder() {
   return (
     <section
       id="about"
-      className="relative min-h-[70vh] w-full bg-background text-foreground border-t border-border px-6 sm:px-12 md:px-16 lg:px-24 py-24 sm:py-32 flex flex-col justify-center"
+      className="relative z-30 min-h-[100svh] min-h-screen w-full bg-background text-foreground border-t border-border flex flex-col justify-between px-6 sm:px-12 md:px-16 lg:px-24 pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 overflow-hidden select-none"
       aria-label="About section placeholder"
     >
-      <div className="max-w-4xl mx-auto w-full">
-        {/* Section Index Marker */}
-        <div className="flex items-center gap-3 mb-6">
-          <span className="w-2 h-2 rounded-full bg-accent" />
-          <span className="font-citadel text-xs uppercase tracking-[0.25em] text-muted">
-            02 // ABOUT
-          </span>
-          <span className="text-[10px] font-mono tracking-wider text-muted/60 border border-border px-2 py-0.5 rounded">
-            PLACEHOLDER
-          </span>
-        </div>
+      {/* Editorial Section Index */}
+      <div className="flex items-center gap-2.5">
+        <span className="font-citadel text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-white/80">
+          <span className="text-[#F00038] font-bold">03</span>
+          <span className="text-muted/50 mx-2">/</span>
+          <span>ABOUT</span>
+        </span>
+      </div>
 
-        {/* Section Headline Placeholder */}
-        <h2 className="font-moara text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-tight text-white uppercase leading-[1.12]">
-          Bespoke design, digital craft, and creative development.
+      {/* Dominant Typographic Section Title */}
+      <div className="my-auto py-8 sm:py-12 max-w-full">
+        <h2 className="font-moara font-bold text-white uppercase tracking-tight text-[clamp(3.5rem,11vw,10.5rem)] leading-[0.92] break-words">
+          ABOUT
         </h2>
+      </div>
 
-        {/* Editorial Subtext */}
-        <p className="font-roboto text-sm sm:text-base text-muted max-w-xl mt-6 leading-relaxed">
-          Upcoming section for biography, design philosophy, technical capabilities, and selected client collaborations.
-        </p>
-
-        {/* Status indicator */}
-        <div className="mt-12 pt-8 border-t border-border-subtle flex items-center justify-between text-xs font-mono text-muted/50 uppercase tracking-widest">
-          <span>FOLIO 26 &bull; SECTION 02</span>
-          <span>STAGE: NEXT PHASE</span>
-        </div>
+      {/* Development Status Marker */}
+      <div className="flex justify-end items-end w-full">
+        <span className="font-citadel text-[9px] sm:text-[10px] md:text-xs uppercase tracking-[0.25em] text-muted/50">
+          SECTION UNDER CONSTRUCTION
+        </span>
       </div>
     </section>
   );
