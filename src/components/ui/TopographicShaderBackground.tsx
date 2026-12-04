@@ -16,6 +16,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec2 uResolution;
   uniform vec2 uMouse;
   uniform float uMouseInfluence;
+  uniform float uCrimsonMode;
 
   varying vec2 vUv;
 
@@ -121,37 +122,54 @@ const FRAGMENT_SHADER = /* glsl */ `
     float levels = 5.5;
     float scaled = elevation * levels;
 
+    float lineBoost = mix(1.0, 1.35, uCrimsonMode);
     float df = max(fwidth(scaled), 0.0001);
     float minorDist = abs(fract(scaled - 0.5) - 0.5) / df;
-    float minorLine = 1.0 - smoothstep(0.0, 1.25, minorDist);
+    float minorLine = 1.0 - smoothstep(0.0, 1.25 * lineBoost, minorDist);
 
     // Major contour every 4th elevation band
     float majorScaled = scaled * 0.25;
     float majorDf = max(fwidth(majorScaled), 0.0001);
     float majorDist = abs(fract(majorScaled - 0.5) - 0.5) / majorDf;
-    float majorLine = 1.0 - smoothstep(0.0, 1.45, majorDist);
+    float majorLine = 1.0 - smoothstep(0.0, 1.45 * lineBoost, majorDist);
 
-    // Dark-mode Folio 26 palette (#090909 base with subtle silver-graphite contours)
-    vec3 bgColor = vec3(0.0353, 0.0353, 0.0353);
-    vec3 minorColor = vec3(0.145, 0.145, 0.158);
-    vec3 majorColor = vec3(0.225, 0.225, 0.245);
+    // Dark-mode Hero palette (#090909) vs Brighter & Bolder Crimson 2nd-page palette
+    vec3 darkBg = vec3(0.0353, 0.0353, 0.0353);
+    vec3 darkMinor = vec3(0.145, 0.145, 0.158);
+    vec3 darkMajor = vec3(0.225, 0.225, 0.245);
+
+    vec3 crimsonBg = vec3(0.0706, 0.0118, 0.0235);
+    vec3 crimsonMinor = vec3(0.58, 0.06, 0.15);
+    vec3 crimsonMajor = vec3(1.0, 0.14, 0.28);
+
+    vec3 bgColor = mix(darkBg, crimsonBg, uCrimsonMode);
+    vec3 minorColor = mix(darkMinor, crimsonMinor, uCrimsonMode);
+    vec3 majorColor = mix(darkMajor, crimsonMajor, uCrimsonMode);
 
     // Subtle elevation shading between contour bands
-    vec3 shadedBg = bgColor + vec3(0.008, 0.008, 0.01) * smoothstep(-0.6, 0.7, elevation);
+    vec3 elevTint = mix(vec3(0.008, 0.008, 0.01), vec3(0.03, 0.004, 0.01), uCrimsonMode);
+    vec3 shadedBg = bgColor + elevTint * smoothstep(-0.6, 0.7, elevation);
 
-    vec3 color = mix(shadedBg, minorColor, minorLine * 0.75);
-    color = mix(color, majorColor, majorLine * 0.85);
+    vec3 color = mix(shadedBg, minorColor, minorLine * mix(0.75, 0.9, uCrimsonMode));
+    color = mix(color, majorColor, majorLine * mix(0.85, 1.0, uCrimsonMode));
 
-    // Soft bottom & outer vignette so Hero blends seamlessly into #090909
-    float edgeVignette = smoothstep(1.25, 0.25, length(vUv - 0.5));
-    float bottomFade = smoothstep(0.0, 0.14, vUv.y);
-    color = mix(bgColor, color, edgeVignette * bottomFade);
+    // Soft outer vignette (no bottom gradient fade so contours reach full edge)
+    float edgeVignette = smoothstep(1.35, 0.35, length(vUv - 0.5));
+    color = mix(bgColor, color, edgeVignette);
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
-export default function TopographicShaderBackground() {
+interface TopographicShaderBackgroundProps {
+  id?: string;
+  variant?: 'dark' | 'crimson';
+}
+
+export default function TopographicShaderBackground({
+  id = 'hero-topo-bg',
+  variant = 'dark',
+}: TopographicShaderBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -180,6 +198,7 @@ export default function TopographicShaderBackground() {
       uResolution: { value: new THREE.Vector2(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight) },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
       uMouseInfluence: { value: 0 },
+      uCrimsonMode: { value: variant === 'crimson' ? 1.0 : 0.0 },
     };
 
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -286,9 +305,10 @@ export default function TopographicShaderBackground() {
 
   return (
     <div
+      id={id}
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-0 z-0 pointer-events-none select-none"
+      className="absolute inset-0 z-0 pointer-events-none select-none will-change-transform border border-transparent"
     />
   );
 }

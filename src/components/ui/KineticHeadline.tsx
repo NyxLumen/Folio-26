@@ -110,12 +110,6 @@ export default function KineticHeadline({
   // Play timeline immediately when loaderComplete becomes true
   useEffect(() => {
     if (loaderComplete) {
-      if (containerRef.current && queenWrapperRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const heroCenterY = rect.top + window.scrollY + rect.height / 2;
-        const viewportCenterY = window.innerHeight / 2;
-        gsap.set(queenWrapperRef.current, { y: heroCenterY - viewportCenterY });
-      }
       if (tlRef.current) {
         tlRef.current.play();
       }
@@ -221,19 +215,9 @@ export default function KineticHeadline({
       }
     };
 
-    // Calculate vertical offset between headline center and viewport center
-    const calculateStartDeltaY = () => {
-      if (!containerRef.current) return 0;
-      const rect = containerRef.current.getBoundingClientRect();
-      const heroCenterY = rect.top + window.scrollY + rect.height / 2;
-      const viewportCenterY = window.innerHeight / 2;
-      return heroCenterY - viewportCenterY;
-    };
-
     const updateWrapperInitialPosition = () => {
       if (!queenWrapperRef.current) return;
-      const deltaY = calculateStartDeltaY();
-      gsap.set(queenWrapperRef.current, { y: deltaY, scale: 1.0, opacity: 1 });
+      gsap.set(queenWrapperRef.current, { y: 0, scale: 1.0, opacity: 1 });
       if (outlineTextRef.current && containerRef.current) {
         outlineTextRef.current.style.width = `${containerRef.current.clientWidth}px`;
       }
@@ -589,7 +573,7 @@ export default function KineticHeadline({
       {/* ========================================================================= */}
       <div
         ref={queenWrapperRef}
-        className="fixed inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible will-change-transform"
+        className="absolute inset-0 pointer-events-none select-none z-20 flex items-center justify-center overflow-visible will-change-transform"
         aria-hidden="true"
       >
         <Queen3DCanvas

@@ -6,9 +6,10 @@ import { gsap } from '@/lib/gsap';
 
 interface HeroProps {
   loaderComplete?: boolean;
+  hideNav?: boolean;
 }
 
-export default function Hero({ loaderComplete }: HeroProps) {
+export default function Hero({ loaderComplete, hideNav = false }: HeroProps) {
   const navRef = useRef<HTMLDivElement>(null);
 
   const handleTimelineReady = useCallback((tl: gsap.core.Timeline) => {
@@ -33,14 +34,16 @@ export default function Hero({ loaderComplete }: HeroProps) {
   }, []);
 
   return (
-    <section id="hero" className="relative min-h-screen min-h-[100dvh] w-full bg-background text-foreground flex flex-col justify-between overflow-hidden">
+    <section id="hero" className="relative min-h-screen min-h-[100dvh] w-full bg-transparent text-foreground flex flex-col justify-between overflow-visible">
       {/* Topographic contour lines WebGL shader background */}
       <TopographicShaderBackground />
 
       {/* Top Signature Navigation in Holiday typeface */}
-      <div ref={navRef} className="fixed top-0 left-0 right-0 z-40">
-        <Navigation />
-      </div>
+      {!hideNav && (
+        <div ref={navRef} className="fixed top-0 left-0 right-0 z-40">
+          <Navigation />
+        </div>
+      )}
 
       {/* Massive Dominant Editorial Centerpiece — Centered in Viewport with Asymmetric Off-Center Lines */}
       <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-16 sm:pt-20 md:pt-22 pb-4 sm:pb-6 w-full max-w-[100vw]">

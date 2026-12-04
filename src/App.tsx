@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import Hero from '@/sections/Hero';
-import CreativeInterlude from '@/sections/CreativeInterlude';
-import AboutPlaceholder from '@/sections/AboutPlaceholder';
-import SelectedWorkPlaceholder from '@/sections/SelectedWorkPlaceholder';
-import OtherWorksPlaceholder from '@/sections/OtherWorksPlaceholder';
-import SkillsetPlaceholder from '@/sections/SkillsetPlaceholder';
-import ContactPlaceholder from '@/sections/ContactPlaceholder';
+import Navigation from '@/components/navigation/Navigation';
+import HeroShowcaseTransition from '@/sections/HeroShowcaseTransition';
 import CircleReveal from '@/components/loader/CircleReveal';
 import { SharedQueenProvider } from '@/context/SharedQueenContext';
 
@@ -20,15 +15,18 @@ export default function App() {
   return (
     <SharedQueenProvider>
       <div className="relative min-h-screen bg-background text-foreground selection:bg-accent selection:text-foreground">
-        {/* LAYER 1: Actual Homepage mounted beneath the loader */}
+        {/* Fixed Full-Scale Top Navigation (stays pinned above the shrinking Hero) */}
+        <div
+          className={`fixed top-0 left-0 right-0 z-40 transition-opacity duration-500 ${
+            loaderComplete ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          <Navigation />
+        </div>
+
+        {/* LAYER 1: Unified Pinned Hero -> Showcase Transition */}
         <main id="main-content">
-          <Hero loaderComplete={loaderComplete} />
-          <CreativeInterlude />
-          <AboutPlaceholder />
-          <SelectedWorkPlaceholder />
-          <OtherWorksPlaceholder />
-          <SkillsetPlaceholder />
-          <ContactPlaceholder />
+          <HeroShowcaseTransition loaderComplete={loaderComplete} />
         </main>
 
         {/* OPENING SEQUENCE: Two-Circle Reveal & Handwritten Signature Loader */}
