@@ -1,6 +1,7 @@
 import { useRef, useCallback } from 'react';
 import Navigation from '@/components/navigation/Navigation';
 import KineticHeadline from '@/components/ui/KineticHeadline';
+import TopographicShaderBackground from '@/components/ui/TopographicShaderBackground';
 import { gsap } from '@/lib/gsap';
 
 interface HeroProps {
@@ -33,6 +34,9 @@ export default function Hero({ loaderComplete }: HeroProps) {
 
   return (
     <section id="hero" className="relative min-h-screen min-h-[100dvh] w-full bg-background text-foreground flex flex-col justify-between overflow-hidden">
+      {/* Topographic contour lines WebGL shader background */}
+      <TopographicShaderBackground />
+
       {/* Top Signature Navigation in Holiday typeface */}
       <div ref={navRef} className="fixed top-0 left-0 right-0 z-40">
         <Navigation />
