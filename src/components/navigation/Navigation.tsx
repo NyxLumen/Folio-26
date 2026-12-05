@@ -31,7 +31,7 @@ export default function Navigation() {
           <a
             key={link.label}
             href={link.href}
-            className="font-roboto text-[11.5px] lg:text-[12px] font-medium uppercase tracking-[0.14em] text-muted hover:text-white transition-colors duration-200 relative py-1"
+            className="font-roboto text-[11.5px] lg:text-[12px] font-medium uppercase tracking-[0.14em] text-white/90 hover:text-white transition-opacity duration-200 relative py-1"
           >
             {link.label}
           </a>

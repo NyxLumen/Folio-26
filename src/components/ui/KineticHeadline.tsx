@@ -474,7 +474,7 @@ export default function KineticHeadline({
                           {/* Red Rectangular Block behind interrupted character (Only in Solid Layer 1) */}
                           {!isOutlined && (
                             <span
-                              className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#E40804] z-0 pointer-events-none transition-none"
+                              className="absolute -top-[0.1em] -bottom-[0.1em] -left-[0.08em] -right-[0.08em] bg-[#C20E2D] z-0 pointer-events-none transition-none"
                               style={{
                                 opacity: isInterrupted ? 1 : 0,
                                 visibility: isInterrupted ? 'visible' : 'hidden',
@@ -563,7 +563,7 @@ export default function KineticHeadline({
       {/* LAYER 1: Solid Headline Typography (Bottom, z-10)                          */}
       {/* Letters outside queen silhouette remain solid white with red interrupts   */}
       {/* ========================================================================= */}
-      <div className="relative z-10">
+      <div id="hero-solid-wrap" className="relative z-10 will-change-transform">
         {renderRows(false)}
       </div>
 

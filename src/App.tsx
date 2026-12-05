@@ -15,7 +15,7 @@ export default function App() {
   return (
     <SharedQueenProvider>
       <div className="relative min-h-screen bg-background text-foreground selection:bg-accent selection:text-foreground">
-        {/* Fixed Full-Scale Top Navigation (stays pinned above the shrinking Hero) */}
+        {/* Fixed Full-Scale Top Navigation */}
         <div
           className={`fixed top-0 left-0 right-0 z-40 transition-opacity duration-500 ${
             loaderComplete ? 'opacity-100' : 'opacity-0 pointer-events-none'

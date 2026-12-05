@@ -138,16 +138,16 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 darkMinor = vec3(0.145, 0.145, 0.158);
     vec3 darkMajor = vec3(0.225, 0.225, 0.245);
 
-    vec3 crimsonBg = vec3(0.0706, 0.0118, 0.0235);
-    vec3 crimsonMinor = vec3(0.58, 0.06, 0.15);
-    vec3 crimsonMajor = vec3(1.0, 0.14, 0.28);
+    vec3 crimsonBg = vec3(0.76, 0.055, 0.175);
+    vec3 crimsonMinor = vec3(0.22, 0.02, 0.055);
+    vec3 crimsonMajor = vec3(0.045, 0.008, 0.014);
 
     vec3 bgColor = mix(darkBg, crimsonBg, uCrimsonMode);
     vec3 minorColor = mix(darkMinor, crimsonMinor, uCrimsonMode);
     vec3 majorColor = mix(darkMajor, crimsonMajor, uCrimsonMode);
 
     // Subtle elevation shading between contour bands
-    vec3 elevTint = mix(vec3(0.008, 0.008, 0.01), vec3(0.03, 0.004, 0.01), uCrimsonMode);
+    vec3 elevTint = mix(vec3(0.008, 0.008, 0.01), vec3(-0.045, -0.005, -0.01), uCrimsonMode);
     vec3 shadedBg = bgColor + elevTint * smoothstep(-0.6, 0.7, elevation);
 
     vec3 color = mix(shadedBg, minorColor, minorLine * mix(0.75, 0.9, uCrimsonMode));
@@ -308,7 +308,7 @@ export default function TopographicShaderBackground({
       id={id}
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-0 z-0 pointer-events-none select-none will-change-transform border border-transparent"
+      className="absolute inset-0 z-0 pointer-events-none select-none will-change-transform"
     />
   );
 }

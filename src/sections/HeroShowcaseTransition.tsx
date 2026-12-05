@@ -48,19 +48,22 @@ const MANIFESTO_LINES = [
   },
 ];
 
-const QUOTE_LINE_1 = 'WE CRAFT IN MOTION • DESIGNED WITH OBSESSION • ';
-const QUOTE_LINE_2 = 'EVERY PIXEL INTENTIONAL • BEYOND THE ORDINARY • ';
+const QUOTE_LINE_1 = 'WE CRAFT IN MOTION\u00A0\u00A0\u00A0DESIGNED WITH OBSESSION\u00A0\u00A0\u00A0';
+const QUOTE_LINE_2 = 'EVERY PIXEL INTENTIONAL\u00A0\u00A0\u00A0BEYOND THE ORDINARY\u00A0\u00A0\u00A0';
 
 export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseTransitionProps) {
   const { queenRefs } = useSharedQueen();
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Continuous velocity-boosted marquee tracks (z-10, behind the shrinking Hero card)
+  // Bold red topography backdrop (hidden at scrollY=0 so zero red bleeds around Hero)
+  const transitionBgRef = useRef<HTMLDivElement>(null);
+
+  // Continuous velocity-boosted marquee tracks (z-10, behind the shrunk Hero card)
   const marqueeGroupRef = useRef<HTMLDivElement>(null);
   const quote1TrackRef = useRef<HTMLDivElement>(null);
   const quote2TrackRef = useRef<HTMLDivElement>(null);
 
-  // The ACTUAL Hero container that physically shrinks from 100vw x 100vh -> centered card
+  // Unscaled Hero container so WebGL 3D Queen renders at 100% native DPR on Chrome & Firefox
   const heroCardRef = useRef<HTMLDivElement>(null);
 
   // Manifesto blocky wipe reveal
@@ -74,6 +77,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobile = window.innerWidth < 640;
     const heroTopoBg = document.getElementById('hero-topo-bg');
+    const heroSolidWrap = document.getElementById('hero-solid-wrap');
 
     // Continuous auto-scrolling marquee state + scroll velocity boost
     let pos1 = -50; // Moves -50% -> 0% (Left -> Right)
@@ -113,23 +117,19 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
-        gsap.set(manifestoRef.current, { opacity: 1 });
+        gsap.set(manifestoRef.current, { opacity: 1, y: 0 });
         wipeBlockRefs.current.forEach((el) => el && gsap.set(el, { scaleX: 0 }));
         manifestoTextRefs.current.forEach((el) => el && gsap.set(el, { opacity: 1 }));
         return;
       }
 
-      const cardScale = isMobile ? 0.64 : 0.45;
-      // Counter-scale the 3D Queen so it visibly shrinks a touch with scroll (~0.86)
-      // while staying nearly 2x larger than the 0.45 card and overflowing top & bottom.
-      const queenTargetVisualScale = isMobile ? 0.88 : 0.86;
+      const cardScale = isMobile ? 0.54 : 0.34;
+      const queenTargetScale = isMobile ? 0.86 : 0.84;
 
       // Initial states
-      gsap.set(heroCardRef.current, {
-        scale: 1,
-      });
+      gsap.set(transitionBgRef.current, { opacity: 0 });
       gsap.set(marqueeGroupRef.current, { opacity: 0 });
-      gsap.set(manifestoRef.current, { opacity: 0 });
+      gsap.set(manifestoRef.current, { opacity: 1, y: '100vh' });
 
       wipeBlockRefs.current.forEach((block) => {
         if (block) gsap.set(block, { scaleX: 0, transformOrigin: 'left center' });
@@ -140,17 +140,19 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
       // =========================================================================
       // UNIFIED PINNED TIMELINE
-      // 0.0 -> 1.3: Hero shrinks into centered dimmed card; 3D Queen stays
-      //             oversized & overflows the card; 2 marquee lines sweep behind
-      // 1.3 -> 2.4: Hold & let autonomous marquees glide behind card & Queen
-      // 2.4 -> 3.1: Shrunk Hero card, Queen & marquees exit cleanly
-      // 3.1 -> 5.4: Blocky crimson wipe reveals the giant editorial manifesto
+      // 0.0 -> 1.3: Card Stage — Hero topo & text shrink to 0.34 card; Queen
+      //             shrinks directly (1 -> 0.84) at native DPR & tilts right;
+      //             bold red topography & dual marquees appear behind card
+      // 1.3 -> 2.4: Hold Card Stage while marquees glide behind
+      // 2.4 -> 3.3: Card Stage + marquees scroll UP off-screen (no fade out);
+      //             Manifesto rises up from below
+      // 3.3 -> 5.4: Obsidian wipe bars reveal giant editorial Manifesto
       // =========================================================================
       const masterTl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=360%',
+          end: '+=380%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
@@ -165,45 +167,31 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         },
       });
 
-      // 1. Physically shrink Hero card AND monotonically scale Queen in lockstep
-      //    (computing wrapper scale = desiredNetScale / currentCardScale prevents
-      //     multiplying two linear tweens from creating a mid-transition size hump)
-      const shrinkProxy = { t: 0 };
+      // Reveal bold red topography backdrop as soon as scroll starts (zero bleed at scrollY=0)
       masterTl.to(
-        shrinkProxy,
+        transitionBgRef.current,
         {
-          t: 1,
-          duration: 1.3,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            const currentCardScale = gsap.utils.interpolate(1, cardScale, shrinkProxy.t);
-            const desiredNetScale = gsap.utils.interpolate(1, queenTargetVisualScale, shrinkProxy.t);
-            if (heroCardRef.current) {
-              gsap.set(heroCardRef.current, { scale: currentCardScale });
-            }
-            if (queenRefs.current.wrapper) {
-              gsap.set(queenRefs.current.wrapper, {
-                scale: desiredNetScale / currentCardScale,
-              });
-            }
-          },
+          opacity: 1,
+          duration: 0.25,
+          ease: 'none',
         },
         0
       );
 
-      // Dim the shrunk Hero background & solid typography while keeping the Queen vibrant
+      // Shrink Hero background (#hero-topo-bg) & solid text directly without scaling
+      // the 3D Queen's parent container (prevents Chrome WebGL bitmap blur)
       if (heroTopoBg) {
         masterTl.fromTo(
           heroTopoBg,
           {
+            scale: 1,
             filter: 'brightness(1) saturate(1)',
-            borderColor: 'rgba(255, 255, 255, 0)',
-            boxShadow: '0 0 0 rgba(0, 0, 0, 0)',
+            boxShadow: '0 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(0, 0, 0, 0)',
           },
           {
+            scale: cardScale,
             filter: 'brightness(0.42) saturate(0.7)',
-            borderColor: 'rgba(255, 255, 255, 0.16)',
-            boxShadow: '0 32px 96px rgba(0, 0, 0, 0.85)',
+            boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.22), 0 36px 100px rgba(0, 0, 0, 0.78)',
             duration: 1.3,
             ease: 'power2.inOut',
             immediateRender: false,
@@ -212,29 +200,33 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       }
 
-      if (queenRefs.current.solidLayer) {
+      if (heroSolidWrap) {
         masterTl.fromTo(
-          queenRefs.current.solidLayer,
-          { opacity: 1 },
+          heroSolidWrap,
           {
+            scale: 1,
+            opacity: 1,
+            transformOrigin: 'center center',
+          },
+          {
+            scale: cardScale,
             opacity: 0.35,
-            duration: 1.1,
+            duration: 1.3,
             ease: 'power2.inOut',
             immediateRender: false,
           },
-          0.1
+          0
         );
       }
 
-      // Fade out the outlined mask text on the Queen only once scrolling begins
-      // (immediateRender: false preserves KineticHeadline's entrance opacity: 1 at scrollY=0)
+      // Fade out outlined mask text on Queen once scrolling starts
       if (queenRefs.current.maskContainer) {
         masterTl.fromTo(
           queenRefs.current.maskContainer,
           { opacity: 1 },
           {
             opacity: 0,
-            duration: 0.4,
+            duration: 0.35,
             ease: 'power1.out',
             immediateRender: false,
           },
@@ -242,36 +234,68 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       }
 
-      // Reveal the 2 auto-moving marquee quotes behind the shrinking Hero card
+      // Morph 3D Queen directly (1 -> 0.84), tilt right, and shift to crisp white
+      const morphProxy = { t: 0 };
+      masterTl.to(
+        morphProxy,
+        {
+          t: 1,
+          duration: 1.3,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            window.dispatchEvent(
+              new CustomEvent('queen-morph', {
+                detail: { progress: morphProxy.t },
+              })
+            );
+            if (queenRefs.current.wrapper) {
+              gsap.set(queenRefs.current.wrapper, {
+                scale: gsap.utils.interpolate(1, queenTargetScale, morphProxy.t),
+                rotation: gsap.utils.interpolate(0, 6.5, morphProxy.t),
+              });
+            }
+          },
+        },
+        0
+      );
+
+      // Reveal the 2 autonomous marquee lines behind the shrunk Hero card
       masterTl.to(
         marqueeGroupRef.current,
         {
           opacity: 1,
-          duration: 0.6,
+          duration: 0.55,
           ease: 'power1.out',
         },
         0.25
       );
 
-      // 2. Exit shrunk Hero card, oversized Queen & marquee quotes cleanly (2.4 -> 3.1)
+      // 2. Card Stage scrolls UP off the top while Manifesto follows with generous spacing
       masterTl.to(
         [heroCardRef.current, marqueeGroupRef.current],
         {
-          opacity: 0,
-          scale: (i) => (i === 0 ? cardScale * 0.86 : 0.92),
-          duration: 0.7,
-          ease: 'power2.in',
+          y: '-115vh',
+          duration: 1.05,
+          ease: 'power2.inOut',
         },
-        2.4
+        2.2
       );
 
-      // 3. Blocky Crimson Wipe + Giant Editorial Manifesto (3.1 -> 5.4)
-      masterTl.set(manifestoRef.current, { opacity: 1 }, 3.1);
+      masterTl.to(
+        manifestoRef.current,
+        {
+          y: '0vh',
+          duration: 1.08,
+          ease: 'power2.inOut',
+        },
+        2.28
+      );
 
+      // 3. Obsidian Wipe Bars animate WITH the upward scroll so Manifesto reveals seamlessly on arrival
       MANIFESTO_LINES.forEach((_, idx) => {
         const block = wipeBlockRefs.current[idx];
         const txt = manifestoTextRefs.current[idx];
-        const startAt = 3.15 + idx * 0.14;
+        const startAt = 2.52 + idx * 0.11;
 
         if (block) {
           masterTl.to(
@@ -279,14 +303,14 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
             {
               scaleX: 1,
               transformOrigin: 'left center',
-              duration: 0.34,
+              duration: 0.28,
               ease: 'power3.inOut',
             },
             startAt
           );
 
           if (txt) {
-            masterTl.set(txt, { opacity: 1 }, startAt + 0.34);
+            masterTl.set(txt, { opacity: 1 }, startAt + 0.28);
           }
 
           masterTl.to(
@@ -294,18 +318,18 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
             {
               scaleX: 0,
               transformOrigin: 'right center',
-              duration: 0.38,
+              duration: 0.34,
               ease: 'power3.inOut',
             },
-            startAt + 0.37
+            startAt + 0.3
           );
         } else if (txt) {
-          masterTl.to(txt, { opacity: 1, duration: 0.3 }, startAt);
+          masterTl.to(txt, { opacity: 1, duration: 0.28 }, startAt);
         }
       });
 
-      // Hold final manifesto cleanly
-      masterTl.to({}, { duration: 0.7 }, 4.7);
+      // Hold final Manifesto cleanly
+      masterTl.to({}, { duration: 0.7 }, 3.85);
     }, sectionRef);
 
     return () => {
@@ -323,33 +347,36 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     <section
       ref={sectionRef}
       id="hero-showcase"
-      className="relative w-full h-screen h-[100dvh] bg-[#120306] text-foreground overflow-hidden select-none"
+      className="relative w-full h-screen h-[100dvh] bg-[#090909] text-foreground overflow-hidden select-none"
       aria-label="Hero and Editorial Showcase"
     >
       {/* ===================================================================== */}
-      {/* 0. Transition Background (z-0): Deep Crimson-Noir + Topo Contours     */}
+      {/* 0. Bold Red Topography Backdrop (z-0, hidden at scrollY=0)            */}
       {/* ===================================================================== */}
-      <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+      <div
+        ref={transitionBgRef}
+        className="absolute inset-0 z-0 pointer-events-none bg-[#C20E2D]"
+        aria-hidden="true"
+      >
         <TopographicShaderBackground id="transition-topo-bg" variant="crimson" />
       </div>
 
       {/* ===================================================================== */}
       {/* 1. Autonomous Velocity-Boosted Dual Marquee Quotes (z-10)             */}
-      {/* Moves continuously on its own; scrolling boosts & decelerates speed   */}
       {/* ===================================================================== */}
       <div
         ref={marqueeGroupRef}
-        className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-center gap-4 sm:gap-7 overflow-hidden"
+        className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-center gap-4 sm:gap-7 overflow-hidden will-change-transform"
         aria-hidden="true"
       >
-        {/* Row 1: Left -> Right in Bright Crimson Moara */}
+        {/* Row 1: Left -> Right in Obsidian Black Moara */}
         <div className="w-full overflow-hidden">
           <div ref={quote1TrackRef} className="flex w-max will-change-transform">
-            <span className="font-moara text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] font-normal uppercase tracking-tight whitespace-nowrap text-[#FF1E42] leading-none pr-4">
+            <span className="font-moara text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] font-normal uppercase tracking-tight whitespace-nowrap text-[#090909] leading-none pr-4">
               {QUOTE_LINE_1}
               {QUOTE_LINE_1}
             </span>
-            <span className="font-moara text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] font-normal uppercase tracking-tight whitespace-nowrap text-[#FF1E42] leading-none pr-4">
+            <span className="font-moara text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] font-normal uppercase tracking-tight whitespace-nowrap text-[#090909] leading-none pr-4">
               {QUOTE_LINE_1}
               {QUOTE_LINE_1}
             </span>
@@ -372,37 +399,36 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       </div>
 
       {/* ===================================================================== */}
-      {/* 2. ACTUAL Hero Container (z-20): overflow-visible so the oversized    */}
-      {/*    3D Queen overflows cleanly outside the dimmed shrunk Hero card     */}
+      {/* 2. Hero & Card Stage (z-20): Unscaled container keeps 3D Queen sharp  */}
       {/* ===================================================================== */}
       <div
         ref={heroCardRef}
-        className="absolute inset-0 z-20 w-full h-full overflow-visible origin-center will-change-transform"
+        className="absolute inset-0 z-20 w-full h-full overflow-visible will-change-transform"
       >
         <Hero loaderComplete={loaderComplete} hideNav />
       </div>
 
       {/* ===================================================================== */}
-      {/* 3. Blocky Crimson Wipe + Giant Editorial Manifesto (z-30)             */}
+      {/* 3. Manifesto Stage (z-30): Giant Viewport-Filling Editorial Statement */}
       {/* ===================================================================== */}
       <div
         ref={manifestoRef}
-        className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center px-5 sm:px-10 md:px-16"
+        className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center px-3 sm:px-6 md:px-10 will-change-transform"
       >
-        <div className="max-w-5xl w-full flex flex-col items-center text-center gap-1 sm:gap-2">
+        <div className="w-[95vw] max-w-[1700px] flex flex-col items-center text-center gap-0.5 sm:gap-1">
           {MANIFESTO_LINES.map((line, lineIdx) => (
             <div key={lineIdx} className="relative inline-block overflow-hidden py-0.5 px-2">
               <span
                 ref={(el) => {
                   manifestoTextRefs.current[lineIdx] = el;
                 }}
-                className="block text-[9.5vw] sm:text-[7vw] md:text-[5.5vw] lg:text-[68px] xl:text-[78px] leading-[0.95] tracking-tight uppercase"
+                className="block text-[12vw] sm:text-[10.5vw] md:text-[9.5vw] lg:text-[9vw] xl:text-[8.6vw] leading-[0.86] tracking-[-0.02em] uppercase"
               >
                 {line.parts.map((part, pIdx) => (
                   <span
                     key={pIdx}
                     className={`${part.serif ? 'font-moara font-normal' : 'font-bebas'} ${
-                      part.accent ? 'text-[#FF1E42]' : 'text-white'
+                      part.accent ? 'text-[#090909]' : 'text-white'
                     }`}
                   >
                     {part.text}
@@ -410,12 +436,12 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                 ))}
               </span>
 
-              {/* Crimson wipe block */}
+              {/* Obsidian wipe block */}
               <span
                 ref={(el) => {
                   wipeBlockRefs.current[lineIdx] = el;
                 }}
-                className="absolute inset-0 bg-[#FF1E42] pointer-events-none will-change-transform"
+                className="absolute inset-0 bg-[#090909] pointer-events-none will-change-transform"
                 aria-hidden="true"
               />
             </div>

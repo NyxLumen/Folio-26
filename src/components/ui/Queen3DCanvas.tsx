@@ -176,15 +176,55 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
       const domeMesh = new THREE.Mesh(domeGeo, facetedMaterial);
       queenGroup.add(domeMesh);
 
+      const baseColor = new THREE.Color('#980018');
+      const whiteColor = new THREE.Color('#F5F4F0');
+      const baseSheen = new THREE.Color('#FF2255');
+      const whiteSheen = new THREE.Color('#FFFFFF');
+      const baseFillColor = new THREE.Color(0xd40026);
+      const baseBounceColor = new THREE.Color(0xc80020);
+      const warmWhiteLight = new THREE.Color(0xffffff);
+      const baseRimColor = new THREE.Color(0xffb5cc);
+      const coolRimColor = new THREE.Color(0xffffff);
+      const baseAmbColor = new THREE.Color(0x040001);
+      const whiteAmbColor = new THREE.Color(0xeaecef);
+
+      const handleQueenMorph = (e: Event) => {
+        const detail = (e as CustomEvent<{ progress: number }>).detail;
+        if (!detail) return;
+        const p = Math.max(0, Math.min(1, detail.progress));
+
+        // Morph from glossy carmine lacquer -> crisp bright white with sculpted facet contrast
+        facetedMaterial.color.lerpColors(baseColor, whiteColor, p);
+        facetedMaterial.sheenColor.lerpColors(baseSheen, whiteSheen, p);
+        facetedMaterial.sheen = THREE.MathUtils.lerp(0.85, 0.25, p);
+        facetedMaterial.roughness = THREE.MathUtils.lerp(0.12, 0.48, p);
+        facetedMaterial.clearcoat = THREE.MathUtils.lerp(1.0, 0.14, p);
+        facetedMaterial.envMapIntensity = THREE.MathUtils.lerp(1.2, 0.3, p);
+
+        // Balanced studio lighting: bright white lit planes + light-silver shadow planes
+        keyLight.intensity = THREE.MathUtils.lerp(4.2, 2.25, p);
+        rimLight.color.lerpColors(baseRimColor, coolRimColor, p);
+        rimLight.intensity = THREE.MathUtils.lerp(2.6, 1.45, p);
+        redFill.color.lerpColors(baseFillColor, warmWhiteLight, p);
+        redFill.intensity = THREE.MathUtils.lerp(0.65, 0.55, p);
+        groundBounce.color.lerpColors(baseBounceColor, warmWhiteLight, p);
+        groundBounce.intensity = THREE.MathUtils.lerp(1.3, 0.4, p);
+        ambLight.color.lerpColors(baseAmbColor, whiteAmbColor, p);
+        ambLight.intensity = THREE.MathUtils.lerp(0.08, 0.32, p);
+      };
+
+      window.addEventListener('queen-morph', handleQueenMorph);
+
       // Add assembled model to scene
       scene.add(queenGroup);
 
       // 8. Responsive Sizing & Resize Observer
+      // Use layout dimensions (clientWidth/clientHeight) rather than getBoundingClientRect()
+      // so CSS transforms never shrink the WebGL drawing buffer on Chrome.
       const handleResize = () => {
         if (!container || !canvas) return;
-        const rect = container.getBoundingClientRect();
-        const w = rect.width || 300;
-        const h = rect.height || 400;
+        const w = container.clientWidth || 300;
+        const h = container.clientHeight || 400;
 
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
@@ -250,6 +290,7 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
       return () => {
         cancelAnimationFrame(animFrameId);
         window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('queen-morph', handleQueenMorph);
         resizeObserver.disconnect();
 
         // Dispose geometries & materials
