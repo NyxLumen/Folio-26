@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Navigation from '@/components/navigation/Navigation';
+import MinimalScrollbar from '@/components/ui/MinimalScrollbar';
 import HeroShowcaseTransition from '@/sections/HeroShowcaseTransition';
 import CircleReveal from '@/components/loader/CircleReveal';
 import { SharedQueenProvider } from '@/context/SharedQueenContext';
@@ -28,6 +29,9 @@ export default function App() {
         <main id="main-content">
           <HeroShowcaseTransition loaderComplete={loaderComplete} />
         </main>
+
+        {/* Custom Minimal Auto-Hiding Scrollbar Pill */}
+        {loaderComplete && <MinimalScrollbar />}
 
         {/* OPENING SEQUENCE: Two-Circle Reveal & Handwritten Signature Loader */}
         {!loaderComplete && (
