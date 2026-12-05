@@ -46,80 +46,82 @@
   --font-petite-formal: 'Petit Formal Script', 'Petite Formal Script', cursive;
 }
 
-/* Global Reset & Box Sizing */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  /* Global Reset & Box Sizing */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  background-color: var(--background);
-  color: var(--foreground);
-  height: 100%;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--background);
+    color: var(--foreground);
+    height: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
 
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  min-height: 100dvh;
-  line-height: 1.5;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-moara);
-  overflow-x: hidden;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    min-height: 100dvh;
+    line-height: 1.5;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-moara);
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none;
-}
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
 
-/* Custom Text Selection */
-::selection {
-  background-color: var(--accent);
-  color: #FFFFFF;
-}
+  /* Custom Text Selection */
+  ::selection {
+    background-color: var(--accent);
+    color: #FFFFFF;
+  }
 
-/* Responsive Image and Media Defaults to Avoid Layout Shifts */
-img,
-picture,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
+  /* Responsive Image and Media Defaults to Avoid Layout Shifts */
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
 
-/* Form element resets */
-input,
-button,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
+  /* Form element resets */
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
 
-/* Word break containment */
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  overflow-wrap: break-word;
+  /* Word break containment */
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    overflow-wrap: break-word;
+  }
 }
 
 /* Accessibility: Reduced-Motion Support */

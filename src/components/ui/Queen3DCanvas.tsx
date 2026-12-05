@@ -11,11 +11,15 @@ interface Queen3DCanvasProps {
   style?: React.CSSProperties;
   onReady?: () => void;
   interactive?: boolean;
+  listenToMorph?: boolean;
   children?: React.ReactNode;
 }
 
 export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps>(
-  function Queen3DCanvas({ className = '', style = {}, onReady, interactive = true, children }, forwardedRef) {
+  function Queen3DCanvas(
+    { className = '', style = {}, onReady, interactive = true, listenToMorph = true, children },
+    forwardedRef
+  ) {
     const internalRef = useRef<HTMLDivElement>(null);
     const containerRef = (forwardedRef as React.RefObject<HTMLDivElement>) || internalRef;
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -213,7 +217,9 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         ambLight.intensity = THREE.MathUtils.lerp(0.08, 0.32, p);
       };
 
-      window.addEventListener('queen-morph', handleQueenMorph);
+      if (listenToMorph) {
+        window.addEventListener('queen-morph', handleQueenMorph);
+      }
 
       // Add assembled model to scene
       scene.add(queenGroup);
@@ -250,9 +256,20 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
 
       window.addEventListener('pointermove', onPointerMove, { passive: true });
 
+      // Pause WebGL render loop when off-screen
+      let isVisible = true;
+      const intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? true;
+        },
+        { threshold: 0.01 }
+      );
+      intersectionObserver.observe(container);
+
       // Render Loop
       const render = () => {
         animFrameId = requestAnimationFrame(render);
+        if (!isVisible) return;
 
         if (!prefersReducedMotion) {
           if (interactive) {
@@ -291,6 +308,7 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         cancelAnimationFrame(animFrameId);
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('queen-morph', handleQueenMorph);
+        intersectionObserver.disconnect();
         resizeObserver.disconnect();
 
         // Dispose geometries & materials
@@ -303,7 +321,7 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
         envTexture.dispose();
         renderer.dispose();
       };
-    }, [interactive, onReady]);
+    }, [interactive, listenToMorph, onReady]);
 
     return (
       <div

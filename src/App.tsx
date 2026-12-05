@@ -25,7 +25,7 @@ export default function App() {
           <Navigation />
         </div>
 
-        {/* LAYER 1: Unified Pinned Hero -> Showcase Transition */}
+        {/* LAYER 1: Unified Pinned Hero -> Card Stage -> Manifesto -> Side-Scrolling About */}
         <main id="main-content">
           <HeroShowcaseTransition loaderComplete={loaderComplete} />
         </main>

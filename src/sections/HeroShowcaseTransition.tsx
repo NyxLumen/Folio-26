@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import * as opentype from 'opentype.js';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import Hero from '@/sections/Hero';
 import { useSharedQueen } from '@/context/SharedQueenContext';
@@ -87,6 +88,53 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const wipeBlockRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const manifestoTextRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
+  // Side-scrolling floating About track + background ghost parallax + signature stroke
+  const aboutGhostRef = useRef<HTMLDivElement>(null);
+  const aboutTrackRef = useRef<HTMLDivElement>(null);
+  const aboutBlockRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sigPathRefs = useRef<(SVGPathElement | null)[]>([]);
+
+  const [sigPaths, setSigPaths] = useState<string[]>([]);
+  const [sigViewBoxWidth, setSigViewBoxWidth] = useState(460);
+  const sigFontSize = 62;
+  const sigHeight = sigFontSize * 2.4;
+
+  // Load Lastoria SVG glyph paths for final About signature stroke animation
+  useEffect(() => {
+    let cancelled = false;
+    async function loadSignature() {
+      try {
+        const res = await fetch('/fonts/Lastoria/LastoriaBoldRegular.otf');
+        if (!res.ok) return;
+        const buffer = await res.arrayBuffer();
+        const font = opentype.parse(buffer);
+        const text = 'Aditya Sharma';
+        let x = 8;
+        const baseline = sigFontSize * 1.45;
+        const paths: string[] = [];
+
+        for (const char of text) {
+          const glyph = font.charToGlyph(char);
+          const p = glyph.getPath(x, baseline, sigFontSize);
+          paths.push(p.toPathData(3));
+          const advance = glyph.advanceWidth ?? font.unitsPerEm;
+          x += advance * (sigFontSize / font.unitsPerEm);
+        }
+
+        if (!cancelled) {
+          setSigPaths(paths);
+          setSigViewBoxWidth(x + 12);
+        }
+      } catch {
+        // Fallback silently
+      }
+    }
+    loadSignature();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -95,12 +143,14 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     const heroTopoBg = document.getElementById('hero-topo-bg');
     const heroSolidWrap = document.getElementById('hero-solid-wrap');
 
-    // Continuous auto-scrolling marquee state + scroll velocity boost
-    let pos1 = -50; // Moves -50% -> 0% (Left -> Right)
-    let pos2 = 0;   // Moves 0% -> -50% (Right -> Left)
+    // Continuous marquee + velocity-reactive About skew state
+    let pos1 = -50;
+    let pos2 = 0;
     let scrollBoost = 0;
+    let targetSkew = 0;
+    let currentSkew = 0;
 
-    const tickMarquee = (_time: number, deltaMs: number) => {
+    const tickMotion = (_time: number, deltaMs: number) => {
       const dt = Math.min(deltaMs, 50) * 0.06;
       const baseSpeed1 = 0.032;
       const baseSpeed2 = 0.038;
@@ -125,10 +175,21 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       if (quote2TrackRef.current) {
         quote2TrackRef.current.style.transform = `translate3d(${pos2.toFixed(3)}%, 0, 0)`;
       }
+
+      // Smooth damped velocity skew on floating About blocks
+      targetSkew *= Math.pow(0.86, dt);
+      currentSkew += (targetSkew - currentSkew) * Math.min(1, 0.14 * dt);
+      if (Math.abs(currentSkew) > 0.01 || Math.abs(targetSkew) > 0.01) {
+        aboutBlockRefs.current.forEach((block) => {
+          if (block) {
+            block.style.transform = `skewX(${currentSkew.toFixed(2)}deg)`;
+          }
+        });
+      }
     };
 
     if (!prefersReducedMotion) {
-      gsap.ticker.add(tickMarquee);
+      gsap.ticker.add(tickMotion);
     }
 
     const ctx = gsap.context(() => {
@@ -146,6 +207,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(transitionBgRef.current, { opacity: 0 });
       gsap.set(marqueeGroupRef.current, { opacity: 0 });
       gsap.set(manifestoRef.current, { opacity: 1, y: '100vh' });
+      gsap.set(aboutGhostRef.current, { opacity: 0, x: () => window.innerWidth * 0.25 });
 
       wipeBlockRefs.current.forEach((block) => {
         if (block) gsap.set(block, { scaleX: 0, transformOrigin: 'left center' });
@@ -154,21 +216,33 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         if (txt) gsap.set(txt, { opacity: 0 });
       });
 
+      // Prepare About signature stroke paths
+      const validSigPaths = sigPathRefs.current.filter(Boolean) as SVGPathElement[];
+      validSigPaths.forEach((pathEl) => {
+        const len = pathEl.getTotalLength() || 280;
+        gsap.set(pathEl, {
+          strokeDasharray: len,
+          strokeDashoffset: len,
+          fillOpacity: 0,
+        });
+      });
+
       // =========================================================================
       // UNIFIED PINNED TIMELINE
-      // 0.0 -> 1.3: Card Stage — Hero topo & text shrink to 0.34 card; Queen
-      //             shrinks directly (1 -> 0.84) at native DPR & tilts right;
-      //             bold red topography & dual marquees appear behind card
-      // 1.3 -> 2.4: Hold Card Stage while marquees glide behind
-      // 2.4 -> 3.3: Card Stage + marquees scroll UP off-screen (no fade out);
-      //             Manifesto rises up from below
-      // 3.3 -> 5.4: Obsidian wipe bars reveal giant editorial Manifesto
+      // 0.0 -> 1.3: Card Stage — Hero shrinks to 0.34 card; Queen tilts right &
+      //             morphs to white; bold red topography & marquees appear
+      // 1.3 -> 2.2: Hold Card Stage
+      // 2.2 -> 3.3: Card Stage scrolls UP; Manifesto rises & wipes in
+      // 3.6 -> 4.35: Hold Manifesto
+      // 4.35 -> 5.25: Manifesto scrolls UP with breathing space
+      // 5.05 -> 9.0: Side-scrolling About one-liners (Right -> Left) + ghost
+      //              parallax + velocity skew + animated Aditya Sharma signature
       // =========================================================================
       const masterTl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=380%',
+          end: '+=960%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
@@ -179,11 +253,13 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
             if (Math.abs(impulse) > Math.abs(scrollBoost)) {
               scrollBoost = impulse;
             }
+            // Subtle negative skew when scrolling down (moving leftward)
+            targetSkew = Math.max(-2.6, Math.min(2.6, -v * 0.0011));
           },
         },
       });
 
-      // Reveal bold red topography backdrop as soon as scroll starts (zero bleed at scrollY=0)
+      // Reveal bold red topography backdrop as soon as scroll starts
       masterTl.to(
         transitionBgRef.current,
         {
@@ -194,8 +270,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         0
       );
 
-      // Shrink Hero background (#hero-topo-bg) & solid text directly without scaling
-      // the 3D Queen's parent container (prevents Chrome WebGL bitmap blur)
+      // Shrink Hero background & solid text without scaling Queen's parent
       if (heroTopoBg) {
         masterTl.fromTo(
           heroTopoBg,
@@ -235,7 +310,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       }
 
-      // Fade out outlined mask text on Queen once scrolling starts
       if (queenRefs.current.maskContainer) {
         masterTl.fromTo(
           queenRefs.current.maskContainer,
@@ -250,7 +324,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       }
 
-      // Morph 3D Queen directly (1 -> 0.84), tilt right, and shift to crisp white
       const morphProxy = { t: 0 };
       masterTl.to(
         morphProxy,
@@ -275,7 +348,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         0
       );
 
-      // Reveal the 2 autonomous marquee lines behind the shrunk Hero card
       masterTl.to(
         marqueeGroupRef.current,
         {
@@ -286,7 +358,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         0.25
       );
 
-      // 2. Card Stage scrolls UP off the top while Manifesto follows with generous spacing
+      // 2. Card Stage scrolls UP off the top while Manifesto rises behind it
       masterTl.to(
         [heroCardRef.current, marqueeGroupRef.current],
         {
@@ -307,7 +379,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         2.28
       );
 
-      // 3. Obsidian Wipe Bars animate WITH the upward scroll so Manifesto reveals seamlessly on arrival
+      // 3. Obsidian Wipe Bars reveal Manifesto
       MANIFESTO_LINES.forEach((_, idx) => {
         const block = wipeBlockRefs.current[idx];
         const txt = manifestoTextRefs.current[idx];
@@ -344,12 +416,91 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         }
       });
 
-      // Hold final Manifesto cleanly
-      masterTl.to({}, { duration: 0.7 }, 3.85);
+      // 4. Manifesto scrolls UP off screen with breathing space over red shader
+      masterTl.to(
+        manifestoRef.current,
+        {
+          y: '-115vh',
+          duration: 0.9,
+          ease: 'power2.inOut',
+        },
+        4.35
+      );
+
+      // 5. Deep background ghost parallax during About (ADITYA SHARMA  DESIGN & CODE)
+      masterTl.to(
+        aboutGhostRef.current,
+        {
+          opacity: 1,
+          duration: 0.6,
+          ease: 'power1.out',
+        },
+        4.95
+      );
+      masterTl.to(
+        aboutGhostRef.current,
+        {
+          x: () => {
+            const ghost = aboutGhostRef.current;
+            if (!ghost) return -window.innerWidth;
+            return -Math.max(window.innerWidth * 0.8, ghost.scrollWidth - window.innerWidth * 0.85);
+          },
+          duration: 4.95,
+          ease: 'none',
+        },
+        5.0
+      );
+
+      // 6. Side-scrolling Big 7-Beat About Track (Right -> Left)
+      //    Stop precisely with Beat 7 centered in the viewport
+      if (aboutTrackRef.current) {
+        masterTl.fromTo(
+          aboutTrackRef.current,
+          { x: 0 },
+          {
+            x: () => {
+              const track = aboutTrackRef.current;
+              const lastBlock = aboutBlockRefs.current[6];
+              if (!track) return 0;
+              if (lastBlock) {
+                const centerOffset = (window.innerWidth - lastBlock.offsetWidth) / 2;
+                return -(lastBlock.offsetLeft - Math.max(24, centerOffset));
+              }
+              return -Math.max(0, track.scrollWidth - window.innerWidth);
+            },
+            duration: 4.8,
+            ease: 'none',
+          },
+          5.05
+        );
+      }
+
+      // 7. Scrubbed Lastoria SVG stroke-draw signature on final About frame (Beat 7)
+      if (validSigPaths.length > 0) {
+        masterTl.to(
+          validSigPaths,
+          {
+            strokeDashoffset: 0,
+            duration: 0.75,
+            stagger: 0.04,
+            ease: 'power1.inOut',
+          },
+          9.05
+        );
+        masterTl.to(
+          validSigPaths,
+          {
+            fillOpacity: 1,
+            duration: 0.25,
+            ease: 'power1.out',
+          },
+          9.65
+        );
+      }
     }, sectionRef);
 
     return () => {
-      gsap.ticker.remove(tickMarquee);
+      gsap.ticker.remove(tickMotion);
       ctx.revert();
       ScrollTrigger.getAll().forEach((st) => {
         if (st.vars.trigger === sectionRef.current) {
@@ -357,7 +508,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         }
       });
     };
-  }, [queenRefs]);
+  }, [queenRefs, sigPaths]);
 
   return (
     <section
@@ -385,7 +536,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-center gap-4 sm:gap-7 overflow-hidden will-change-transform"
         aria-hidden="true"
       >
-        {/* Row 1: Left -> Right — Black Instrument Serif Bold on White highlight bar */}
         <div className="w-full overflow-hidden bg-white py-1.5 sm:py-2">
           <div ref={quote1TrackRef} className="flex w-max will-change-transform">
             <span
@@ -405,7 +555,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           </div>
         </div>
 
-        {/* Row 2: Right -> Left — White Space Grotesk on Black highlight bar */}
         <div className="w-full overflow-hidden bg-[#090909] py-1.5 sm:py-2">
           <div ref={quote2TrackRef} className="flex w-max will-change-transform">
             <span
@@ -427,7 +576,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       </div>
 
       {/* ===================================================================== */}
-      {/* 2. Hero & Card Stage (z-20): Unscaled container keeps 3D Queen sharp  */}
+      {/* 2. Hero & Card Stage (z-20)                                           */}
       {/* ===================================================================== */}
       <div
         ref={heroCardRef}
@@ -437,7 +586,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       </div>
 
       {/* ===================================================================== */}
-      {/* 3. Manifesto Stage (z-30): Giant Viewport-Filling Editorial Statement */}
+      {/* 3. Manifesto Stage (z-30)                                             */}
       {/* ===================================================================== */}
       <div
         ref={manifestoRef}
@@ -463,7 +612,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                 ))}
               </span>
 
-              {/* Obsidian wipe block */}
               <span
                 ref={(el) => {
                   wipeBlockRefs.current[lineIdx] = el;
@@ -473,6 +621,228 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
               />
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* 4a. Deep Ghost Parallax Layer Behind About (z-10, ~0.4x speed)        */}
+      {/* ===================================================================== */}
+      <div
+        ref={aboutGhostRef}
+        className="w-max absolute inset-y-0 left-0 z-10 flex items-center pointer-events-none will-change-transform"
+        aria-hidden="true"
+      >
+        <span
+          className="text-[24vw] sm:text-[18vw] leading-none uppercase whitespace-nowrap text-[#090909]/[0.12] tracking-tighter pr-[10vw]"
+          style={SPACE_GROTESK_STYLE}
+        >
+          ADITYA SHARMA &nbsp; DESIGN &amp; CODE
+        </span>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* 4b. Side-Scrolling Full-Viewport About Track (z-30)                   */}
+      {/* ===================================================================== */}
+      <div
+        id="about"
+        ref={aboutTrackRef}
+        className="absolute inset-y-0 left-0 z-30 flex items-stretch gap-[22vw] sm:gap-[24vw] pl-[105vw] pr-[10vw] sm:pr-[14vw] pointer-events-none will-change-transform"
+      >
+        {/* Beat 1: Full-Height Takeover — Top-Anchored About + Bottom-Anchored Role */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[0] = el;
+          }}
+          className="shrink-0 h-full w-[88vw] sm:w-[78vw] flex flex-col justify-between pt-[13vh] pb-[12vh] will-change-transform"
+        >
+          <h2
+            className="text-[clamp(5.5rem,17vw,15rem)] leading-[0.82] tracking-[-0.03em] text-white whitespace-nowrap"
+            style={INSTRUMENT_BOLD_STYLE}
+          >
+            About
+          </h2>
+          <p
+            className="self-end text-right text-[clamp(2.2rem,5.4vw,5.2rem)] leading-[0.94] uppercase text-[#090909]"
+            style={SPACE_GROTESK_STYLE}
+          >
+            DESIGNER &amp; <br />
+            CREATIVE DEVELOPER.
+          </p>
+        </div>
+
+        {/* Beat 2: Full-Screen Diagonal Typography Takeover */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[1] = el;
+          }}
+          className="shrink-0 h-full w-[88vw] sm:w-[78vw] flex flex-col justify-between py-[13vh] will-change-transform"
+        >
+          <span
+            className="text-[clamp(3rem,8.5vw,8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            SHARP
+          </span>
+          <span
+            className="self-center text-[clamp(3.6rem,11.5vw,11rem)] leading-[0.85] uppercase text-[#090909] whitespace-nowrap"
+            style={INSTRUMENT_BOLD_STYLE}
+          >
+            TYPOGRAPHY
+          </span>
+          <span
+            className="self-end text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            MEETS LIVE CODE.
+          </span>
+        </div>
+
+        {/* Beat 3: Code That Paints Light & Depth */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[2] = el;
+          }}
+          className="shrink-0 h-full w-[88vw] sm:w-[76vw] flex flex-col justify-between py-[14vh] will-change-transform"
+        >
+          <span
+            className="self-start text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            CODE THAT{' '}
+            <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
+              PAINTS
+            </span>
+          </span>
+          <span
+            className="self-end text-[clamp(3.2rem,9.8vw,9.2rem)] leading-[0.86] uppercase text-[#090909] whitespace-nowrap"
+            style={INSTRUMENT_BOLD_STYLE}
+          >
+            LIGHT &amp; DEPTH.
+          </span>
+        </div>
+
+        {/* Beat 4: Staggered Upper-Left / Lower-Right Screen Split */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[3] = el;
+          }}
+          className="shrink-0 h-full w-[88vw] sm:w-[78vw] flex flex-col justify-center gap-[12vh] will-change-transform"
+        >
+          <p
+            className="self-start text-[clamp(2.6rem,7.6vw,7.2rem)] leading-[0.9] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            CRAFTED WITH{' '}
+            <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
+              PURPOSE
+            </span>
+            .
+          </p>
+          <p
+            className="self-end text-[clamp(2.6rem,7.6vw,7.2rem)] leading-[0.9] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            DRIVEN BY{' '}
+            <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
+              DETAIL
+            </span>
+            .
+          </p>
+        </div>
+
+        {/* Beat 5: Full-Screen Sweeping Takeover */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[4] = el;
+          }}
+          className="shrink-0 h-full w-[86vw] sm:w-[74vw] flex flex-col justify-between py-[14vh] will-change-transform"
+        >
+          <span
+            className="self-start text-[clamp(2.8rem,8.5vw,8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            MOTION THAT
+          </span>
+          <span
+            className="self-end text-[clamp(4rem,13vw,12rem)] leading-[0.82] uppercase text-[#090909] whitespace-nowrap"
+            style={INSTRUMENT_BOLD_STYLE}
+          >
+            FEELS
+          </span>
+          <span
+            className="self-start text-[clamp(2.8rem,8.5vw,8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            NATURAL.
+          </span>
+        </div>
+
+        {/* Beat 6: Built to Feel Effortless */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[5] = el;
+          }}
+          className="shrink-0 h-full w-[86vw] sm:w-[74vw] flex flex-col justify-between py-[15vh] will-change-transform"
+        >
+          <span
+            className="self-end text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            BUILT TO FEEL
+          </span>
+          <span
+            className="self-start text-[clamp(3.8rem,12vw,11.2rem)] leading-[0.84] uppercase text-[#090909] whitespace-nowrap"
+            style={INSTRUMENT_BOLD_STYLE}
+          >
+            EFFORTLESS.
+          </span>
+        </div>
+
+        {/* Beat 7 (Final Stop): Centered Full-Viewport Takeover + Live Signature */}
+        <div
+          ref={(el) => {
+            aboutBlockRefs.current[6] = el;
+          }}
+          className="shrink-0 h-full w-[90vw] sm:w-[82vw] max-w-[1160px] flex flex-col justify-center items-center text-center gap-4 sm:gap-6 will-change-transform"
+        >
+          <span
+            className="text-[clamp(2.5rem,7.2vw,6.8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            SIMPLE IDEAS.
+          </span>
+          <span
+            className="text-[clamp(2.5rem,7.2vw,6.8rem)] leading-[0.86] uppercase text-white whitespace-nowrap"
+            style={SPACE_GROTESK_STYLE}
+          >
+            <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
+              UNFORGETTABLE
+            </span>{' '}
+            EXECUTION.
+          </span>
+
+          <div className="w-[260px] sm:w-[340px] md:w-[400px] pt-6 sm:pt-8">
+            <svg
+              viewBox={`0 0 ${sigViewBoxWidth} ${sigHeight}`}
+              className="w-full h-auto overflow-visible"
+              fill="none"
+            >
+              {sigPaths.map((d, i) => (
+                <path
+                  key={i}
+                  ref={(el) => {
+                    sigPathRefs.current[i] = el;
+                  }}
+                  d={d}
+                  stroke="#090909"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="#090909"
+                />
+              ))}
+            </svg>
+          </div>
         </div>
       </div>
     </section>
