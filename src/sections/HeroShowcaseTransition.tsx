@@ -8,42 +8,58 @@ interface HeroShowcaseTransitionProps {
   loaderComplete?: boolean;
 }
 
+const SPACE_GROTESK_STYLE: React.CSSProperties = {
+  fontFamily: "'Space Grotesk', sans-serif",
+  fontWeight: 700,
+  fontStyle: 'normal',
+  letterSpacing: '-0.035em',
+};
+
+const INSTRUMENT_BOLD_STYLE: React.CSSProperties = {
+  fontFamily: "'Instrument Serif', serif",
+  fontStyle: 'normal',
+  fontWeight: 700,
+  letterSpacing: '0.01em',
+};
+
 const MANIFESTO_LINES = [
   {
     parts: [
-      { text: 'REDEFINING', accent: true, serif: true },
-      { text: ' CRAFT,', accent: false, serif: false },
+      { text: 'REDEFINING', serif: true },
+      { text: ' CRAFT,', serif: false },
     ],
   },
   {
     parts: [
-      { text: 'OBSESSED WITH ', accent: false, serif: false },
-      { text: 'DETAIL,', accent: true, serif: true },
+      { text: 'OBSESSED WITH ', serif: false },
+      { text: 'DETAIL', serif: true },
+      { text: ',', serif: false },
     ],
   },
   {
     parts: [
-      { text: 'BUILDING ', accent: false, serif: false },
-      { text: 'DIGITAL', accent: true, serif: true },
-      { text: ' WORLDS', accent: false, serif: false },
+      { text: 'BUILDING ', serif: false },
+      { text: 'DIGITAL', serif: true },
+      { text: ' WORLDS', serif: false },
     ],
   },
   {
     parts: [
-      { text: 'THAT MOVE ', accent: false, serif: false },
-      { text: 'PEOPLE.', accent: true, serif: true },
+      { text: 'THAT MOVE ', serif: false },
+      { text: 'PEOPLE', serif: true },
+      { text: '.', serif: false },
     ],
   },
   {
     parts: [
-      { text: 'DESIGN & ', accent: false, serif: false },
-      { text: 'ENGINEERING', accent: true, serif: true },
+      { text: 'DESIGN & ', serif: false },
+      { text: 'ENGINEERING', serif: true },
     ],
   },
   {
     parts: [
-      { text: 'IN PURE ', accent: false, serif: false },
-      { text: 'HARMONY.', accent: false, serif: false },
+      { text: 'IN PURE ', serif: false },
+      { text: 'HARMONY.', serif: false },
     ],
   },
 ];
@@ -369,28 +385,40 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-center gap-4 sm:gap-7 overflow-hidden will-change-transform"
         aria-hidden="true"
       >
-        {/* Row 1: Left -> Right in Obsidian Black Moara */}
-        <div className="w-full overflow-hidden">
+        {/* Row 1: Left -> Right — Black Instrument Serif Bold on White highlight bar */}
+        <div className="w-full overflow-hidden bg-white py-1.5 sm:py-2">
           <div ref={quote1TrackRef} className="flex w-max will-change-transform">
-            <span className="font-moara text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] font-normal uppercase tracking-tight whitespace-nowrap text-[#090909] leading-none pr-4">
+            <span
+              className="text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] uppercase whitespace-nowrap text-[#090909] leading-none pr-4"
+              style={INSTRUMENT_BOLD_STYLE}
+            >
               {QUOTE_LINE_1}
               {QUOTE_LINE_1}
             </span>
-            <span className="font-moara text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] font-normal uppercase tracking-tight whitespace-nowrap text-[#090909] leading-none pr-4">
+            <span
+              className="text-[10vw] sm:text-[7.5vw] lg:text-[6.2vw] uppercase whitespace-nowrap text-[#090909] leading-none pr-4"
+              style={INSTRUMENT_BOLD_STYLE}
+            >
               {QUOTE_LINE_1}
               {QUOTE_LINE_1}
             </span>
           </div>
         </div>
 
-        {/* Row 2: Right -> Left in White Bebas Neue */}
-        <div className="w-full overflow-hidden">
+        {/* Row 2: Right -> Left — White Space Grotesk on Black highlight bar */}
+        <div className="w-full overflow-hidden bg-[#090909] py-1.5 sm:py-2">
           <div ref={quote2TrackRef} className="flex w-max will-change-transform">
-            <span className="font-bebas text-[11vw] sm:text-[8.2vw] lg:text-[6.8vw] uppercase tracking-wide whitespace-nowrap text-white leading-none pr-4">
+            <span
+              className="text-[9.5vw] sm:text-[7vw] lg:text-[5.6vw] uppercase whitespace-nowrap text-white leading-none pr-4"
+              style={SPACE_GROTESK_STYLE}
+            >
               {QUOTE_LINE_2}
               {QUOTE_LINE_2}
             </span>
-            <span className="font-bebas text-[11vw] sm:text-[8.2vw] lg:text-[6.8vw] uppercase tracking-wide whitespace-nowrap text-white leading-none pr-4">
+            <span
+              className="text-[9.5vw] sm:text-[7vw] lg:text-[5.6vw] uppercase whitespace-nowrap text-white leading-none pr-4"
+              style={SPACE_GROTESK_STYLE}
+            >
               {QUOTE_LINE_2}
               {QUOTE_LINE_2}
             </span>
@@ -422,14 +450,13 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                 ref={(el) => {
                   manifestoTextRefs.current[lineIdx] = el;
                 }}
-                className="block text-[12vw] sm:text-[10.5vw] md:text-[9.5vw] lg:text-[9vw] xl:text-[8.6vw] leading-[0.86] tracking-[-0.02em] uppercase"
+                className="block text-[9.2vw] sm:text-[7.6vw] md:text-[6.6vw] lg:text-[6.1vw] xl:text-[5.8vw] leading-[0.98] uppercase"
               >
                 {line.parts.map((part, pIdx) => (
                   <span
                     key={pIdx}
-                    className={`${part.serif ? 'font-moara font-normal' : 'font-bebas'} ${
-                      part.accent ? 'text-[#090909]' : 'text-white'
-                    }`}
+                    className={part.serif ? 'text-[#090909]' : 'text-white'}
+                    style={part.serif ? INSTRUMENT_BOLD_STYLE : SPACE_GROTESK_STYLE}
                   >
                     {part.text}
                   </span>
