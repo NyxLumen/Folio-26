@@ -18,6 +18,9 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uMouseInfluence;
   uniform float uCrimsonMode;
   uniform float uWhiteMode;
+  uniform vec2 uDarkBand0;
+  uniform vec2 uDarkBand1;
+  uniform vec2 uDarkBand2;
 
   varying vec2 vUv;
 
@@ -119,11 +122,19 @@ const FRAGMENT_SHADER = /* glsl */ `
 
     float elevation = fbm(noiseCoord) + mouseFalloff * 0.25;
 
+    float inBand0 = step(uDarkBand0.x, vUv.y) * step(vUv.y, uDarkBand0.y) * step(0.0005, uDarkBand0.y - uDarkBand0.x);
+    float inBand1 = step(uDarkBand1.x, vUv.y) * step(vUv.y, uDarkBand1.y) * step(0.0005, uDarkBand1.y - uDarkBand1.x);
+    float inBand2 = step(uDarkBand2.x, vUv.y) * step(vUv.y, uDarkBand2.y) * step(0.0005, uDarkBand2.y - uDarkBand2.x);
+    float darkRowMask = clamp(inBand0 + inBand1 + inBand2, 0.0, 1.0);
+
+    float effCrimson = mix(uCrimsonMode, 0.0, darkRowMask);
+    float effWhite = mix(uWhiteMode, 0.0, darkRowMask);
+
     // Contour line extraction using screen-space derivatives (fwidth)
     float levels = 5.5;
     float scaled = elevation * levels;
 
-    float lineBoost = mix(1.0, 1.35, uCrimsonMode);
+    float lineBoost = mix(1.0, 1.35, effCrimson);
     float df = max(fwidth(scaled), 0.0001);
     float minorDist = abs(fract(scaled - 0.5) - 0.5) / df;
     float minorLine = 1.0 - smoothstep(0.0, 1.25 * lineBoost, minorDist);
@@ -147,22 +158,22 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 whiteMinor = vec3(0.81, 0.805, 0.785);
     vec3 whiteMajor = vec3(0.62, 0.61, 0.59);
 
-    vec3 baseBg = mix(darkBg, crimsonBg, uCrimsonMode);
-    vec3 baseMinor = mix(darkMinor, crimsonMinor, uCrimsonMode);
-    vec3 baseMajor = mix(darkMajor, crimsonMajor, uCrimsonMode);
+    vec3 baseBg = mix(darkBg, crimsonBg, effCrimson);
+    vec3 baseMinor = mix(darkMinor, crimsonMinor, effCrimson);
+    vec3 baseMajor = mix(darkMajor, crimsonMajor, effCrimson);
 
-    vec3 bgColor = mix(baseBg, whiteBg, uWhiteMode);
-    vec3 minorColor = mix(baseMinor, whiteMinor, uWhiteMode);
-    vec3 majorColor = mix(baseMajor, whiteMajor, uWhiteMode);
+    vec3 bgColor = mix(baseBg, whiteBg, effWhite);
+    vec3 minorColor = mix(baseMinor, whiteMinor, effWhite);
+    vec3 majorColor = mix(baseMajor, whiteMajor, effWhite);
 
     // Subtle elevation shading between contour bands
-    vec3 darkOrCrimsonElev = mix(vec3(0.008, 0.008, 0.01), vec3(-0.045, -0.005, -0.01), uCrimsonMode);
-    vec3 elevTint = mix(darkOrCrimsonElev, vec3(-0.015, -0.015, -0.018), uWhiteMode);
+    vec3 darkOrCrimsonElev = mix(vec3(0.008, 0.008, 0.01), vec3(-0.045, -0.005, -0.01), effCrimson);
+    vec3 elevTint = mix(darkOrCrimsonElev, vec3(-0.015, -0.015, -0.018), effWhite);
     vec3 shadedBg = bgColor + elevTint * smoothstep(-0.6, 0.7, elevation);
 
-    float lineAlphaBase = mix(0.75, 0.9, uCrimsonMode);
-    vec3 color = mix(shadedBg, minorColor, minorLine * mix(lineAlphaBase, 0.85, uWhiteMode));
-    color = mix(color, majorColor, majorLine * mix(mix(0.85, 1.0, uCrimsonMode), 0.9, uWhiteMode));
+    float lineAlphaBase = mix(0.75, 0.9, effCrimson);
+    vec3 color = mix(shadedBg, minorColor, minorLine * mix(lineAlphaBase, 0.85, effWhite));
+    color = mix(color, majorColor, majorLine * mix(mix(0.85, 1.0, effCrimson), 0.9, effWhite));
 
     // Soft outer vignette (no bottom gradient fade so contours reach full edge)
     float edgeVignette = smoothstep(1.35, 0.35, length(vUv - 0.5));
@@ -211,6 +222,9 @@ export default function TopographicShaderBackground({
       uMouseInfluence: { value: 0 },
       uCrimsonMode: { value: variant === 'crimson' ? 1.0 : 0.0 },
       uWhiteMode: { value: 0.0 },
+      uDarkBand0: { value: new THREE.Vector2(0, 0) },
+      uDarkBand1: { value: new THREE.Vector2(0, 0) },
+      uDarkBand2: { value: new THREE.Vector2(0, 0) },
     };
 
     const handleWhiteMorph = (e: Event) => {
@@ -220,8 +234,21 @@ export default function TopographicShaderBackground({
       uniforms.uWhiteMode.value = Math.max(0, Math.min(1, detail.progress));
     };
 
+    const handleDarkBands = (e: Event) => {
+      if (variant !== 'crimson') return;
+      const detail = (e as CustomEvent<{ bands: [number, number][] }>).detail;
+      if (!detail?.bands) return;
+      const b0 = detail.bands[0];
+      const b1 = detail.bands[1];
+      const b2 = detail.bands[2];
+      if (b0) uniforms.uDarkBand0.value.set(b0[0], b0[1]);
+      if (b1) uniforms.uDarkBand1.value.set(b1[0], b1[1]);
+      if (b2) uniforms.uDarkBand2.value.set(b2[0], b2[1]);
+    };
+
     if (variant === 'crimson') {
       window.addEventListener('topo-white-morph', handleWhiteMorph);
+      window.addEventListener('topo-dark-bands', handleDarkBands);
     }
 
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -317,6 +344,7 @@ export default function TopographicShaderBackground({
       intersectionObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('topo-white-morph', handleWhiteMorph);
+      window.removeEventListener('topo-dark-bands', handleDarkBands);
       document.removeEventListener('pointerleave', handlePointerLeave);
       geometry.dispose();
       material.dispose();

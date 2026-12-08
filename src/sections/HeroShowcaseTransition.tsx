@@ -91,7 +91,7 @@ const SELECTED_WORK_CARDS: WorkCardItem[] = [
     stack: ['React 19', 'TypeScript', 'GSAP', 'Design System'],
     depth: 1.15,
     entryFrom: { x: '-55vw', y: '-15vh' },
-    positionClass: 'top-[6vh] left-[3vw] sm:left-[4vw] w-[46vw] sm:w-[31vw] max-w-[450px]',
+    positionClass: 'top-[10vh] sm:top-[11vh] left-[3vw] sm:left-[4vw] w-[46vw] sm:w-[30vw] max-w-[430px]',
     previewAspectClass: 'aspect-[16/9]',
     accentGradient:
       'radial-gradient(circle at 28% 35%, #C20E2D 0%, #4A0714 48%, #090909 100%)',
@@ -141,7 +141,7 @@ const SELECTED_WORK_CARDS: WorkCardItem[] = [
     stack: ['Design Systems', 'React', 'Tailwind CSS', 'Figma'],
     depth: 1.25,
     entryFrom: { x: '55vw', y: '-10vh' },
-    positionClass: 'top-[10vh] right-[2vw] sm:top-[22vh] sm:right-[4vw] w-[44vw] sm:w-[27vw] max-w-[400px]',
+    positionClass: 'top-[10vh] right-[2vw] sm:top-[13vh] sm:right-[3vw] w-[44vw] sm:w-[25vw] max-w-[360px]',
     previewAspectClass: 'aspect-[16/10]',
     accentGradient:
       'linear-gradient(120deg, #090909 0%, #6E081A 52%, #C20E2D 100%)',
@@ -220,6 +220,15 @@ const SELECTED_WORK_CARDS: WorkCardItem[] = [
       'linear-gradient(135deg, #2A2A30 0%, #090909 80%)',
   },
 ];
+
+const CARD_FLY_OUT_TARGETS = [
+  { x: '-62vw', y: '-54vh', scale: 2.35, rot: -6 },
+  { x: '4vw', y: '-65vh', scale: 2.55, rot: 3 },
+  { x: '62vw', y: '-44vh', scale: 2.35, rot: 7 },
+  { x: '-62vw', y: '44vh', scale: 2.3, rot: -5 },
+  { x: '-6vw', y: '64vh', scale: 2.5, rot: 4 },
+  { x: '62vw', y: '54vh', scale: 2.25, rot: -6 },
+] as const;
 
 interface FilmstripItem extends WorkCardItem {
   row: 0 | 1 | 2;
@@ -394,6 +403,12 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
   // Selected Work (white shader stage, centered title, floating horizontal cards)
   const workTitleRef = useRef<HTMLDivElement>(null);
+  const selectedWrapRef = useRef<HTMLSpanElement>(null);
+  const selectedTextRef = useRef<HTMLSpanElement>(null);
+  const selectedGapRef = useRef<HTMLSpanElement>(null);
+  const workWordWrapRef = useRef<HTMLSpanElement>(null);
+  const workWordUpperRef = useRef<HTMLSpanElement>(null);
+  const workWordMorphRef = useRef<HTMLSpanElement>(null);
   const workStageRef = useRef<HTMLDivElement>(null);
   const workCardOuterRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const workCardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -401,9 +416,72 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
   // Other Works (counter-scrolling velocity filmstrips on the same white topography shader)
   const otherWorksStageRef = useRef<HTMLDivElement>(null);
+  const otherHeadingRef = useRef<HTMLHeadingElement>(null);
+  const otherWordWrapRef = useRef<HTMLSpanElement>(null);
+  const otherWordTextRef = useRef<HTMLSpanElement>(null);
+  const otherGapRef = useRef<HTMLSpanElement>(null);
+  const otherWorksSpanRef = useRef<HTMLSpanElement>(null);
+  const otherSubtitleRef = useRef<HTMLDivElement>(null);
+  const otherFilmGridRef = useRef<HTMLDivElement>(null);
+  const filmRowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const filmTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hoveredFilmRowRef = useRef<number | null>(null);
   const isOtherWorksActiveRef = useRef(false);
+  const rowDarkProxiesRef = useRef(FILMSTRIP_ROWS.map(() => ({ top: 0, bot: 0 })));
+
+  const syncDarkBands = () => {
+    const vh = Math.max(window.innerHeight, 1);
+    const bands: [number, number][] = rowDarkProxiesRef.current.map((proxy, idx) => {
+      const row = filmRowRefs.current[idx];
+      if (!row || Math.abs(proxy.bot - proxy.top) < 0.001) return [0, 0];
+      const rect = row.getBoundingClientRect();
+      const domTop = rect.top + proxy.top * rect.height;
+      const domBot = rect.top + proxy.bot * rect.height;
+      return [
+        Math.max(0, Math.min(1, 1 - domBot / vh)),
+        Math.max(0, Math.min(1, 1 - domTop / vh)),
+      ];
+    });
+    window.dispatchEvent(new CustomEvent('topo-dark-bands', { detail: { bands } }));
+  };
+
+  const handleRowHoverEnter = (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+    hoveredFilmRowRef.current = rowIdx;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const fromTop = e.clientY - rect.top < rect.height * 0.5;
+    const proxy = rowDarkProxiesRef.current[rowIdx];
+    if (!proxy) return;
+    gsap.killTweensOf(proxy);
+    proxy.top = fromTop ? 0 : 1;
+    proxy.bot = fromTop ? 0 : 1;
+    syncDarkBands();
+    gsap.to(proxy, {
+      top: 0,
+      bot: 1,
+      duration: 0.34,
+      ease: 'power3.out',
+      onUpdate: syncDarkBands,
+    });
+  };
+
+  const handleRowHoverLeave = (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+    if (hoveredFilmRowRef.current === rowIdx) {
+      hoveredFilmRowRef.current = null;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const leavingTop = e.clientY - rect.top < rect.height * 0.5;
+    const proxy = rowDarkProxiesRef.current[rowIdx];
+    if (!proxy) return;
+    gsap.killTweensOf(proxy);
+    const targetFrac = leavingTop ? 0 : 1;
+    gsap.to(proxy, {
+      top: targetFrac,
+      bot: targetFrac,
+      duration: 0.3,
+      ease: 'power3.inOut',
+      onUpdate: syncDarkBands,
+    });
+  };
 
   const [expandedState, setExpandedState] = useState<{
     card: WorkCardItem;
@@ -627,12 +705,40 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(manifestoRef.current, { opacity: 1, y: '100vh' });
       gsap.set(aboutGhostRef.current, { opacity: 0, x: () => window.innerWidth * 0.25 });
       gsap.set(workTitleRef.current, { opacity: 0, scale: 0.92 });
+      gsap.set(workWordWrapRef.current, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        transformOrigin: 'center center',
+      });
+      gsap.set(selectedGapRef.current, {
+        width: () =>
+          selectedWrapRef.current
+            ? (parseFloat(getComputedStyle(selectedWrapRef.current).fontSize) || 64) * 0.23
+            : 14,
+      });
+      gsap.set(workWordUpperRef.current, { opacity: 1, color: '#C20E2D', scaleY: 1, filter: 'blur(0px)' });
+      gsap.set(workWordMorphRef.current, { opacity: 0, scaleY: 0.88, filter: 'blur(4px)' });
       gsap.set(workStageRef.current, { pointerEvents: 'none' });
       workCardOuterRefs.current.forEach((card, idx) => {
         const from = SELECTED_WORK_CARDS[idx]?.entryFrom ?? { x: '55vw', y: '0vh' };
-        if (card) gsap.set(card, { x: from.x, y: from.y, opacity: 0 });
+        if (card) gsap.set(card, { x: from.x, y: from.y, scale: 1, rotation: 0, opacity: 0 });
       });
-      gsap.set(otherWorksStageRef.current, { y: '100vh', opacity: 1, pointerEvents: 'none' });
+      gsap.set(otherWorksStageRef.current, { y: '0vh', opacity: 1, pointerEvents: 'none' });
+      gsap.set(otherWorksSpanRef.current, { opacity: 0 });
+      gsap.set(otherWordWrapRef.current, { width: 0 });
+      gsap.set(otherGapRef.current, { width: 0 });
+      gsap.set(otherSubtitleRef.current, { opacity: 0, y: 18 });
+      gsap.set(otherFilmGridRef.current, { y: '0vh', opacity: 1 });
+      filmRowRefs.current.forEach((row) => {
+        if (row) {
+          gsap.set(row, {
+            clipPath: 'inset(0% 50% 0% 50%)',
+            scaleY: 1,
+            opacity: 1,
+          });
+        }
+      });
 
       wipeBlockRefs.current.forEach((block) => {
         if (block) gsap.set(block, { scaleX: 0, transformOrigin: 'left center' });
@@ -663,15 +769,70 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       // 5.05 -> 9.0: Side-scrolling About one-liners (Right -> Left) + ghost
       //              parallax + velocity skew + animated Aditya Sharma signature
       // =========================================================================
+      let lastWhiteSent = -1;
+      let lastLightSent: boolean | null = null;
+
+      const syncWhiteBackdrop = (t: number) => {
+        const raw = Math.max(0, Math.min(1, (t - 10.15) / 0.95));
+        const w = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        if (w !== lastWhiteSent) {
+          lastWhiteSent = w;
+          window.dispatchEvent(
+            new CustomEvent('topo-white-morph', {
+              detail: { progress: w },
+            })
+          );
+        }
+        const isLight = w >= 0.45;
+        if (isLight !== lastLightSent) {
+          lastLightSent = isLight;
+          window.dispatchEvent(
+            new CustomEvent('nav-light-bg', {
+              detail: { light: isLight },
+            })
+          );
+        }
+      };
+
       const masterTl = gsap.timeline({
+        onUpdate: () => {
+          const t = masterTl.time();
+          syncWhiteBackdrop(t);
+          const workInteractive = t >= 10.9 && t < 12.22;
+          isWorkActiveRef.current = t >= 10.55 && t < 12.28;
+          if (workStageRef.current) {
+            workStageRef.current.style.pointerEvents = workInteractive ? 'auto' : 'none';
+          }
+          const otherInteractive = t >= 14.55;
+          isOtherWorksActiveRef.current = t >= 14.15;
+          if (!otherInteractive) {
+            hoveredFilmRowRef.current = null;
+            let hadActiveBand = false;
+            rowDarkProxiesRef.current.forEach((p) => {
+              if (Math.abs(p.bot - p.top) > 0.001) {
+                hadActiveBand = true;
+                gsap.killTweensOf(p);
+                p.top = 0;
+                p.bot = 0;
+              }
+            });
+            if (hadActiveBand) syncDarkBands();
+          }
+          if (otherWorksStageRef.current) {
+            otherWorksStageRef.current.style.pointerEvents = otherInteractive ? 'auto' : 'none';
+          }
+        },
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=1560%',
+          end: '+=1720%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onRefresh: () => {
+            syncWhiteBackdrop(masterTl.time());
+          },
           onUpdate: (self) => {
             const v = self.getVelocity();
             const impulse = Math.max(-2.4, Math.min(2.4, v * 0.0012));
@@ -935,36 +1096,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         10.1
       );
 
-      const whiteMorphProxy = { t: 0 };
-      masterTl.to(
-        whiteMorphProxy,
-        {
-          t: 1,
-          duration: 0.95,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            window.dispatchEvent(
-              new CustomEvent('topo-white-morph', {
-                detail: { progress: whiteMorphProxy.t },
-              })
-            );
-            const isLight = whiteMorphProxy.t >= 0.45;
-            window.dispatchEvent(
-              new CustomEvent('nav-light-bg', {
-                detail: { light: isLight },
-              })
-            );
-            isWorkActiveRef.current = whiteMorphProxy.t >= 0.4;
-            if (workStageRef.current) {
-              workStageRef.current.style.pointerEvents =
-                whiteMorphProxy.t >= 0.85 ? 'auto' : 'none';
-            }
-          },
-        },
-        10.15
-      );
-
-      // Reveal centered Selected Work heading
+      // Reveal centered Selected Work heading (topography shader shifts red -> white cleanly via masterTl)
       masterTl.to(
         workTitleRef.current,
         {
@@ -992,45 +1124,180 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       });
 
-      // 9. Selected Work scrolls UP cleanly as Other Works scrolls UP right behind it (no fades)
-      masterTl.to(
-        workStageRef.current,
-        {
-          y: '-105vh',
-          duration: 1.0,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (workStageRef.current) {
-              const yVal = Number(gsap.getProperty(workStageRef.current, 'y'));
-              const active = Math.abs(yVal) < window.innerHeight * 0.45;
-              workStageRef.current.style.pointerEvents = active ? 'auto' : 'none';
-              isWorkActiveRef.current = Math.abs(yVal) < window.innerHeight * 0.85;
-            }
+      // 9. Selected Work -> Other Works:
+      //    a) Camera flies forward: cards rush radially outward past all edges
+      workCardOuterRefs.current.forEach((card, idx) => {
+        if (!card) return;
+        const exit = CARD_FLY_OUT_TARGETS[idx] ?? { x: '62vw', y: '-48vh', scale: 2.35, rot: 0 };
+        const stagger = ((idx * 37) % 5) * 0.045;
+        masterTl.to(
+          card,
+          {
+            x: exit.x,
+            y: exit.y,
+            scale: exit.scale,
+            rotation: exit.rot,
+            duration: 0.85,
+            ease: 'power2.in',
           },
-        },
-        12.4
-      );
+          12.15 + stagger
+        );
+      });
 
-      masterTl.to(
-        otherWorksStageRef.current,
-        {
-          y: '0vh',
-          duration: 1.0,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (otherWorksStageRef.current) {
-              const yVal = Number(gsap.getProperty(otherWorksStageRef.current, 'y'));
-              const arrived = Math.abs(yVal) < window.innerHeight * 0.35;
-              otherWorksStageRef.current.style.pointerEvents = arrived ? 'auto' : 'none';
-              isOtherWorksActiveRef.current = Math.abs(yVal) < window.innerHeight * 0.92;
-            }
+      //    b) "SELECTED" shrinks right-to-left (width -> 0), keeping word gap intact until the tail end
+      if (selectedWrapRef.current && selectedTextRef.current) {
+        masterTl.fromTo(
+          selectedWrapRef.current,
+          { width: () => selectedTextRef.current?.offsetWidth ?? 0 },
+          {
+            width: 0,
+            duration: 0.56,
+            ease: 'power3.inOut',
+            immediateRender: false,
           },
-        },
-        12.4
-      );
+          12.75
+        );
+      }
+
+      if (selectedGapRef.current && workTitleRef.current) {
+        masterTl.fromTo(
+          selectedGapRef.current,
+          {
+            width: () =>
+              selectedWrapRef.current
+                ? (parseFloat(getComputedStyle(selectedWrapRef.current).fontSize) || 64) * 0.23
+                : 14,
+          },
+          {
+            width: 0,
+            duration: 0.24,
+            ease: 'power2.inOut',
+            immediateRender: false,
+          },
+          13.07
+        );
+      }
+
+      //    c) Centered "WORK" morphs into "Works" & glides to the #other-works heading anchor
+      const getMorphDelta = () => {
+        const titleEl = workTitleRef.current;
+        const upperEl = workWordUpperRef.current;
+        const headingEl = otherHeadingRef.current;
+        const dstSpan = otherWorksSpanRef.current;
+        if (!titleEl || !upperEl || !headingEl || !dstSpan) {
+          return { x: 0, y: 0, scale: 0.55 };
+        }
+        const titleRect = titleEl.getBoundingClientRect();
+        const headingRect = headingEl.getBoundingClientRect();
+        const srcCenterX = titleRect.left + titleRect.width * 0.5;
+        const srcCenterY = titleRect.top + titleRect.height * 0.5;
+        const dstCenterX = headingRect.left + dstSpan.offsetWidth * 0.5;
+        const dstCenterY = headingRect.top + dstSpan.offsetHeight * 0.5;
+        const srcFontSize = parseFloat(getComputedStyle(upperEl).fontSize) || 100;
+        const dstFontSize = parseFloat(getComputedStyle(dstSpan).fontSize) || 56;
+        return {
+          x: dstCenterX - srcCenterX,
+          y: dstCenterY - srcCenterY,
+          scale: dstFontSize / Math.max(srcFontSize, 1),
+        };
+      };
+
+      if (workWordWrapRef.current) {
+        masterTl.to(
+          workWordWrapRef.current,
+          {
+            x: () => getMorphDelta().x,
+            y: () => getMorphDelta().y,
+            scale: () => getMorphDelta().scale,
+            duration: 0.72,
+            ease: 'power3.inOut',
+          },
+          13.52
+        );
+      }
+
+      if (workWordUpperRef.current) {
+        masterTl
+          .to(
+            workWordUpperRef.current,
+            { color: '#090909', duration: 0.24, ease: 'power1.inOut' },
+            13.52
+          )
+          .to(
+            workWordUpperRef.current,
+            { opacity: 0, scaleY: 0.88, filter: 'blur(5px)', duration: 0.09, ease: 'power2.in' },
+            13.76
+          );
+      }
+
+      if (workWordMorphRef.current) {
+        masterTl.to(
+          workWordMorphRef.current,
+          { opacity: 1, scaleY: 1, filter: 'blur(0px)', duration: 0.09, ease: 'power2.out' },
+          13.85
+        );
+      }
+
+      //    d) Seamless handoff to #other-works heading & reverse expand "Other "
+      masterTl
+        .set(workTitleRef.current, { opacity: 0 }, 14.24)
+        .set(otherWorksSpanRef.current, { opacity: 1 }, 14.24);
+
+      if (otherGapRef.current && otherHeadingRef.current) {
+        masterTl.fromTo(
+          otherGapRef.current,
+          { width: 0 },
+          {
+            width: () =>
+              otherHeadingRef.current
+                ? (parseFloat(getComputedStyle(otherHeadingRef.current).fontSize) || 56) * 0.23
+                : 12,
+            duration: 0.18,
+            ease: 'power2.out',
+            immediateRender: false,
+          },
+          14.24
+        );
+      }
+
+      if (otherWordWrapRef.current && otherWordTextRef.current) {
+        masterTl.fromTo(
+          otherWordWrapRef.current,
+          { width: 0 },
+          {
+            width: () => otherWordTextRef.current?.offsetWidth ?? 0,
+            duration: 0.55,
+            ease: 'power3.inOut',
+            immediateRender: false,
+          },
+          14.24
+        );
+      }
+
+      if (otherSubtitleRef.current) {
+        masterTl.to(
+          otherSubtitleRef.current,
+          { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+          14.32
+        );
+      }
+
+      filmRowRefs.current.forEach((row, idx) => {
+        if (!row) return;
+        const startAt = 14.22 + idx * 0.22;
+        masterTl.to(
+          row,
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.48,
+            ease: 'power3.out',
+          },
+          startAt
+        );
+      });
 
       // Hold Other Works cleanly at end of scroll
-      masterTl.to({}, { duration: 1.0 }, 13.55);
+      masterTl.to({}, { duration: 1.0 }, 15.2);
     }, sectionRef);
 
     return () => {
@@ -1397,11 +1664,39 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
         >
           <h2
-            className="text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.9] uppercase tracking-[-0.02em]"
+            className="inline-flex items-baseline justify-center text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.9] uppercase tracking-[-0.02em]"
             style={INSTRUMENT_BOLD_STYLE}
           >
-            <span className="text-[#090909]">SELECTED </span>
-            <span className="text-[#C20E2D]">WORK</span>
+            <span
+              ref={selectedWrapRef}
+              className="inline-flex justify-start overflow-hidden whitespace-nowrap align-baseline"
+            >
+              <span ref={selectedTextRef} className="inline-block text-[#090909]">
+                SELECTED
+              </span>
+            </span>
+            <span
+              ref={selectedGapRef}
+              aria-hidden="true"
+              className="inline-block overflow-hidden whitespace-nowrap align-baseline"
+            >
+              &nbsp;
+            </span>
+            <span
+              ref={workWordWrapRef}
+              className="relative inline-flex items-baseline justify-center will-change-transform"
+            >
+              <span ref={workWordUpperRef} className="inline-block text-[#C20E2D]">
+                WORK
+              </span>
+              <span
+                ref={workWordMorphRef}
+                className="inline-block text-[#090909] uppercase leading-[0.95] whitespace-nowrap absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ ...INSTRUMENT_BOLD_STYLE, opacity: 0 }}
+              >
+                Works
+              </span>
+            </span>
           </h2>
         </div>
 
@@ -1445,30 +1740,61 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       >
         <div className="max-w-[1440px] w-full mx-auto px-6 sm:px-12 md:px-16 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <h2
-            className="text-[clamp(2.35rem,4.6vw,4.2rem)] leading-[0.95] tracking-[-0.02em] text-[#090909]"
-            style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+            ref={otherHeadingRef}
+            className="inline-flex items-baseline whitespace-nowrap uppercase text-[clamp(2.45rem,4.9vw,4.5rem)] leading-[0.95] tracking-[-0.02em] text-[#090909]"
+            style={INSTRUMENT_BOLD_STYLE}
           >
-            Other Works
+            <span
+              ref={otherWordWrapRef}
+              className="inline-flex justify-start overflow-hidden whitespace-nowrap align-baseline"
+            >
+              <span ref={otherWordTextRef} className="inline-block">
+                Other
+              </span>
+            </span>
+            <span
+              ref={otherGapRef}
+              aria-hidden="true"
+              className="inline-block overflow-hidden whitespace-nowrap align-baseline"
+            >
+              &nbsp;
+            </span>
+            <span ref={otherWorksSpanRef} className="inline-block">
+              Works
+            </span>
           </h2>
-          <p
-            className="text-sm sm:text-base text-[#525258] max-w-[38ch]"
-            style={{ fontFamily: "'Roboto', sans-serif" }}
+          <div
+            ref={otherSubtitleRef}
+            className="flex flex-col sm:items-end sm:text-right gap-1"
           >
-            Smaller experiments, shader studies, and prototypes. Click any frame to inspect.
-          </p>
+            <span
+              className="text-[11px] uppercase tracking-[0.2em] text-[#F00038] font-medium"
+              style={{ fontFamily: "'Roboto', sans-serif" }}
+            >
+              05 — Archive &amp; Studies
+            </span>
+            <p
+              className="text-sm sm:text-base leading-snug text-[#27272B] max-w-[38ch]"
+              style={{ fontFamily: "'Roboto', sans-serif" }}
+            >
+              Smaller experiments, shader studies, and prototypes. Click any frame to inspect.
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-col border-y border-[#090909]/12 divide-y divide-[#090909]/12 select-none">
+        <div
+          ref={otherFilmGridRef}
+          className="flex flex-col select-none will-change-transform"
+        >
           {FILMSTRIP_ROWS.map((row, rowIdx) => (
             <div
               key={rowIdx}
-              className="w-full overflow-hidden py-3.5 sm:py-5"
-              onMouseEnter={() => {
-                hoveredFilmRowRef.current = rowIdx;
+              ref={(el) => {
+                filmRowRefs.current[rowIdx] = el;
               }}
-              onMouseLeave={() => {
-                hoveredFilmRowRef.current = null;
-              }}
+              className="group/row w-full overflow-hidden py-3.5 sm:py-5 border-t border-[#090909]/14 last:border-b hover:border-white/15 bg-transparent transition-[border-color] duration-300 ease-out will-change-[clip-path]"
+              onMouseEnter={(e) => handleRowHoverEnter(rowIdx, e)}
+              onMouseLeave={(e) => handleRowHoverLeave(rowIdx, e)}
             >
               <div
                 ref={(el) => {
@@ -1494,18 +1820,18 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                             sourceEl: mediaEl || e.currentTarget,
                           });
                         }}
-                        className="group flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
+                        className="group/item flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
                       >
                         <span
-                          className="text-[clamp(2rem,4.6vw,4.25rem)] leading-none uppercase whitespace-nowrap text-[#090909] group-hover:text-[#C20E2D] transition-colors duration-200"
-                          style={INSTRUMENT_BOLD_STYLE}
+                          className="text-[clamp(2rem,4.6vw,4.25rem)] leading-none uppercase whitespace-nowrap text-[#090909] group-hover/row:text-white group-hover/item:!text-[#F00038] transition-colors duration-250"
+                          style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
                         >
                           {item.title}
                         </span>
 
                         <div
                           data-film-media
-                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] bg-white/25 backdrop-blur-sm border border-[#090909]/15 shadow-[0_12px_32px_rgba(9,9,9,0.14)] group-hover:border-[#C20E2D]/60 transition-[transform,border-color] duration-300 group-hover:scale-[1.04]"
+                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] bg-white/25 backdrop-blur-sm border border-[#090909]/15 shadow-[0_12px_32px_rgba(9,9,9,0.14)] group-hover/row:bg-white/10 group-hover/row:border-white/25 group-hover/item:!border-[#F00038] transition-[transform,border-color,background-color] duration-300 group-hover/item:scale-[1.04]"
                         >
                           <div
                             className="w-full h-full"
