@@ -39,6 +39,8 @@ export default function WorkDetailModal({
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const closingCoverRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const isClosingRef = useRef(false);
 
@@ -258,6 +260,7 @@ export default function WorkDetailModal({
     const scrollArea = scrollAreaRef.current;
     const heroMedia = heroMediaRef.current;
     const backdrop = backdropRef.current;
+    const closingCover = closingCoverRef.current;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion || !frame || !scrollArea || !heroMedia || !backdrop || !sourceEl) {
@@ -266,10 +269,21 @@ export default function WorkDetailModal({
       return;
     }
 
-    scrollArea.scrollTop = 0;
-    scrollArea.style.overflowY = 'hidden';
-
     const srcRect = sourceEl.getBoundingClientRect();
+    const frameRect = frame.getBoundingClientRect();
+    const heroRect = heroMedia.getBoundingClientRect();
+    const visibleHeroBottom = Math.max(0, Math.min(frameRect.height, heroRect.bottom - frameRect.top));
+    const startCoverPct = frameRect.height > 0 ? (visibleHeroBottom / frameRect.height) * 100 : 100;
+
+    scrollArea.style.overflowY = 'hidden';
+    if (trackRef.current) {
+      trackRef.current.style.opacity = '0';
+    }
+
+    if (closingCover) {
+      closingCover.classList.remove('hidden');
+      gsap.set(closingCover, { height: `${startCoverPct.toFixed(3)}%` });
+    }
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -279,10 +293,26 @@ export default function WorkDetailModal({
     });
 
     if (closeBtnRef.current) {
-      tl.to(closeBtnRef.current, { opacity: 0, duration: 0.15, ease: 'power1.in' }, 0);
+      tl.to(closeBtnRef.current, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 0);
     }
 
-    tl.to(backdrop, { opacity: 0, duration: 0.44, ease: 'power2.inOut' }, 0.06)
+    if (closingCover) {
+      // Wipe the crimson artwork curtain cleanly over the editorial sheet in % units
+      // before the frame shrinks back, so zero white face or transparent text ever leaks.
+      tl.to(
+        closingCover,
+        {
+          height: '100%',
+          duration: 0.13,
+          ease: 'power2.inOut',
+        },
+        0
+      )
+        .set(scrollArea, { visibility: 'hidden' }, 0.13)
+        .set(frame, { backgroundColor: '#090909' }, 0.13);
+    }
+
+    tl.to(backdrop, { opacity: 0, duration: 0.38, ease: 'power2.out' }, 0.14)
       .to(
         frame,
         {
@@ -290,19 +320,10 @@ export default function WorkDetailModal({
           left: srcRect.left,
           width: srcRect.width,
           height: srcRect.height,
-          duration: 0.52,
+          duration: 0.44,
           ease: 'expo.inOut',
         },
-        0
-      )
-      .to(
-        heroMedia,
-        {
-          height: srcRect.height,
-          duration: 0.52,
-          ease: 'expo.inOut',
-        },
-        0
+        0.13
       );
   };
 
@@ -317,19 +338,41 @@ export default function WorkDetailModal({
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div
-      ref={backdropRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={card.title}
-      className="fixed inset-0 z-[70] bg-[#090909]/60 backdrop-blur-md"
-      onClick={handleRequestClose}
-    >
+    <div className="fixed inset-0 z-[70] pointer-events-none">
+      {/* Backdrop scrim (sibling so fading it never fades the shrinking card frame) */}
+      <div
+        ref={backdropRef}
+        className="fixed inset-0 bg-[#090909]/60 backdrop-blur-md pointer-events-auto"
+        onClick={handleRequestClose}
+        aria-hidden="true"
+      />
+
+      {/* Physically expanding & shrinking project frame */}
       <div
         ref={frameRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={card.title}
         onClick={(e) => e.stopPropagation()}
-        className="fixed overflow-hidden bg-[#F5F4F0] text-[#090909] shadow-[0_44px_120px_rgba(0,0,0,0.68)] will-change-[top,left,width,height]"
+        className="fixed overflow-hidden bg-[#F5F4F0] text-[#090909] shadow-[0_44px_120px_rgba(0,0,0,0.68)] will-change-[top,left,width,height] pointer-events-auto"
       >
+        {/* Full-bleed closing artwork curtain (sweeps cleanly down before shrink-back) */}
+        <div
+          ref={closingCoverRef}
+          aria-hidden="true"
+          className="hidden absolute top-0 left-0 w-full z-20 pointer-events-none overflow-hidden"
+          style={{ background: card.accentGradient }}
+        >
+          <div
+            className="absolute inset-0 opacity-20 mix-blend-overlay"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+        </div>
+
         {/* Scrollable Container with Hidden Native Scrollbar */}
         <div
           ref={scrollAreaRef}
@@ -361,7 +404,7 @@ export default function WorkDetailModal({
           </div>
 
           {/* Editorial Body */}
-          <div className="p-6 sm:p-10 md:p-12 flex flex-col gap-12">
+          <div ref={bodyRef} className="p-6 sm:p-10 md:p-12 flex flex-col gap-12">
             {isCaseStudy ? (
               <>
                 <div className="flex flex-col gap-8">

@@ -409,6 +409,8 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     card: WorkCardItem;
     sourceEl: HTMLElement | null;
   } | null>(null);
+  const isExpandedRef = useRef(false);
+  isExpandedRef.current = expandedState !== null;
   const [sigPaths, setSigPaths] = useState<string[]>([]);
   const [sigViewBoxWidth, setSigViewBoxWidth] = useState(460);
   const sigFontSize = 62;
@@ -527,7 +529,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       }
 
       // Individual per-card cursor follow + organic multi-harmonic idle buoyancy
-      if (isWorkActiveRef.current) {
+      if (isWorkActiveRef.current && !isExpandedRef.current) {
         floatTime += 0.024 * dt;
         const maxRange = Math.max(window.innerWidth * 0.48, 420);
 
@@ -586,7 +588,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       }
 
       // Other Works velocity-boosted counter-scrolling filmstrips
-      if (isOtherWorksActiveRef.current) {
+      if (isOtherWorksActiveRef.current && !isExpandedRef.current) {
         FILMSTRIP_ROWS.forEach((row, idx) => {
           const slowFactor = hoveredFilmRowRef.current === idx ? 0.14 : 1;
           const delta =
@@ -1503,7 +1505,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
                         <div
                           data-film-media
-                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] bg-white/25 backdrop-blur-sm border border-[#090909]/15 shadow-[0_12px_32px_rgba(9,9,9,0.14)] group-hover:border-[#C20E2D]/60 transition-all duration-300 group-hover:scale-[1.04]"
+                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] bg-white/25 backdrop-blur-sm border border-[#090909]/15 shadow-[0_12px_32px_rgba(9,9,9,0.14)] group-hover:border-[#C20E2D]/60 transition-[transform,border-color] duration-300 group-hover:scale-[1.04]"
                         >
                           <div
                             className="w-full h-full"
