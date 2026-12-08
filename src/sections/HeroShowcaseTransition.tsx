@@ -426,60 +426,159 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const filmRowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const filmTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hoveredFilmRowRef = useRef<number | null>(null);
+  const [activeFilmRow, setActiveFilmRow] = useState<number | null>(null);
   const isOtherWorksActiveRef = useRef(false);
-  const rowDarkProxiesRef = useRef(FILMSTRIP_ROWS.map(() => ({ top: 0, bot: 0 })));
+  const pointerSpeedYRef = useRef(0);
+  const rowEnterTimersRef = useRef<(number | null)[]>(FILMSTRIP_ROWS.map(() => null));
+  const rowDarkProxiesRef = useRef(
+    FILMSTRIP_ROWS.map(() => ({
+      top: 0,
+      bot: 0,
+      topSign: 0,
+      botSign: 0,
+      cursorX: 0.5,
+    }))
+  );
 
   const syncDarkBands = () => {
     const vh = Math.max(window.innerHeight, 1);
-    const bands: [number, number][] = rowDarkProxiesRef.current.map((proxy, idx) => {
+    const bands: [number, number, number, number][] = [];
+    const curves: [number, number, number][] = [];
+
+    rowDarkProxiesRef.current.forEach((proxy, idx) => {
       const row = filmRowRefs.current[idx];
-      if (!row || Math.abs(proxy.bot - proxy.top) < 0.001) return [0, 0];
+      if (!row || Math.abs(proxy.bot - proxy.top) < 0.001) {
+        bands.push([0, 0, 0, 0]);
+        curves.push([proxy.cursorX, 0, 0]);
+        return;
+      }
       const rect = row.getBoundingClientRect();
+      const rowMinY = Math.max(0, Math.min(1, 1 - rect.bottom / vh));
+      const rowMaxY = Math.max(0, Math.min(1, 1 - rect.top / vh));
+      const rowSpan = Math.max(rowMaxY - rowMinY, 0.001);
+
       const domTop = rect.top + proxy.top * rect.height;
       const domBot = rect.top + proxy.bot * rect.height;
-      return [
-        Math.max(0, Math.min(1, 1 - domBot / vh)),
-        Math.max(0, Math.min(1, 1 - domTop / vh)),
-      ];
+      const fillBotUv = Math.max(0, Math.min(1, 1 - domBot / vh));
+      const fillTopUv = Math.max(0, Math.min(1, 1 - domTop / vh));
+
+      const topArc = proxy.topSign * Math.sin(Math.PI * proxy.top) * rowSpan * 0.44;
+      const botArc = proxy.botSign * Math.sin(Math.PI * proxy.bot) * rowSpan * 0.44;
+
+      bands.push([rowMinY, rowMaxY, fillBotUv, fillTopUv]);
+      curves.push([proxy.cursorX, topArc, botArc]);
     });
-    window.dispatchEvent(new CustomEvent('topo-dark-bands', { detail: { bands } }));
+
+    window.dispatchEvent(new CustomEvent('topo-dark-bands', { detail: { bands, curves } }));
   };
 
-  const handleRowHoverEnter = (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
-    hoveredFilmRowRef.current = rowIdx;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const fromTop = e.clientY - rect.top < rect.height * 0.5;
+  const triggerRowFill = (rowIdx: number, fromTop: boolean, clientX: number, fast: boolean) => {
     const proxy = rowDarkProxiesRef.current[rowIdx];
     if (!proxy) return;
+    hoveredFilmRowRef.current = rowIdx;
+    setActiveFilmRow(rowIdx);
     gsap.killTweensOf(proxy);
-    proxy.top = fromTop ? 0 : 1;
-    proxy.bot = fromTop ? 0 : 1;
+
+    const vw = Math.max(window.innerWidth, 1);
+    proxy.cursorX = Math.max(0.04, Math.min(0.96, clientX / vw));
+
+    if (fromTop) {
+      proxy.top = 0;
+      proxy.bot = 0;
+      proxy.topSign = 0;
+      proxy.botSign = -1;
+    } else {
+      proxy.top = 1;
+      proxy.bot = 1;
+      proxy.topSign = 1;
+      proxy.botSign = 0;
+    }
     syncDarkBands();
+
     gsap.to(proxy, {
       top: 0,
       bot: 1,
-      duration: 0.34,
+      duration: fast ? 0.22 : 0.34,
       ease: 'power3.out',
       onUpdate: syncDarkBands,
+      onComplete: () => {
+        proxy.topSign = 0;
+        proxy.botSign = 0;
+        syncDarkBands();
+      },
     });
   };
 
+  const handleRowHoverEnter = (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+    const existingTimer = rowEnterTimersRef.current[rowIdx];
+    if (existingTimer !== null) {
+      window.clearTimeout(existingTimer);
+      rowEnterTimersRef.current[rowIdx] = null;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const fromTop = e.clientY - rect.top < rect.height * 0.5;
+    const enterX = e.clientX;
+    const speedY = pointerSpeedYRef.current;
+
+    // If cursor is whipping fast vertically across rows, require a tiny 45ms dwell
+    // so intermediate rows never flash/ghost on their way to row 1 <-> row 3.
+    if (speedY >= 0.85) {
+      rowEnterTimersRef.current[rowIdx] = window.setTimeout(() => {
+        rowEnterTimersRef.current[rowIdx] = null;
+        triggerRowFill(rowIdx, fromTop, enterX, true);
+      }, 45);
+      return;
+    }
+
+    triggerRowFill(rowIdx, fromTop, enterX, false);
+  };
+
+  const handleRowHoverMove = (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+    const proxy = rowDarkProxiesRef.current[rowIdx];
+    if (!proxy) return;
+    const vw = Math.max(window.innerWidth, 1);
+    proxy.cursorX = Math.max(0.04, Math.min(0.96, e.clientX / vw));
+    if (gsap.isTweening(proxy)) syncDarkBands();
+  };
+
   const handleRowHoverLeave = (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+    const pendingTimer = rowEnterTimersRef.current[rowIdx];
+    if (pendingTimer !== null) {
+      window.clearTimeout(pendingTimer);
+      rowEnterTimersRef.current[rowIdx] = null;
+      return;
+    }
+
     if (hoveredFilmRowRef.current === rowIdx) {
       hoveredFilmRowRef.current = null;
     }
+    setActiveFilmRow((prev) => (prev === rowIdx ? null : prev));
+
     const rect = e.currentTarget.getBoundingClientRect();
     const leavingTop = e.clientY - rect.top < rect.height * 0.5;
     const proxy = rowDarkProxiesRef.current[rowIdx];
     if (!proxy) return;
+
+    const vw = Math.max(window.innerWidth, 1);
+    proxy.cursorX = Math.max(0.04, Math.min(0.96, e.clientX / vw));
     gsap.killTweensOf(proxy);
+
     const targetFrac = leavingTop ? 0 : 1;
+    proxy.topSign = leavingTop ? 0 : -0.82;
+    proxy.botSign = leavingTop ? 0.82 : 0;
+
     gsap.to(proxy, {
       top: targetFrac,
       bot: targetFrac,
-      duration: 0.3,
-      ease: 'power3.inOut',
+      duration: pointerSpeedYRef.current >= 0.85 ? 0.17 : 0.28,
+      ease: 'power2.inOut',
       onUpdate: syncDarkBands,
+      onComplete: () => {
+        proxy.topSign = 0;
+        proxy.botSign = 0;
+        syncDarkBands();
+      },
     });
   };
 
@@ -547,6 +646,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     let currentSkew = 0;
     let floatTime = 0;
     let pointerActive = false;
+    let lastPointerTime = performance.now();
     const pointerClient = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
     const perCardMotion = SELECTED_WORK_CARDS.map(() => ({
       rx: 0,
@@ -559,6 +659,11 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
     const onWorkPointerMove = (e: PointerEvent) => {
       if (isMobile) return;
+      const now = performance.now();
+      const dtMs = Math.max(now - lastPointerTime, 4);
+      const instSpeedY = Math.abs(e.clientY - pointerClient.y) / dtMs;
+      pointerSpeedYRef.current = pointerSpeedYRef.current * 0.4 + instSpeedY * 0.6;
+      lastPointerTime = now;
       pointerActive = true;
       pointerClient.x = e.clientX;
       pointerClient.y = e.clientY;
@@ -807,6 +912,13 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           isOtherWorksActiveRef.current = t >= 14.15;
           if (!otherInteractive) {
             hoveredFilmRowRef.current = null;
+            setActiveFilmRow((prev) => (prev !== null ? null : prev));
+            rowEnterTimersRef.current.forEach((timerId, idx) => {
+              if (timerId !== null) {
+                window.clearTimeout(timerId);
+                rowEnterTimersRef.current[idx] = null;
+              }
+            });
             let hadActiveBand = false;
             rowDarkProxiesRef.current.forEach((p) => {
               if (Math.abs(p.bot - p.top) > 0.001) {
@@ -814,6 +926,8 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                 gsap.killTweensOf(p);
                 p.top = 0;
                 p.bot = 0;
+                p.topSign = 0;
+                p.botSign = 0;
               }
             });
             if (hadActiveBand) syncDarkBands();
@@ -1304,6 +1418,13 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.ticker.remove(tickMotion);
       window.removeEventListener('pointermove', onWorkPointerMove);
       document.removeEventListener('pointerleave', onWorkPointerLeave);
+      rowEnterTimersRef.current.forEach((timerId, idx) => {
+        if (timerId !== null) {
+          window.clearTimeout(timerId);
+          rowEnterTimersRef.current[idx] = null;
+        }
+      });
+      rowDarkProxiesRef.current.forEach((p) => gsap.killTweensOf(p));
       ctx.revert();
       ScrollTrigger.getAll().forEach((st) => {
         if (st.vars.trigger === sectionRef.current) {
@@ -1786,65 +1907,79 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           ref={otherFilmGridRef}
           className="flex flex-col select-none will-change-transform"
         >
-          {FILMSTRIP_ROWS.map((row, rowIdx) => (
-            <div
-              key={rowIdx}
-              ref={(el) => {
-                filmRowRefs.current[rowIdx] = el;
-              }}
-              className="group/row w-full overflow-hidden py-3.5 sm:py-5 border-t border-[#090909]/14 last:border-b hover:border-white/15 bg-transparent transition-[border-color] duration-300 ease-out will-change-[clip-path]"
-              onMouseEnter={(e) => handleRowHoverEnter(rowIdx, e)}
-              onMouseLeave={(e) => handleRowHoverLeave(rowIdx, e)}
-            >
+          {FILMSTRIP_ROWS.map((row, rowIdx) => {
+            const isRowActive = activeFilmRow === rowIdx;
+            return (
               <div
+                key={rowIdx}
                 ref={(el) => {
-                  filmTrackRefs.current[rowIdx] = el;
+                  filmRowRefs.current[rowIdx] = el;
                 }}
-                className="flex w-max will-change-transform"
+                className={`w-full overflow-hidden py-3.5 sm:py-5 border-t last:border-b bg-transparent transition-[border-color] duration-200 ease-out will-change-[clip-path] ${
+                  isRowActive ? 'border-white/15' : 'border-[#090909]/14'
+                }`}
+                onMouseEnter={(e) => handleRowHoverEnter(rowIdx, e)}
+                onMouseMove={(e) => handleRowHoverMove(rowIdx, e)}
+                onMouseLeave={(e) => handleRowHoverLeave(rowIdx, e)}
               >
-                {(['a', 'b'] as const).map((copyKey) => (
-                  <div
-                    key={copyKey}
-                    className="flex items-center shrink-0 gap-8 sm:gap-12 pr-8 sm:pr-12"
-                  >
-                    {row.items.map((item) => (
-                      <button
-                        key={`${copyKey}-${item.id}`}
-                        type="button"
-                        onClick={(e) => {
-                          const mediaEl = e.currentTarget.querySelector(
-                            '[data-film-media]'
-                          ) as HTMLElement | null;
-                          setExpandedState({
-                            card: item,
-                            sourceEl: mediaEl || e.currentTarget,
-                          });
-                        }}
-                        className="group/item flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
-                      >
-                        <span
-                          className="text-[clamp(2rem,4.6vw,4.25rem)] leading-none uppercase whitespace-nowrap text-[#090909] group-hover/row:text-white group-hover/item:!text-[#F00038] transition-colors duration-250"
-                          style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                <div
+                  ref={(el) => {
+                    filmTrackRefs.current[rowIdx] = el;
+                  }}
+                  className="flex w-max will-change-transform"
+                >
+                  {(['a', 'b'] as const).map((copyKey) => (
+                    <div
+                      key={copyKey}
+                      className="flex items-center shrink-0 gap-8 sm:gap-12 pr-8 sm:pr-12"
+                    >
+                      {row.items.map((item) => (
+                        <button
+                          key={`${copyKey}-${item.id}`}
+                          type="button"
+                          onClick={(e) => {
+                            const mediaEl = e.currentTarget.querySelector(
+                              '[data-film-media]'
+                            ) as HTMLElement | null;
+                            setExpandedState({
+                              card: item,
+                              sourceEl: mediaEl || e.currentTarget,
+                            });
+                          }}
+                          className="group/item flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
                         >
-                          {item.title}
-                        </span>
+                          <span
+                            className={`text-[clamp(2rem,4.6vw,4.25rem)] leading-none uppercase whitespace-nowrap transition-colors ${
+                              isRowActive
+                                ? 'text-white duration-180 group-hover/item:!text-[#F00038]'
+                                : 'text-[#090909] duration-140'
+                            }`}
+                            style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                          >
+                            {item.title}
+                          </span>
 
-                        <div
-                          data-film-media
-                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] bg-white/25 backdrop-blur-sm border border-[#090909]/15 shadow-[0_12px_32px_rgba(9,9,9,0.14)] group-hover/row:bg-white/10 group-hover/row:border-white/25 group-hover/item:!border-[#F00038] transition-[transform,border-color,background-color] duration-300 group-hover/item:scale-[1.04]"
-                        >
                           <div
-                            className="w-full h-full"
-                            style={{ background: item.accentGradient }}
-                          />
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                ))}
+                            data-film-media
+                            className={`w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] backdrop-blur-sm border shadow-[0_12px_32px_rgba(9,9,9,0.14)] transition-[transform,border-color,background-color] duration-200 group-hover/item:scale-[1.04] ${
+                              isRowActive
+                                ? 'bg-white/10 border-white/25 group-hover/item:!border-[#F00038]'
+                                : 'bg-white/25 border-[#090909]/15'
+                            }`}
+                          >
+                            <div
+                              className="w-full h-full"
+                              style={{ background: item.accentGradient }}
+                            />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

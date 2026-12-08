@@ -18,9 +18,12 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uMouseInfluence;
   uniform float uCrimsonMode;
   uniform float uWhiteMode;
-  uniform vec2 uDarkBand0;
-  uniform vec2 uDarkBand1;
-  uniform vec2 uDarkBand2;
+  uniform vec4 uDarkBand0;
+  uniform vec4 uDarkBand1;
+  uniform vec4 uDarkBand2;
+  uniform vec3 uDarkCurve0;
+  uniform vec3 uDarkCurve1;
+  uniform vec3 uDarkCurve2;
 
   varying vec2 vUv;
 
@@ -100,6 +103,28 @@ const FRAGMENT_SHADER = /* glsl */ `
     return v;
   }
 
+  // Compute soft curved dark-row hover wipe anchored smoothly inside each row
+  float evalDarkBand(vec2 uv, vec4 band, vec3 curve) {
+    float span = band.y - band.x;
+    if (span <= 0.001) return 0.0;
+    float activeSpan = band.w - band.z;
+    if (activeSpan <= 0.0005) return 0.0;
+
+    float rowContain = smoothstep(band.x - 0.001, band.x + 0.001, uv.y)
+                     * (1.0 - smoothstep(band.y - 0.001, band.y + 0.001, uv.y));
+
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    float dx = (uv.x - curve.x) * aspect;
+    float bow = exp(-dx * dx * 2.6);
+
+    float botEdge = band.z + curve.z * bow;
+    float topEdge = band.w + curve.y * bow;
+
+    float fillMask = smoothstep(botEdge - 0.0025, botEdge + 0.0025, uv.y)
+                   * (1.0 - smoothstep(topEdge - 0.0025, topEdge + 0.0025, uv.y));
+    return fillMask * rowContain;
+  }
+
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 st = (vUv - 0.5) * vec2(aspect, 1.0);
@@ -122,9 +147,9 @@ const FRAGMENT_SHADER = /* glsl */ `
 
     float elevation = fbm(noiseCoord) + mouseFalloff * 0.25;
 
-    float inBand0 = step(uDarkBand0.x, vUv.y) * step(vUv.y, uDarkBand0.y) * step(0.0005, uDarkBand0.y - uDarkBand0.x);
-    float inBand1 = step(uDarkBand1.x, vUv.y) * step(vUv.y, uDarkBand1.y) * step(0.0005, uDarkBand1.y - uDarkBand1.x);
-    float inBand2 = step(uDarkBand2.x, vUv.y) * step(vUv.y, uDarkBand2.y) * step(0.0005, uDarkBand2.y - uDarkBand2.x);
+    float inBand0 = evalDarkBand(vUv, uDarkBand0, uDarkCurve0);
+    float inBand1 = evalDarkBand(vUv, uDarkBand1, uDarkCurve1);
+    float inBand2 = evalDarkBand(vUv, uDarkBand2, uDarkCurve2);
     float darkRowMask = clamp(inBand0 + inBand1 + inBand2, 0.0, 1.0);
 
     float effCrimson = mix(uCrimsonMode, 0.0, darkRowMask);
@@ -222,9 +247,12 @@ export default function TopographicShaderBackground({
       uMouseInfluence: { value: 0 },
       uCrimsonMode: { value: variant === 'crimson' ? 1.0 : 0.0 },
       uWhiteMode: { value: 0.0 },
-      uDarkBand0: { value: new THREE.Vector2(0, 0) },
-      uDarkBand1: { value: new THREE.Vector2(0, 0) },
-      uDarkBand2: { value: new THREE.Vector2(0, 0) },
+      uDarkBand0: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uDarkBand1: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uDarkBand2: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uDarkCurve0: { value: new THREE.Vector3(0.5, 0, 0) },
+      uDarkCurve1: { value: new THREE.Vector3(0.5, 0, 0) },
+      uDarkCurve2: { value: new THREE.Vector3(0.5, 0, 0) },
     };
 
     const handleWhiteMorph = (e: Event) => {
@@ -236,14 +264,19 @@ export default function TopographicShaderBackground({
 
     const handleDarkBands = (e: Event) => {
       if (variant !== 'crimson') return;
-      const detail = (e as CustomEvent<{ bands: [number, number][] }>).detail;
-      if (!detail?.bands) return;
-      const b0 = detail.bands[0];
-      const b1 = detail.bands[1];
-      const b2 = detail.bands[2];
-      if (b0) uniforms.uDarkBand0.value.set(b0[0], b0[1]);
-      if (b1) uniforms.uDarkBand1.value.set(b1[0], b1[1]);
-      if (b2) uniforms.uDarkBand2.value.set(b2[0], b2[1]);
+      const detail = (e as CustomEvent<{
+        bands: [number, number, number, number][];
+        curves: [number, number, number][];
+      }>).detail;
+      if (!detail?.bands || !detail?.curves) return;
+      const bandUniforms = [uniforms.uDarkBand0, uniforms.uDarkBand1, uniforms.uDarkBand2];
+      const curveUniforms = [uniforms.uDarkCurve0, uniforms.uDarkCurve1, uniforms.uDarkCurve2];
+      for (let i = 0; i < 3; i++) {
+        const b = detail.bands[i];
+        const c = detail.curves[i];
+        if (b) bandUniforms[i].value.set(b[0], b[1], b[2], b[3]);
+        if (c) curveUniforms[i].value.set(c[0], c[1], c[2]);
+      }
     };
 
     if (variant === 'crimson') {
