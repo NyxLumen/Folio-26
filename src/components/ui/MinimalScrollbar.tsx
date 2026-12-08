@@ -36,7 +36,7 @@ export default function MinimalScrollbar() {
       thumbRef.current.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
 
       // Hero is black (#090909) near top -> White pill;
-      // Card Stage, Manifesto & Side-Scrolling About are bold red (#C20E2D) -> Black pill
+      // Card Stage, Manifesto, About (red) & Selected Work, Other Works (white) -> Black pill
       setIsOnRedBg(window.scrollY > clientHeight * 0.12);
     };
 

@@ -221,6 +221,151 @@ const SELECTED_WORK_CARDS: WorkCardItem[] = [
   },
 ];
 
+interface FilmstripItem extends WorkCardItem {
+  row: 0 | 1 | 2;
+}
+
+const OTHER_WORKS_FILMSTRIP: FilmstripItem[] = [
+  {
+    id: 'film-01',
+    row: 0,
+    kind: 'quick-view',
+    title: 'Kinetic Glyph Study',
+    thesis: 'Procedural vector stroke experiments.',
+    discipline: 'Typography & SVG',
+    role: 'Experimental Build',
+    year: '2026',
+    summary:
+      'Placeholder quick-view slot for kinetic typography and vector stroke experiments. Replace with real visuals and live URL.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['OpenType.js', 'GSAP', 'SVG'],
+    depth: 1,
+    entryFrom: { x: '0', y: '0' },
+    positionClass: '',
+    previewAspectClass: '',
+    accentGradient: 'radial-gradient(circle at 30% 40%, #C20E2D 0%, #3A050F 55%, #090909 100%)',
+    secondaryGradient: 'linear-gradient(135deg, #16161A 0%, #090909 100%)',
+  },
+  {
+    id: 'film-02',
+    row: 0,
+    kind: 'quick-view',
+    title: 'Simplex Contour Toy',
+    thesis: 'Real-time 3D noise elevation lines.',
+    discipline: 'GLSL Shaders',
+    role: 'Shader Study',
+    year: '2026',
+    summary:
+      'Placeholder quick-view slot for a lightweight WebGL contour shader playground.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['Three.js', 'GLSL', 'TypeScript'],
+    depth: 1,
+    entryFrom: { x: '0', y: '0' },
+    positionClass: '',
+    previewAspectClass: '',
+    accentGradient: 'linear-gradient(135deg, #24242B 0%, #090909 65%, #C20E2D 135%)',
+    secondaryGradient: 'linear-gradient(135deg, #16161A 0%, #090909 100%)',
+  },
+  {
+    id: 'film-03',
+    row: 1,
+    kind: 'quick-view',
+    title: 'Scroll Momentum Grid',
+    thesis: 'Velocity-driven layout distortion.',
+    discipline: 'Motion Engineering',
+    role: 'UI Prototype',
+    year: '2025',
+    summary:
+      'Placeholder quick-view slot for velocity-coupled scroll choreography and spring physics tests.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['GSAP', 'ScrollTrigger', 'React 19'],
+    depth: 1,
+    entryFrom: { x: '0', y: '0' },
+    positionClass: '',
+    previewAspectClass: '',
+    accentGradient: 'linear-gradient(120deg, #090909 0%, #6E081A 55%, #C20E2D 100%)',
+    secondaryGradient: 'linear-gradient(135deg, #16161A 0%, #090909 100%)',
+  },
+  {
+    id: 'film-04',
+    row: 1,
+    kind: 'quick-view',
+    title: 'Faceted PBR Rig',
+    thesis: 'Studio softbox reflections in Three.js.',
+    discipline: '3D & Lighting',
+    role: 'WebGL Study',
+    year: '2026',
+    summary:
+      'Placeholder quick-view slot for procedural Three.js geometry and real-time equirectangular studio lighting.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['Three.js', 'PBR', 'TypeScript'],
+    depth: 1,
+    entryFrom: { x: '0', y: '0' },
+    positionClass: '',
+    previewAspectClass: '',
+    accentGradient: 'radial-gradient(circle at 70% 35%, #C20E2D 0%, #1C1C20 65%, #090909 100%)',
+    secondaryGradient: 'linear-gradient(135deg, #16161A 0%, #090909 100%)',
+  },
+  {
+    id: 'film-05',
+    row: 2,
+    kind: 'quick-view',
+    title: 'Brutalist Index System',
+    thesis: 'Minimalist archival navigation.',
+    discipline: 'Product UI',
+    role: 'Design Experiment',
+    year: '2025',
+    summary:
+      'Placeholder quick-view slot for an editorial index and keyboard-first navigation study.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['React', 'Tailwind CSS', 'Figma'],
+    depth: 1,
+    entryFrom: { x: '0', y: '0' },
+    positionClass: '',
+    previewAspectClass: '',
+    accentGradient: 'linear-gradient(155deg, #1E1E24 0%, #090909 50%, #A80C27 125%)',
+    secondaryGradient: 'linear-gradient(135deg, #16161A 0%, #090909 100%)',
+  },
+  {
+    id: 'film-06',
+    row: 2,
+    kind: 'quick-view',
+    title: 'Acrylic Glass Surface',
+    thesis: 'Refractive card casing and specular glare.',
+    discipline: 'Visual Craft',
+    role: 'CSS & Motion',
+    year: '2026',
+    summary:
+      'Placeholder quick-view slot for translucent depth layering and pointer-reactive specular glare.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['CSS 3D', 'Pointer Events', 'React'],
+    depth: 1,
+    entryFrom: { x: '0', y: '0' },
+    positionClass: '',
+    previewAspectClass: '',
+    accentGradient: 'radial-gradient(circle at 25% 65%, #8E0B22 0%, #141418 58%, #090909 100%)',
+    secondaryGradient: 'linear-gradient(135deg, #16161A 0%, #090909 100%)',
+  },
+];
+
+const FILMSTRIP_ROWS: { items: FilmstripItem[]; direction: 1 | -1; speed: number }[] = [
+  { items: OTHER_WORKS_FILMSTRIP.filter((i) => i.row === 0), direction: 1, speed: 0.022 },
+  { items: OTHER_WORKS_FILMSTRIP.filter((i) => i.row === 1), direction: -1, speed: 0.028 },
+  { items: OTHER_WORKS_FILMSTRIP.filter((i) => i.row === 2), direction: 1, speed: 0.024 },
+];
+
 export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseTransitionProps) {
   const { queenRefs } = useSharedQueen();
   const sectionRef = useRef<HTMLElement>(null);
@@ -253,6 +398,12 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const workCardOuterRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const workCardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const isWorkActiveRef = useRef(false);
+
+  // Other Works (counter-scrolling velocity filmstrips on the same white topography shader)
+  const otherWorksStageRef = useRef<HTMLDivElement>(null);
+  const filmTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const hoveredFilmRowRef = useRef<number | null>(null);
+  const isOtherWorksActiveRef = useRef(false);
 
   const [expandedState, setExpandedState] = useState<{
     card: WorkCardItem;
@@ -307,9 +458,10 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     const heroTopoBg = document.getElementById('hero-topo-bg');
     const heroSolidWrap = document.getElementById('hero-solid-wrap');
 
-    // Continuous marquee + velocity-reactive About skew + per-card Selected Work cursor tracking
+    // Continuous marquee + velocity skew + per-card Selected Work + Other Works filmstrips
     let pos1 = -50;
     let pos2 = 0;
+    const filmPositions = [-50, 0, -50];
     let scrollBoost = 0;
     let targetSkew = 0;
     let currentSkew = 0;
@@ -400,15 +552,15 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
             const dx = pointerClient.x - cx;
             const dy = pointerClient.y - cy;
             const dist = Math.hypot(dx, dy);
-            // Proximity falloff: cards closer to cursor react strongly & tilt toward it
-            const proximity = Math.exp(-(dist * dist) / (maxRange * maxRange * 0.55));
+            // Proximity falloff: cards closer to cursor react strongly & follow dramatically
+            const proximity = Math.exp(-(dist * dist) / (maxRange * maxRange * 0.65));
             const normX = Math.max(-1, Math.min(1, dx / (rect.width * 1.15)));
             const normY = Math.max(-1, Math.min(1, dy / (rect.height * 1.25)));
 
-            targetRy = normX * 14 * (0.35 + 0.65 * proximity);
-            targetRx = -normY * 12 * (0.35 + 0.65 * proximity);
-            targetPx = dx * 0.075 * proximity * depth;
-            targetPy = dy * 0.075 * proximity * depth;
+            targetRy = normX * 16 * (0.35 + 0.65 * proximity);
+            targetRx = -normY * 14 * (0.35 + 0.65 * proximity);
+            targetPx = dx * 0.19 * proximity * depth;
+            targetPy = dy * 0.19 * proximity * depth;
             targetGx = Math.max(0, Math.min(100, ((pointerClient.x - rect.left) / Math.max(rect.width, 1)) * 100));
             targetGy = Math.max(0, Math.min(100, ((pointerClient.y - rect.top) / Math.max(rect.height, 1)) * 100));
           }
@@ -430,6 +582,24 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           inner.style.transform = `perspective(760px) translate3d(${(state.px + floatX).toFixed(2)}px, ${(state.py + floatY).toFixed(2)}px, 0) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(2)}deg) rotateZ(${floatRotZ.toFixed(2)}deg)`;
           inner.style.setProperty('--gx', `${state.gx.toFixed(1)}%`);
           inner.style.setProperty('--gy', `${state.gy.toFixed(1)}%`);
+        });
+      }
+
+      // Other Works velocity-boosted counter-scrolling filmstrips
+      if (isOtherWorksActiveRef.current) {
+        FILMSTRIP_ROWS.forEach((row, idx) => {
+          const slowFactor = hoveredFilmRowRef.current === idx ? 0.14 : 1;
+          const delta =
+            (row.speed * row.direction + scrollBoost * 0.045 * row.direction) *
+            slowFactor *
+            dt;
+          filmPositions[idx] += delta;
+          if (filmPositions[idx] > 0) filmPositions[idx] -= 50;
+          if (filmPositions[idx] < -50) filmPositions[idx] += 50;
+          const track = filmTrackRefs.current[idx];
+          if (track) {
+            track.style.transform = `translate3d(${filmPositions[idx].toFixed(3)}%, 0, 0)`;
+          }
         });
       }
     };
@@ -460,6 +630,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         const from = SELECTED_WORK_CARDS[idx]?.entryFrom ?? { x: '55vw', y: '0vh' };
         if (card) gsap.set(card, { x: from.x, y: from.y, opacity: 0 });
       });
+      gsap.set(otherWorksStageRef.current, { y: '100vh', opacity: 1, pointerEvents: 'none' });
 
       wipeBlockRefs.current.forEach((block) => {
         if (block) gsap.set(block, { scaleX: 0, transformOrigin: 'left center' });
@@ -494,7 +665,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=1280%',
+          end: '+=1560%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
@@ -819,8 +990,45 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       });
 
-      // Hold final Selected Work interactive cluster cleanly at end of scroll
-      masterTl.to({}, { duration: 0.8 }, 12.2);
+      // 9. Selected Work scrolls UP cleanly as Other Works scrolls UP right behind it (no fades)
+      masterTl.to(
+        workStageRef.current,
+        {
+          y: '-105vh',
+          duration: 1.0,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            if (workStageRef.current) {
+              const yVal = Number(gsap.getProperty(workStageRef.current, 'y'));
+              const active = Math.abs(yVal) < window.innerHeight * 0.45;
+              workStageRef.current.style.pointerEvents = active ? 'auto' : 'none';
+              isWorkActiveRef.current = Math.abs(yVal) < window.innerHeight * 0.85;
+            }
+          },
+        },
+        12.4
+      );
+
+      masterTl.to(
+        otherWorksStageRef.current,
+        {
+          y: '0vh',
+          duration: 1.0,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            if (otherWorksStageRef.current) {
+              const yVal = Number(gsap.getProperty(otherWorksStageRef.current, 'y'));
+              const arrived = Math.abs(yVal) < window.innerHeight * 0.35;
+              otherWorksStageRef.current.style.pointerEvents = arrived ? 'auto' : 'none';
+              isOtherWorksActiveRef.current = Math.abs(yVal) < window.innerHeight * 0.92;
+            }
+          },
+        },
+        12.4
+      );
+
+      // Hold Other Works cleanly at end of scroll
+      masterTl.to({}, { duration: 1.0 }, 13.55);
     }, sectionRef);
 
     return () => {
@@ -1220,6 +1428,94 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                 }}
               />
             </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* 5b. Other Works Filmstrips (z-30, continues on White Topo Shader)     */}
+      {/* ===================================================================== */}
+      <div
+        id="other-works"
+        ref={otherWorksStageRef}
+        className="absolute inset-0 z-30 flex flex-col justify-center gap-5 sm:gap-8 overflow-hidden pt-16 pb-6"
+        aria-label="Other Works and Experiments"
+      >
+        <div className="max-w-[1440px] w-full mx-auto px-6 sm:px-12 md:px-16 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <h2
+            className="text-[clamp(2.35rem,4.6vw,4.2rem)] leading-[0.95] tracking-[-0.02em] text-[#090909]"
+            style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+          >
+            Other Works
+          </h2>
+          <p
+            className="text-sm sm:text-base text-[#525258] max-w-[38ch]"
+            style={{ fontFamily: "'Roboto', sans-serif" }}
+          >
+            Smaller experiments, shader studies, and prototypes. Click any frame to inspect.
+          </p>
+        </div>
+
+        <div className="flex flex-col border-y border-[#090909]/12 divide-y divide-[#090909]/12 select-none">
+          {FILMSTRIP_ROWS.map((row, rowIdx) => (
+            <div
+              key={rowIdx}
+              className="w-full overflow-hidden py-3.5 sm:py-5"
+              onMouseEnter={() => {
+                hoveredFilmRowRef.current = rowIdx;
+              }}
+              onMouseLeave={() => {
+                hoveredFilmRowRef.current = null;
+              }}
+            >
+              <div
+                ref={(el) => {
+                  filmTrackRefs.current[rowIdx] = el;
+                }}
+                className="flex w-max will-change-transform"
+              >
+                {(['a', 'b'] as const).map((copyKey) => (
+                  <div
+                    key={copyKey}
+                    className="flex items-center shrink-0 gap-8 sm:gap-12 pr-8 sm:pr-12"
+                  >
+                    {row.items.map((item) => (
+                      <button
+                        key={`${copyKey}-${item.id}`}
+                        type="button"
+                        onClick={(e) => {
+                          const mediaEl = e.currentTarget.querySelector(
+                            '[data-film-media]'
+                          ) as HTMLElement | null;
+                          setExpandedState({
+                            card: item,
+                            sourceEl: mediaEl || e.currentTarget,
+                          });
+                        }}
+                        className="group flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
+                      >
+                        <span
+                          className="text-[clamp(2rem,4.6vw,4.25rem)] leading-none uppercase whitespace-nowrap text-[#090909] group-hover:text-[#C20E2D] transition-colors duration-200"
+                          style={INSTRUMENT_BOLD_STYLE}
+                        >
+                          {item.title}
+                        </span>
+
+                        <div
+                          data-film-media
+                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] bg-white/25 backdrop-blur-sm border border-[#090909]/15 shadow-[0_12px_32px_rgba(9,9,9,0.14)] group-hover:border-[#C20E2D]/60 transition-all duration-300 group-hover:scale-[1.04]"
+                        >
+                          <div
+                            className="w-full h-full"
+                            style={{ background: item.accentGradient }}
+                          />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
