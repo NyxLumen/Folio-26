@@ -4,6 +4,8 @@ import { gsap, ScrollTrigger } from '@/lib/gsap';
 import Hero from '@/sections/Hero';
 import { useSharedQueen } from '@/context/SharedQueenContext';
 import TopographicShaderBackground from '@/components/ui/TopographicShaderBackground';
+import WorkDetailModal, { type WorkCardItem } from '@/components/ui/WorkDetailModal';
+import FloatingWorkCard from '@/components/ui/FloatingWorkCard';
 
 interface HeroShowcaseTransitionProps {
   loaderComplete?: boolean;
@@ -68,6 +70,157 @@ const MANIFESTO_LINES = [
 const QUOTE_LINE_1 = 'WE CRAFT IN MOTION\u00A0\u00A0\u00A0DESIGNED WITH OBSESSION\u00A0\u00A0\u00A0';
 const QUOTE_LINE_2 = 'EVERY PIXEL INTENTIONAL\u00A0\u00A0\u00A0BEYOND THE ORDINARY\u00A0\u00A0\u00A0';
 
+// Structural placeholders — 6 pure media cards (image/video) with varied horizontal ratios
+// Cards 1–4 open full scrollable Case Study specimens; Cards 5–6 open compact Quick-View cards
+const SELECTED_WORK_CARDS: WorkCardItem[] = [
+  {
+    id: 'work-01',
+    kind: 'case-study',
+    title: 'Editorial Commerce Flagship',
+    thesis: 'Turning high-fashion lookbooks into a tactile, zero-latency storefront.',
+    discipline: 'Art Direction & Frontend',
+    role: 'Design & Creative Engineering',
+    year: '2026',
+    summary:
+      'Placeholder case study for a flagship brand storefront combining crisp editorial typography with fluid browser transitions.',
+    challenge:
+      'Placeholder challenge narrative: outline the tension between heavy editorial photography, strict performance budgets, and keeping scroll choreography effortless across desktop and touch devices.',
+    craft:
+      'Placeholder craft narrative: detail the typographic scale, custom WebGL transitions, layout grid decisions, and modular component architecture ready for your real case study copy.',
+    outcome: 'Placeholder outcome: ready for live metrics, client notes, and deployment link.',
+    stack: ['React 19', 'TypeScript', 'GSAP', 'Design System'],
+    depth: 1.15,
+    entryFrom: { x: '-55vw', y: '-15vh' },
+    positionClass: 'top-[6vh] left-[3vw] sm:left-[4vw] w-[46vw] sm:w-[31vw] max-w-[450px]',
+    previewAspectClass: 'aspect-[16/9]',
+    accentGradient:
+      'radial-gradient(circle at 28% 35%, #C20E2D 0%, #4A0714 48%, #090909 100%)',
+    secondaryGradient:
+      'linear-gradient(145deg, #161619 0%, #090909 65%, #C20E2D 145%)',
+  },
+  {
+    id: 'work-02',
+    kind: 'case-study',
+    title: 'Real-Time Shader Canvas',
+    thesis: 'Procedural GPU surfaces responding smoothly to every cursor movement.',
+    discipline: 'WebGL & GLSL',
+    role: 'Shader Authoring & Interaction',
+    year: '2026',
+    summary:
+      'Placeholder case study for an interactive 3D and custom fragment-shader experience built to run smoothly across devices.',
+    challenge:
+      'Placeholder challenge narrative: describe balancing high-DPI screen-space contour anti-aliasing, frame pacing, and clean fallback behavior on constrained hardware.',
+    craft:
+      'Placeholder craft narrative: break down the 3D simplex noise field, fwidth derivative extraction, off-screen IntersectionObserver pausing, and pointer damping.',
+    outcome: 'Placeholder outcome: ready for live demo URL and repository link.',
+    stack: ['Three.js', 'GLSL', 'TypeScript', 'Vite'],
+    depth: 1.4,
+    entryFrom: { x: '5vw', y: '-45vh' },
+    positionClass: 'top-[19vh] left-[40vw] sm:top-[11vh] sm:left-[42vw] w-[42vw] sm:w-[24vw] max-w-[350px]',
+    previewAspectClass: 'aspect-[5/3]',
+    accentGradient:
+      'linear-gradient(135deg, #2D2D36 0%, #0D0D10 55%, #C20E2D 135%)',
+    secondaryGradient:
+      'radial-gradient(circle at 60% 40%, #C20E2D 0%, #1F1F24 55%, #090909 100%)',
+  },
+  {
+    id: 'work-03',
+    kind: 'case-study',
+    title: 'Interactive Product System',
+    thesis: 'A modular UI foundation built for dense workflows without visual fatigue.',
+    discipline: 'Product Design & Engineering',
+    role: 'Product Design & Frontend Lead',
+    year: '2025',
+    summary:
+      'Placeholder case study for a modular component system and interactive web application designed from first typographic sketches to production.',
+    challenge:
+      'Placeholder challenge narrative: explain how the interface simplified complex user flows while maintaining strict keyboard accessibility and visual calm.',
+    craft:
+      'Placeholder craft narrative: highlight token architecture, state choreography, and design-to-code parity across every screen.',
+    outcome: 'Placeholder outcome: ready for real product screenshots and case results.',
+    stack: ['Design Systems', 'React', 'Tailwind CSS', 'Figma'],
+    depth: 1.25,
+    entryFrom: { x: '55vw', y: '-10vh' },
+    positionClass: 'top-[10vh] right-[2vw] sm:top-[22vh] sm:right-[4vw] w-[44vw] sm:w-[27vw] max-w-[400px]',
+    previewAspectClass: 'aspect-[16/10]',
+    accentGradient:
+      'linear-gradient(120deg, #090909 0%, #6E081A 52%, #C20E2D 100%)',
+    secondaryGradient:
+      'linear-gradient(135deg, #222226 0%, #090909 70%, #8A0A20 120%)',
+  },
+  {
+    id: 'work-04',
+    kind: 'case-study',
+    title: 'Spatial Brand Architecture',
+    thesis: 'Translating physical gallery identity into kinetic web layouts.',
+    discipline: 'Brand & Interactive Direction',
+    role: 'Creative Direction & Dev',
+    year: '2025',
+    summary:
+      'Placeholder case study for an identity-driven web launch featuring custom motion systems and bespoke typography.',
+    challenge:
+      'Placeholder challenge narrative: outline how to bridge print-grade editorial restraint with responsive interactive storytelling.',
+    craft:
+      'Placeholder craft narrative: detail the grid ratios, optical spacing, and scroll-triggered transitions.',
+    outcome: 'Placeholder outcome: ready for real visuals and project link.',
+    stack: ['React', 'GSAP', 'Typography', 'Figma'],
+    depth: 1.1,
+    entryFrom: { x: '-55vw', y: '12vh' },
+    positionClass: 'bottom-[21vh] left-[2vw] sm:bottom-[23vh] sm:left-[3vw] w-[48vw] sm:w-[30vw] max-w-[430px]',
+    previewAspectClass: 'aspect-[21/9]',
+    accentGradient:
+      'radial-gradient(circle at 20% 60%, #8E0B22 0%, #141418 58%, #090909 100%)',
+    secondaryGradient:
+      'linear-gradient(135deg, #090909 0%, #2B2B32 55%, #C20E2D 130%)',
+  },
+  {
+    id: 'work-05',
+    kind: 'quick-view',
+    title: 'Motion & Typography Lab',
+    thesis: 'Small kinetic experiments exploring SVG strokes and scroll momentum.',
+    discipline: 'Experimental Frontends',
+    role: 'Creative Coding Experiment',
+    year: '2025',
+    summary:
+      'Placeholder quick-view slot for smaller interactive experiments, kinetic typography studies, and micro-interactions.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['GSAP', 'OpenType.js', 'Canvas 2D'],
+    depth: 1.35,
+    entryFrom: { x: '-5vw', y: '45vh' },
+    positionClass: 'bottom-[6vh] left-[26vw] sm:bottom-[5vh] sm:left-[33vw] w-[44vw] sm:w-[25vw] max-w-[370px]',
+    previewAspectClass: 'aspect-[16/9]',
+    accentGradient:
+      'radial-gradient(circle at 75% 30%, #C20E2D 0%, #1C1C20 65%, #090909 100%)',
+    secondaryGradient:
+      'radial-gradient(circle at 30% 60%, #2A2A30 0%, #090909 80%)',
+  },
+  {
+    id: 'work-06',
+    kind: 'quick-view',
+    title: 'Procedural 3D Study',
+    thesis: 'Lighting and PBR material studies running directly in Three.js.',
+    discipline: '3D & Interaction',
+    role: 'WebGL Exploration',
+    year: '2026',
+    summary:
+      'Placeholder quick-view slot for standalone 3D studies, custom studio lighting rigs, and real-time material morphs.',
+    challenge: '',
+    craft: '',
+    outcome: '',
+    stack: ['Three.js', 'TypeScript', 'GLSL'],
+    depth: 0.95,
+    entryFrom: { x: '55vw', y: '20vh' },
+    positionClass: 'bottom-[8vh] right-[2vw] sm:bottom-[10vh] sm:right-[5vw] w-[46vw] sm:w-[28vw] max-w-[410px]',
+    previewAspectClass: 'aspect-[16/8]',
+    accentGradient:
+      'linear-gradient(155deg, #1E1E24 0%, #090909 50%, #A80C27 125%)',
+    secondaryGradient:
+      'linear-gradient(135deg, #2A2A30 0%, #090909 80%)',
+  },
+];
+
 export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseTransitionProps) {
   const { queenRefs } = useSharedQueen();
   const sectionRef = useRef<HTMLElement>(null);
@@ -94,6 +247,17 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const aboutBlockRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sigPathRefs = useRef<(SVGPathElement | null)[]>([]);
 
+  // Selected Work (white shader stage, centered title, floating horizontal cards)
+  const workTitleRef = useRef<HTMLDivElement>(null);
+  const workStageRef = useRef<HTMLDivElement>(null);
+  const workCardOuterRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const workCardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const isWorkActiveRef = useRef(false);
+
+  const [expandedState, setExpandedState] = useState<{
+    card: WorkCardItem;
+    sourceEl: HTMLElement | null;
+  } | null>(null);
   const [sigPaths, setSigPaths] = useState<string[]>([]);
   const [sigViewBoxWidth, setSigViewBoxWidth] = useState(460);
   const sigFontSize = 62;
@@ -143,12 +307,35 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
     const heroTopoBg = document.getElementById('hero-topo-bg');
     const heroSolidWrap = document.getElementById('hero-solid-wrap');
 
-    // Continuous marquee + velocity-reactive About skew state
+    // Continuous marquee + velocity-reactive About skew + per-card Selected Work cursor tracking
     let pos1 = -50;
     let pos2 = 0;
     let scrollBoost = 0;
     let targetSkew = 0;
     let currentSkew = 0;
+    let floatTime = 0;
+    let pointerActive = false;
+    const pointerClient = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    const perCardMotion = SELECTED_WORK_CARDS.map(() => ({
+      rx: 0,
+      ry: 0,
+      px: 0,
+      py: 0,
+      gx: 50,
+      gy: 50,
+    }));
+
+    const onWorkPointerMove = (e: PointerEvent) => {
+      if (isMobile) return;
+      pointerActive = true;
+      pointerClient.x = e.clientX;
+      pointerClient.y = e.clientY;
+    };
+    const onWorkPointerLeave = () => {
+      pointerActive = false;
+    };
+    window.addEventListener('pointermove', onWorkPointerMove, { passive: true });
+    document.addEventListener('pointerleave', onWorkPointerLeave, { passive: true });
 
     const tickMotion = (_time: number, deltaMs: number) => {
       const dt = Math.min(deltaMs, 50) * 0.06;
@@ -186,6 +373,65 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           }
         });
       }
+
+      // Individual per-card cursor follow + organic multi-harmonic idle buoyancy
+      if (isWorkActiveRef.current) {
+        floatTime += 0.024 * dt;
+        const maxRange = Math.max(window.innerWidth * 0.48, 420);
+
+        workCardInnerRefs.current.forEach((inner, idx) => {
+          const outer = workCardOuterRefs.current[idx];
+          if (!inner || !outer) return;
+
+          const depth = SELECTED_WORK_CARDS[idx]?.depth ?? 1;
+          const state = perCardMotion[idx];
+          const rect = outer.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+
+          let targetRx = 0;
+          let targetRy = 0;
+          let targetPx = 0;
+          let targetPy = 0;
+          let targetGx = 50;
+          let targetGy = 50;
+
+          if (pointerActive) {
+            const dx = pointerClient.x - cx;
+            const dy = pointerClient.y - cy;
+            const dist = Math.hypot(dx, dy);
+            // Proximity falloff: cards closer to cursor react strongly & tilt toward it
+            const proximity = Math.exp(-(dist * dist) / (maxRange * maxRange * 0.55));
+            const normX = Math.max(-1, Math.min(1, dx / (rect.width * 1.15)));
+            const normY = Math.max(-1, Math.min(1, dy / (rect.height * 1.25)));
+
+            targetRy = normX * 14 * (0.35 + 0.65 * proximity);
+            targetRx = -normY * 12 * (0.35 + 0.65 * proximity);
+            targetPx = dx * 0.075 * proximity * depth;
+            targetPy = dy * 0.075 * proximity * depth;
+            targetGx = Math.max(0, Math.min(100, ((pointerClient.x - rect.left) / Math.max(rect.width, 1)) * 100));
+            targetGy = Math.max(0, Math.min(100, ((pointerClient.y - rect.top) / Math.max(rect.height, 1)) * 100));
+          }
+
+          const lerpAmt = Math.min(1, 0.1 * dt);
+          state.rx += (targetRx - state.rx) * lerpAmt;
+          state.ry += (targetRy - state.ry) * lerpAmt;
+          state.px += (targetPx - state.px) * lerpAmt;
+          state.py += (targetPy - state.py) * lerpAmt;
+          state.gx += (targetGx - state.gx) * lerpAmt;
+          state.gy += (targetGy - state.gy) * lerpAmt;
+
+          const floatY =
+            Math.sin(floatTime * 1.15 + idx * 1.45) * 14 +
+            Math.cos(floatTime * 0.65 + idx * 2.1) * 5;
+          const floatX = Math.cos(floatTime * 0.85 + idx * 1.2) * 10;
+          const floatRotZ = Math.sin(floatTime * 0.7 + idx * 1.7) * 1.8;
+
+          inner.style.transform = `perspective(760px) translate3d(${(state.px + floatX).toFixed(2)}px, ${(state.py + floatY).toFixed(2)}px, 0) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(2)}deg) rotateZ(${floatRotZ.toFixed(2)}deg)`;
+          inner.style.setProperty('--gx', `${state.gx.toFixed(1)}%`);
+          inner.style.setProperty('--gy', `${state.gy.toFixed(1)}%`);
+        });
+      }
     };
 
     if (!prefersReducedMotion) {
@@ -208,6 +454,12 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(marqueeGroupRef.current, { opacity: 0 });
       gsap.set(manifestoRef.current, { opacity: 1, y: '100vh' });
       gsap.set(aboutGhostRef.current, { opacity: 0, x: () => window.innerWidth * 0.25 });
+      gsap.set(workTitleRef.current, { opacity: 0, scale: 0.92 });
+      gsap.set(workStageRef.current, { pointerEvents: 'none' });
+      workCardOuterRefs.current.forEach((card, idx) => {
+        const from = SELECTED_WORK_CARDS[idx]?.entryFrom ?? { x: '55vw', y: '0vh' };
+        if (card) gsap.set(card, { x: from.x, y: from.y, opacity: 0 });
+      });
 
       wipeBlockRefs.current.forEach((block) => {
         if (block) gsap.set(block, { scaleX: 0, transformOrigin: 'left center' });
@@ -242,7 +494,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=960%',
+          end: '+=1280%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
@@ -497,10 +749,84 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           9.65
         );
       }
+
+      // 8. About exits & Red Topography Shader morphs smoothly to White -> Selected Work
+      masterTl.to(
+        [aboutTrackRef.current, aboutGhostRef.current],
+        {
+          y: '-105vh',
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power2.inOut',
+        },
+        10.1
+      );
+
+      const whiteMorphProxy = { t: 0 };
+      masterTl.to(
+        whiteMorphProxy,
+        {
+          t: 1,
+          duration: 0.95,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            window.dispatchEvent(
+              new CustomEvent('topo-white-morph', {
+                detail: { progress: whiteMorphProxy.t },
+              })
+            );
+            const isLight = whiteMorphProxy.t >= 0.45;
+            window.dispatchEvent(
+              new CustomEvent('nav-light-bg', {
+                detail: { light: isLight },
+              })
+            );
+            isWorkActiveRef.current = whiteMorphProxy.t >= 0.4;
+            if (workStageRef.current) {
+              workStageRef.current.style.pointerEvents =
+                whiteMorphProxy.t >= 0.85 ? 'auto' : 'none';
+            }
+          },
+        },
+        10.15
+      );
+
+      // Reveal centered Selected Work heading
+      masterTl.to(
+        workTitleRef.current,
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.75,
+          ease: 'power3.out',
+        },
+        10.55
+      );
+
+      // Float the 6 varied-ratio horizontal project cards in from their nearest viewport edge
+      workCardOuterRefs.current.forEach((card, idx) => {
+        if (!card) return;
+        masterTl.to(
+          card,
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+          },
+          10.8 + idx * 0.14
+        );
+      });
+
+      // Hold final Selected Work interactive cluster cleanly at end of scroll
+      masterTl.to({}, { duration: 0.8 }, 12.2);
     }, sectionRef);
 
     return () => {
       gsap.ticker.remove(tickMotion);
+      window.removeEventListener('pointermove', onWorkPointerMove);
+      document.removeEventListener('pointerleave', onWorkPointerLeave);
       ctx.revert();
       ScrollTrigger.getAll().forEach((st) => {
         if (st.vars.trigger === sectionRef.current) {
@@ -845,6 +1171,69 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           </div>
         </div>
       </div>
+
+      {/* ===================================================================== */}
+      {/* 5. Selected Work Stage (z-20 title + z-30 floating horizontal cards)  */}
+      {/* ===================================================================== */}
+      <div
+        id="work"
+        ref={workStageRef}
+        className="absolute inset-0 z-30 overflow-hidden"
+        aria-label="Selected Work"
+      >
+        {/* Centered Editorial Title behind the floating cards */}
+        <div
+          ref={workTitleRef}
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
+        >
+          <h2
+            className="text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.9] uppercase tracking-[-0.02em]"
+            style={INSTRUMENT_BOLD_STYLE}
+          >
+            <span className="text-[#090909]">SELECTED </span>
+            <span className="text-[#C20E2D]">WORK</span>
+          </h2>
+        </div>
+
+        {/* Varied-Ratio Floating Media-Only Horizontal Cards */}
+        <div className="relative z-20 w-full h-full">
+          {SELECTED_WORK_CARDS.map((card, idx) => (
+            <button
+              key={card.id}
+              ref={(el) => {
+                workCardOuterRefs.current[idx] = el;
+              }}
+              type="button"
+              onClick={() =>
+                setExpandedState({
+                  card,
+                  sourceEl: workCardInnerRefs.current[idx],
+                })
+              }
+              aria-label={`Inspect ${card.title}`}
+              className={`absolute ${card.positionClass} cursor-pointer focus:outline-none will-change-transform group`}
+            >
+              <FloatingWorkCard
+                card={card}
+                innerRef={(el) => {
+                  workCardInnerRefs.current[idx] = el;
+                }}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* 6. Physically Expanded Case Study / Quick-View Specimen (FLIP)        */}
+      {/* ===================================================================== */}
+      {expandedState && (
+        <WorkDetailModal
+          card={expandedState.card}
+          sourceEl={expandedState.sourceEl}
+          onClosed={() => setExpandedState(null)}
+        />
+      )}
     </section>
   );
 }
