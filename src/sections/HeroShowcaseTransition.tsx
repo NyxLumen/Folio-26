@@ -834,7 +834,8 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(otherWordWrapRef.current, { width: 0 });
       gsap.set(otherGapRef.current, { width: 0 });
       gsap.set(otherSubtitleRef.current, { opacity: 0, y: 18 });
-      gsap.set(otherFilmGridRef.current, { y: '0vh', opacity: 1 });
+      gsap.set(otherFilmGridRef.current, { y: '0vh', opacity: 1, visibility: 'hidden' });
+      const rowClipProxies = FILMSTRIP_ROWS.map(() => ({ v: 50 }));
       filmRowRefs.current.forEach((row) => {
         if (row) {
           gsap.set(row, {
@@ -1396,15 +1397,21 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       }
 
+      masterTl.set(otherFilmGridRef.current, { visibility: 'visible' }, 14.18);
+
       filmRowRefs.current.forEach((row, idx) => {
         if (!row) return;
         const startAt = 14.22 + idx * 0.22;
+        const clipProxy = rowClipProxies[idx];
         masterTl.to(
-          row,
+          clipProxy,
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
+            v: 0,
             duration: 0.48,
             ease: 'power3.out',
+            onUpdate: () => {
+              row.style.clipPath = `inset(0% ${clipProxy.v.toFixed(2)}% 0% ${clipProxy.v.toFixed(2)}%)`;
+            },
           },
           startAt
         );
