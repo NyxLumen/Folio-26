@@ -432,7 +432,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
   // Obsidian Skills dissolve overlay over frozen Other Works
   const skillsetStageRef = useRef<HTMLDivElement>(null);
-  const skillsTitleRef = useRef<HTMLHeadingElement>(null);
   const pointerSpeedYRef = useRef(0);
   const rowEnterTimersRef = useRef<(number | null)[]>(FILMSTRIP_ROWS.map(() => null));
   const rowDarkProxiesRef = useRef(
@@ -803,9 +802,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         gsap.set(manifestoRef.current, { opacity: 1, y: 0 });
         wipeBlockRefs.current.forEach((el) => el && gsap.set(el, { scaleX: 0 }));
         manifestoTextRefs.current.forEach((el) => el && gsap.set(el, { opacity: 1 }));
-        if (skillsTitleRef.current) {
-          gsap.set(skillsTitleRef.current, { clipPath: 'inset(0% 50% 0% 50%)' });
-        }
         return;
       }
 
@@ -845,9 +841,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(otherFilmGridRef.current, { y: '0vh', opacity: 1, visibility: 'hidden' });
       if (skillsetStageRef.current) {
         gsap.set(skillsetStageRef.current, { yPercent: 0, pointerEvents: 'none' });
-      }
-      if (skillsTitleRef.current) {
-        gsap.set(skillsTitleRef.current, { clipPath: 'inset(0% 50% 0% 50%)' });
       }
       const rowClipProxies = FILMSTRIP_ROWS.map(() => ({ v: 50 }));
       filmRowRefs.current.forEach((row) => {
@@ -1450,24 +1443,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       // Hold Other Works cleanly before the outline balloon canopy lifts Skills over it
       masterTl.to({}, { duration: 0.6 }, 15.2);
 
-      // 5c. Obsidian shader eats the white Other Works shader; SKILLS slices open at center
-      const skillsTitleClip = { v: 50 };
-      if (skillsTitleRef.current) {
-        const titleEl = skillsTitleRef.current;
-        masterTl.to(
-          skillsTitleClip,
-          {
-            v: 0,
-            duration: 0.65,
-            ease: 'power3.out',
-            onUpdate: () => {
-              titleEl.style.clipPath = `inset(0% ${skillsTitleClip.v.toFixed(2)}% 0% ${skillsTitleClip.v.toFixed(2)}%)`;
-            },
-          },
-          16.6
-        );
-      }
-
+      // 5c. Obsidian shader eats the white Other Works shader and carves SKILLS inside captured islands
       // Hold the full-viewport Obsidian Skills stage cleanly before unpinning into Contact
       masterTl.to({}, { duration: 0.65 }, 17.4);
     }, sectionRef);
@@ -2044,10 +2020,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       {/* ===================================================================== */}
       {/* 5c. Obsidian Skills Dissolve Eating Frozen Other Works                */}
       {/* ===================================================================== */}
-      <SkillsetSection
-        stageRef={skillsetStageRef}
-        titleRef={skillsTitleRef}
-      />
+      <SkillsetSection stageRef={skillsetStageRef} />
 
       {/* ===================================================================== */}
       {/* 6. Physically Expanded Case Study / Quick-View Specimen (FLIP)        */}
