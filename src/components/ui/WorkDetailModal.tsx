@@ -411,13 +411,13 @@ export default function WorkDetailModal({
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
                     <h3
                       className="lg:col-span-7 text-4xl sm:text-6xl leading-[0.92] tracking-[-0.02em] text-[#090909]"
-                      style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                      style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
                     >
                       {card.title}
                     </h3>
                     <p
                       className="lg:col-span-5 text-lg sm:text-xl leading-snug tracking-[-0.02em] text-[#1A1A1E]"
-                      style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700 }}
+                      style={{ fontFamily: "'Nohemi', 'Geist', sans-serif", fontWeight: 400 }}
                     >
                       {card.thesis}
                     </p>
@@ -425,7 +425,7 @@ export default function WorkDetailModal({
 
                   <dl
                     className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[#090909]/15 text-sm"
-                    style={{ fontFamily: "'Roboto', sans-serif" }}
+                    style={{ fontFamily: "'Geist', sans-serif" }}
                   >
                     <div>
                       <dt className="text-xs text-[#6E6E75]">Role</dt>
@@ -445,13 +445,13 @@ export default function WorkDetailModal({
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8 border-t border-[#090909]/12 items-start">
                   <h4
                     className="md:col-span-4 text-2xl sm:text-3xl text-[#090909]"
-                    style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                    style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
                   >
                     The challenge
                   </h4>
                   <p
                     className="md:col-span-8 text-[15px] sm:text-base text-[#27272B] leading-[1.72] max-w-[58ch]"
-                    style={{ fontFamily: "'Roboto', sans-serif" }}
+                    style={{ fontFamily: "'Geist', sans-serif" }}
                   >
                     {card.challenge}
                   </p>
@@ -465,7 +465,7 @@ export default function WorkDetailModal({
                     />
                     <figcaption
                       className="text-xs text-[#5A5A62]"
-                      style={{ fontFamily: "'Roboto', sans-serif" }}
+                      style={{ fontFamily: "'Geist', sans-serif" }}
                     >
                       Placeholder frame for system overview and typography hierarchy.
                     </figcaption>
@@ -477,7 +477,7 @@ export default function WorkDetailModal({
                     />
                     <figcaption
                       className="text-xs text-[#5A5A62]"
-                      style={{ fontFamily: "'Roboto', sans-serif" }}
+                      style={{ fontFamily: "'Geist', sans-serif" }}
                     >
                       Placeholder detail capture for interactive state.
                     </figcaption>
@@ -487,13 +487,13 @@ export default function WorkDetailModal({
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8 border-t border-[#090909]/12 items-start">
                   <h4
                     className="md:col-span-4 text-2xl sm:text-3xl text-[#090909]"
-                    style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                    style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
                   >
                     Craft &amp; execution
                   </h4>
                   <p
                     className="md:col-span-8 text-[15px] sm:text-base text-[#27272B] leading-[1.72] max-w-[58ch]"
-                    style={{ fontFamily: "'Roboto', sans-serif" }}
+                    style={{ fontFamily: "'Geist', sans-serif" }}
                   >
                     {card.craft}
                   </p>
@@ -506,7 +506,7 @@ export default function WorkDetailModal({
 
                 <div
                   className="pt-8 border-t border-[#090909]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
-                  style={{ fontFamily: "'Roboto', sans-serif" }}
+                  style={{ fontFamily: "'Geist', sans-serif" }}
                 >
                   <p className="text-sm text-[#27272B] max-w-[50ch]">{card.outcome}</p>
                   <div className="flex items-center gap-4 shrink-0">
@@ -528,13 +528,13 @@ export default function WorkDetailModal({
                 <div className="md:col-span-7 flex flex-col gap-4">
                   <h3
                     className="text-3xl sm:text-5xl leading-[0.96] tracking-[-0.02em] text-[#090909]"
-                    style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                    style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
                   >
                     {card.title}
                   </h3>
                   <p
                     className="text-[15px] sm:text-base text-[#27272B] leading-[1.68] max-w-[54ch]"
-                    style={{ fontFamily: "'Roboto', sans-serif" }}
+                    style={{ fontFamily: "'Geist', sans-serif" }}
                   >
                     {card.summary}
                   </p>
@@ -542,7 +542,7 @@ export default function WorkDetailModal({
 
                 <div
                   className="md:col-span-5 md:border-l md:border-[#090909]/12 md:pl-8 flex flex-col justify-between gap-6 text-sm"
-                  style={{ fontFamily: "'Roboto', sans-serif" }}
+                  style={{ fontFamily: "'Geist', sans-serif" }}
                 >
                   <dl className="flex flex-col gap-4">
                     <div>

@@ -7,7 +7,7 @@ export default function AboutPlaceholder() {
     >
       {/* Editorial Section Index */}
       <div className="flex items-center gap-2.5">
-        <span className="font-citadel text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-white/80">
+        <span className="font-geist-mono text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-white/80">
           <span className="text-[#F00038] font-bold">03</span>
           <span className="text-muted/50 mx-2">/</span>
           <span>ABOUT</span>
@@ -16,14 +16,14 @@ export default function AboutPlaceholder() {
 
       {/* Dominant Typographic Section Title */}
       <div className="my-auto py-8 sm:py-12 max-w-full">
-        <h2 className="font-moara font-bold text-white uppercase tracking-tight text-[clamp(3.5rem,11vw,10.5rem)] leading-[0.92] break-words">
+        <h2 className="font-harmond font-semibold text-white uppercase tracking-tight text-[clamp(3.5rem,11vw,10.5rem)] leading-[0.92] break-words">
           ABOUT
         </h2>
       </div>
 
       {/* Development Status Marker */}
       <div className="flex justify-end items-end w-full">
-        <span className="font-citadel text-[9px] sm:text-[10px] md:text-xs uppercase tracking-[0.25em] text-muted/50">
+        <span className="font-geist-mono text-[9px] sm:text-[10px] md:text-xs uppercase tracking-[0.25em] text-muted/50">
           SECTION UNDER CONSTRUCTION
         </span>
       </div>

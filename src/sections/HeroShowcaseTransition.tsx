@@ -12,16 +12,16 @@ interface HeroShowcaseTransitionProps {
 }
 
 const SPACE_GROTESK_STYLE: React.CSSProperties = {
-  fontFamily: "'Space Grotesk', sans-serif",
-  fontWeight: 700,
+  fontFamily: "'Nohemi', sans-serif",
+  fontWeight: 400,
   fontStyle: 'normal',
   letterSpacing: '-0.035em',
 };
 
 const INSTRUMENT_BOLD_STYLE: React.CSSProperties = {
-  fontFamily: "'Instrument Serif', serif",
+  fontFamily: "'Harmond', Georgia, serif",
   fontStyle: 'normal',
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '0.01em',
 };
 
@@ -1879,13 +1879,13 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       <div
         id="other-works"
         ref={otherWorksStageRef}
-        className="absolute inset-0 z-30 flex flex-col justify-center gap-5 sm:gap-8 overflow-hidden pt-16 pb-6"
+        className="absolute inset-0 z-30 flex flex-col justify-center gap-10 sm:gap-14 md:gap-16 overflow-hidden pt-16 pb-6"
         aria-label="Other Works and Experiments"
       >
         <div className="max-w-[1440px] w-full mx-auto px-6 sm:px-12 md:px-16 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <h2
             ref={otherHeadingRef}
-            className="inline-flex items-baseline whitespace-nowrap uppercase text-[clamp(2.45rem,4.9vw,4.5rem)] leading-[0.95] tracking-[-0.02em] text-[#090909]"
+            className="inline-flex items-baseline whitespace-nowrap uppercase text-[clamp(3.1rem,6.6vw,6.25rem)] leading-[0.9] tracking-[-0.02em] text-[#090909]"
             style={INSTRUMENT_BOLD_STYLE}
           >
             <span
@@ -1909,19 +1909,17 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           </h2>
           <div
             ref={otherSubtitleRef}
-            className="flex flex-col sm:items-end sm:text-right gap-1"
+            className="flex flex-col sm:items-end sm:text-right gap-2"
           >
             <span
-              className="text-[11px] uppercase tracking-[0.2em] text-[#F00038] font-medium"
-              style={{ fontFamily: "'Roboto', sans-serif" }}
-            >
-              05 — Archive &amp; Studies
-            </span>
+              className="block w-8 h-[2px] bg-[#F00038]"
+              aria-hidden="true"
+            />
             <p
-              className="text-sm sm:text-base leading-snug text-[#27272B] max-w-[38ch]"
-              style={{ fontFamily: "'Roboto', sans-serif" }}
+              className="text-sm sm:text-base leading-snug text-[#27272B] max-w-[36ch]"
+              style={{ fontFamily: "'Geist', sans-serif" }}
             >
-              Smaller experiments, shader studies, and prototypes. Click any frame to inspect.
+              Motion studies, shader tests, and creative detours. Select any frame to inspect.
             </p>
           </div>
         </div>
@@ -1977,7 +1975,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
                                 ? 'text-white duration-180 group-hover/item:!text-[#F00038]'
                                 : 'text-[#090909] duration-140'
                             }`}
-                            style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400 }}
+                            style={{ fontFamily: "'Nohemi', sans-serif", fontWeight: 400 }}
                           >
                             {item.title}
                           </span>

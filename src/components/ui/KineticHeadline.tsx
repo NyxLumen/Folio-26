@@ -435,9 +435,11 @@ export default function KineticHeadline({
   // Helper to render headline rows for both Solid (Layer 1) and Outlined (Layer 3)
   const renderRows = (isOutlined: boolean) => (
     <div
-      ref={isOutlined ? outlineTextRef : solidLayerRef}
+      ref={isOutlined ? undefined : solidLayerRef}
       aria-hidden="true"
-      className="flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full will-change-transform"
+      className={`flex flex-col space-y-0 sm:space-y-1 md:space-y-2 w-full text-[1.35em] ${
+        isOutlined ? '' : 'will-change-transform'
+      }`}
     >
       {HEADLINE_LINES.map((line, lineIndex) => {
         const isLine1 = lineIndex === 0;
@@ -445,7 +447,7 @@ export default function KineticHeadline({
         return (
           <div
             key={lineIndex}
-            className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-tight leading-[0.82] ${
+            className={`w-full flex flex-wrap items-baseline gap-x-[0.16em] tracking-normal leading-[0.82] ${
               isLine1 ? 'justify-start text-left' : 'justify-end text-right'
             }`}
           >
@@ -455,7 +457,7 @@ export default function KineticHeadline({
               return (
                 <span key={wordIndex} className="contents">
                   <span
-                    className={`items-baseline whitespace-nowrap ${
+                    className={`items-baseline whitespace-nowrap gap-x-[0.008em] ${
                       isAmpersand
                         ? 'basis-full md:basis-auto flex justify-center md:inline-flex'
                         : 'inline-flex'
@@ -484,13 +486,16 @@ export default function KineticHeadline({
 
                           {/* Primary Bebas Neue Character */}
                           <span
-                            className="relative z-10 font-bebas transition-none"
+                            className="relative z-10 font-humane font-medium transition-none"
                             style={{
                               visibility: isInterrupted ? 'hidden' : 'visible',
                               ...(isOutlined
                                 ? {
                                     color: 'transparent',
-                                    WebkitTextStroke: 'clamp(1px, 0.12vw, 1.35px) #ffffff',
+                                    WebkitTextStroke:
+                                      'clamp(1.25px, 0.11vw, 1.65px) rgba(255, 255, 255, 0.85)',
+                                    paintOrder: 'stroke fill',
+                                    WebkitFontSmoothing: 'antialiased',
                                   }
                                 : {
                                     color: '#ffffff',
@@ -502,13 +507,16 @@ export default function KineticHeadline({
 
                           {/* Interrupted Petit Formal Script Character */}
                           <span
-                            className="absolute inset-0 z-10 flex items-center justify-center font-petite-formal transition-none text-[0.85em] font-normal"
+                            className="absolute inset-0 z-10 flex items-center justify-center font-moniqa font-bold italic transition-none text-[0.95em]"
                             style={{
                               visibility: isInterrupted ? 'visible' : 'hidden',
                               ...(isOutlined
                                 ? {
                                     color: 'transparent',
-                                    WebkitTextStroke: 'clamp(1px, 0.12vw, 1.25px) #ffffff',
+                                    WebkitTextStroke:
+                                      'clamp(1.15px, 0.1vw, 1.5px) rgba(255, 255, 255, 0.85)',
+                                    paintOrder: 'stroke fill',
+                                    WebkitFontSmoothing: 'antialiased',
                                   }
                                 : {
                                     color: '#ffffff',

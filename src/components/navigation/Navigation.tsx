@@ -47,7 +47,7 @@ export default function Navigation() {
           <a
             key={link.label}
             href={link.href}
-            className={`font-roboto text-[11.5px] lg:text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 relative py-1 ${linkClass}`}
+            className={`font-geist text-[11.5px] lg:text-[12px] font-light uppercase tracking-[0.14em] transition-colors duration-200 relative py-1 ${linkClass}`}
           >
             {link.label}
           </a>
@@ -74,7 +74,7 @@ export default function Navigation() {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="font-roboto text-xl font-normal tracking-[0.12em] uppercase text-white/90 hover:text-accent transition-colors"
+                className="font-geist text-xl font-light tracking-[0.12em] uppercase text-white/90 hover:text-accent transition-colors"
               >
                 {link.label}
               </a>

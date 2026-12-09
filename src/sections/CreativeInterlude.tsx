@@ -10,6 +10,10 @@ export default function CreativeInterlude() {
   // Center ambient glow spotlight behind the shared Queen
   const spotlightRef = useRef<HTMLDivElement>(null);
 
+  // Dual flinging quotes behind the Queen (Lando-style zoom-out reveal)
+  const quote1Ref = useRef<HTMLDivElement>(null);
+  const quote2Ref = useRef<HTMLDivElement>(null);
+
   // 4 Visual Poetry Statements
   const stmt1Ref = useRef<HTMLDivElement>(null);
   const stmt2Ref = useRef<HTMLDivElement>(null);
@@ -22,6 +26,8 @@ export default function CreativeInterlude() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const heroSection = document.getElementById('hero');
+    const heroTopoBg = document.getElementById('hero-topo-bg');
+    const mainContent = document.getElementById('main-content');
 
     const getTransitionMetrics = () => {
       const container = queenRefs.current.container;
@@ -75,6 +81,8 @@ export default function CreativeInterlude() {
 
       // Initial pre-animation states for Interlude elements
       gsap.set(spotlightRef.current, { opacity: 0 });
+      gsap.set(quote1Ref.current, { opacity: 0, xPercent: -32 });
+      gsap.set(quote2Ref.current, { opacity: 0, xPercent: 32 });
       gsap.set([stmt1Ref.current, stmt2Ref.current, stmt3Ref.current, stmt4Ref.current], {
         opacity: 0,
         y: 24,
@@ -85,9 +93,8 @@ export default function CreativeInterlude() {
 
       // =========================================================================
       // SHARED TRANSITION 1: Hero Exit -> Interlude Arrival Scrub
-      // Translates outer positioning wrapper from Hero center to Viewport center
-      // Scales from 1.0 to targetScale, smoothly fades Hero headline text,
-      // and suspends idle buoyancy in lockstep.
+      // Zooms out Hero typography & topo shader, shifts background to deep
+      // crimson-noir, and flings 2 oversized quotes behind the centered Queen.
       // =========================================================================
       const exitTl = gsap.timeline({
         scrollTrigger: {
@@ -100,16 +107,73 @@ export default function CreativeInterlude() {
         },
       });
 
-      // Fade out solid headline & masked typography cleanly
+      // Zoom out & fade Hero solid headline & masked typography
       if (queenRefs.current.solidLayer && queenRefs.current.maskContainer) {
         exitTl.to(
           [queenRefs.current.solidLayer, queenRefs.current.maskContainer],
           {
+            scale: 0.84,
             opacity: 0,
-            duration: 0.5,
-            ease: 'power1.out',
+            duration: 0.6,
+            ease: 'power2.out',
           },
           0
+        );
+      }
+
+      // Zoom out & fade Hero topographic shader background
+      if (heroTopoBg) {
+        exitTl.to(
+          heroTopoBg,
+          {
+            scale: 0.92,
+            opacity: 0,
+            duration: 0.85,
+            ease: 'power2.out',
+          },
+          0
+        );
+      }
+
+      // Smoothly shift background color from obsidian (#090909) -> deep crimson-noir (#1B0308)
+      if (mainContent) {
+        exitTl.fromTo(
+          mainContent,
+          { backgroundColor: '#090909' },
+          {
+            backgroundColor: '#1B0308',
+            duration: 0.9,
+            ease: 'none',
+          },
+          0.1
+        );
+      }
+
+      // Fling Quote 1 (Left -> Right) & Quote 2 (Right -> Left) behind Queen
+      if (quote1Ref.current) {
+        exitTl.fromTo(
+          quote1Ref.current,
+          { xPercent: -32, opacity: 0 },
+          {
+            xPercent: 2,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power2.out',
+          },
+          0.15
+        );
+      }
+      if (quote2Ref.current) {
+        exitTl.fromTo(
+          quote2Ref.current,
+          { xPercent: 32, opacity: 0 },
+          {
+            xPercent: -2,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power2.out',
+          },
+          0.15
         );
       }
 
@@ -205,6 +269,32 @@ export default function CreativeInterlude() {
         );
       }
 
+      // Continue flinging the 2 background quotes across behind the Queen & clear before Stage B
+      if (quote1Ref.current) {
+        pinnedTl.to(
+          quote1Ref.current,
+          {
+            xPercent: 34,
+            opacity: 0,
+            duration: 1.05,
+            ease: 'power2.in',
+          },
+          0.05
+        );
+      }
+      if (quote2Ref.current) {
+        pinnedTl.to(
+          quote2Ref.current,
+          {
+            xPercent: -34,
+            opacity: 0,
+            duration: 1.05,
+            ease: 'power2.in',
+          },
+          0.05
+        );
+      }
+
       // -----------------------------------------------------------------------
       // STAGE B — Visual Poetry: 4 Sequential Statements around Stationary Queen
       // -----------------------------------------------------------------------
@@ -295,6 +385,18 @@ export default function CreativeInterlude() {
           7.0
         );
       }
+
+      if (mainContent) {
+        pinnedTl.to(
+          mainContent,
+          {
+            backgroundColor: '#090909',
+            duration: 1.0,
+            ease: 'none',
+          },
+          7.0
+        );
+      }
     }, sectionRef);
 
     return () => {
@@ -348,6 +450,40 @@ export default function CreativeInterlude() {
         </div>
 
         {/* ===================================================================== */}
+        {/* 1b. Dual Flinging Quotes Behind Queen (z-10)                          */}
+        {/* ===================================================================== */}
+        <div
+          className="absolute inset-0 pointer-events-none flex flex-col justify-center gap-6 sm:gap-10 z-10 overflow-hidden"
+          aria-hidden="true"
+        >
+          {/* Quote 1: Upper band flinging Left -> Right */}
+          <div
+            ref={quote1Ref}
+            className="w-full flex justify-center will-change-transform"
+          >
+            <span className="font-humane font-medium text-[14vw] sm:text-[11.5vw] lg:text-[9.5vw] leading-[0.85] tracking-tight uppercase whitespace-nowrap text-white/[0.13]">
+              FORM FOLLOWS <span className="text-[#F00038]/40">FEELING</span>
+            </span>
+          </div>
+
+          {/* Quote 2: Lower band flinging Right -> Left */}
+          <div
+            ref={quote2Ref}
+            className="w-full flex justify-center will-change-transform"
+          >
+            <span
+              className="font-humane font-medium text-[14vw] sm:text-[11.5vw] lg:text-[9.5vw] leading-[0.85] tracking-tight uppercase whitespace-nowrap"
+              style={{
+                color: 'transparent',
+                WebkitTextStroke: 'clamp(1px, 0.1vw, 1.5px) rgba(255, 255, 255, 0.2)',
+              }}
+            >
+              CRAFTED IN MOTION
+            </span>
+          </div>
+        </div>
+
+        {/* ===================================================================== */}
         {/* Note: The single shared Queen resides at z-20 (from KineticHeadline) */}
         {/* No duplicate image is rendered here.                                  */}
         {/* ===================================================================== */}
@@ -363,15 +499,15 @@ export default function CreativeInterlude() {
         >
           <div className="flex items-center gap-2 mb-2 sm:mb-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F00038]" />
-            <span className="font-citadel text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
+            <span className="font-geist-mono text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
               01 // INQUIRY
             </span>
           </div>
-          <h3 className="font-moara text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-light tracking-tight text-white uppercase leading-[1.08]">
+          <h3 className="font-nohemi text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-light tracking-tight text-white uppercase leading-[1.08]">
             IT STARTS <br />
             WITH A <span className="font-normal text-white">QUESTION<span className="text-[#F00038]">.</span></span>
           </h3>
-          <p className="font-citadel text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
+          <p className="font-geist-mono text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
             COGNITIVE PREMISE &bull; THE SPARK
           </p>
         </div>
@@ -382,16 +518,16 @@ export default function CreativeInterlude() {
           className="absolute bottom-20 sm:bottom-24 md:bottom-28 right-5 sm:right-10 md:right-14 lg:right-20 z-30 max-w-[270px] sm:max-w-[360px] md:max-w-[420px] text-right pointer-events-none will-change-transform"
         >
           <div className="flex items-center justify-end gap-2 mb-2 sm:mb-2.5">
-            <span className="font-citadel text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
+            <span className="font-geist-mono text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
               02 // METHODOLOGY
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-[#F00038]" />
           </div>
-          <h3 className="font-moara text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-light tracking-tight text-white uppercase leading-[1.08]">
+          <h3 className="font-nohemi text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-light tracking-tight text-white uppercase leading-[1.08]">
             THEN COMES <br />
             THE <span className="font-normal text-white">EXPERIMENT<span className="text-[#F00038]">.</span></span>
           </h3>
-          <p className="font-citadel text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
+          <p className="font-geist-mono text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
             ITERATION &bull; CODE &times; INTUITION
           </p>
         </div>
@@ -403,15 +539,15 @@ export default function CreativeInterlude() {
         >
           <div className="flex items-center sm:justify-start justify-end gap-2 mb-2 sm:mb-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F00038] sm:order-first order-last" />
-            <span className="font-citadel text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
+            <span className="font-geist-mono text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
               03 // SYNTHESIS
             </span>
           </div>
-          <h3 className="font-moara text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-normal tracking-tight text-white uppercase leading-[1.08]">
+          <h3 className="font-nohemi text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-normal tracking-tight text-white uppercase leading-[1.08]">
             IDEAS <br />
             TAKE <span className="text-white border-b border-[#F00038]/70 pb-0.5">FORM<span className="text-[#F00038]">.</span></span>
           </h3>
-          <p className="font-citadel text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
+          <p className="font-geist-mono text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
             MATERIALIZATION &bull; STRUCTURE &amp; MEANING
           </p>
         </div>
@@ -423,16 +559,16 @@ export default function CreativeInterlude() {
         >
           <div className="flex items-center gap-2 mb-2 sm:mb-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F00038]" />
-            <span className="font-citadel text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
+            <span className="font-geist-mono text-[9px] sm:text-[10.5px] uppercase tracking-[0.24em] text-muted">
               04 // CONTINUUM
             </span>
           </div>
-          <h3 className="font-moara text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-light tracking-tight text-white uppercase leading-[1.08]">
+          <h3 className="font-nohemi text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[42px] font-light tracking-tight text-white uppercase leading-[1.08]">
             THERE IS <br />
             ALWAYS MORE <br />
             <span className="font-normal text-white">TO MAKE<span className="text-[#F00038]">.</span></span>
           </h3>
-          <p className="font-citadel text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
+          <p className="font-geist-mono text-[8px] sm:text-[9px] text-muted/65 uppercase tracking-widest mt-2 hidden sm:block">
             PERPETUAL CRAFT &bull; BEYOND THE ARTIFACT
           </p>
         </div>
@@ -441,7 +577,7 @@ export default function CreativeInterlude() {
         {/* 3. Fine Editorial Corner Metadata & Scroll Indicator                  */}
         {/* ===================================================================== */}
         <div className="absolute bottom-8 left-6 sm:left-10 md:left-14 z-30 hidden lg:flex items-center gap-3 pointer-events-none">
-          <span className="font-citadel text-[8.5px] uppercase tracking-[0.28em] text-muted/40">
+          <span className="font-geist-mono text-[8.5px] uppercase tracking-[0.28em] text-muted/40">
             [ INTERLUDE &bull; VISUAL POETRY ]
           </span>
         </div>
@@ -450,7 +586,7 @@ export default function CreativeInterlude() {
           ref={scrollPromptRef}
           className="absolute bottom-7 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none transition-opacity"
         >
-          <span className="font-citadel text-[8px] uppercase tracking-[0.3em] text-muted/60">
+          <span className="font-geist-mono text-[8px] uppercase tracking-[0.3em] text-muted/60">
             SCROLL TO EXPLORE
           </span>
           <div className="w-px h-3.5 bg-gradient-to-b from-[#F00038] to-transparent animate-pulse" />

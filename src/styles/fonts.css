@@ -1,14 +1,11 @@
 /**
  * FOLIO 26 — Typography & Font Faces
- * Custom brand fonts:
- * - Lastoria: Signature script font
- * - Holiday: Handwritten signature script (alphArt)
- * - Moara: Primary display & editorial typography (Limitype)
- * - Citadel: Experimental alternate geometric display (Tobias Frere-Jones)
- * - Roboto: Clean modern secondary sans-serif (Google Fonts)
- * - Bebas Neue: Condensed display font (Google Fonts)
- * - Modak: Expressive display font (Google Fonts)
- * - Petit Formal Script: Formal script alternate (Google Fonts)
+ * - Lastoria: Signature script font (SignatureLoader & wordmark — preserved)
+ * - Humane: Ultra-condensed grotesque display (Rajesh Rajput)
+ * - Harmond: High-contrast condensed serif for section headings (Dirtyline Studio)
+ * - Moniqa: Tall condensed editorial serif for Hero interruption (Rajesh Rajput)
+ * - Nohemi: Contemporary geometric sans-serif for body & statements (Rajesh Rajput)
+ * - Geist & Geist Mono: Clean modern UI sans & technical monospace (Vercel)
  */
 
 @font-face {
@@ -20,31 +17,73 @@
 }
 
 @font-face {
-  font-family: 'Holiday';
-  src:
-    url('/fonts/holiday/holiday.woff2') format('woff2'),
-    url('/fonts/holiday/holiday.otf') format('opentype');
+  font-family: 'Humane';
+  src: url('/fonts/humane/Humane-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Moara';
-  src:
-    url('/fonts/moara/moara.woff2') format('woff2'),
-    url('/fonts/moara/moara.otf') format('opentype');
+  font-family: 'Humane';
+  src: url('/fonts/humane/Humane-Medium.ttf') format('truetype');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Harmond';
+  src: url('/fonts/harmond/Harmond-SemiBoldCondensed.otf') format('opentype');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Citadel';
-  src:
-    url('/fonts/citadel/citadel.woff2') format('woff2'),
-    url('/fonts/citadel/citadel.ttf') format('truetype');
+  font-family: 'Harmond';
+  src: url('/fonts/harmond/Harmond-SemBdItaCond.otf') format('opentype');
   font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Moniqa';
+  src: url('/fonts/moniqa/Moniqa-BoldCondensedDisplay.otf') format('opentype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Moniqa';
+  src: url('/fonts/moniqa/Moniqa-BoldCondItaDisplay.otf') format('opentype');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nohemi';
+  src: url('/fonts/nohemi/Nohemi-Regular.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist/Geist-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist/Geist-Regular.otf') format('opentype');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
