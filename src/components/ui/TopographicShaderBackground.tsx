@@ -20,7 +20,6 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uWhiteMode;
   uniform float uEatMode;
   uniform float uEatProgress;
-  uniform sampler2D uTextTex;
   uniform vec4 uDarkBand0;
   uniform vec4 uDarkBand1;
   uniform vec4 uDarkBand2;
@@ -212,10 +211,8 @@ const FRAGMENT_SHADER = /* glsl */ `
         gl_FragColor = vec4(0.0);
         return;
       }
-
-      float textAlpha = texture2D(uTextTex, vUv).a;
       if (uEatProgress >= 0.999) {
-        gl_FragColor = vec4(mix(color, vec3(1.0), textAlpha), 1.0);
+        gl_FragColor = vec4(color, 1.0);
         return;
       }
 
@@ -235,7 +232,7 @@ const FRAGMENT_SHADER = /* glsl */ `
         return;
       }
 
-      gl_FragColor = vec4(mix(color, vec3(1.0), textAlpha), 1.0);
+      gl_FragColor = vec4(color, 1.0);
       return;
     }
 
@@ -280,44 +277,6 @@ export default function TopographicShaderBackground({
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
-    // Offscreen CanvasTexture for carving SKILLS directly inside captured obsidian islands
-    let textCanvas: HTMLCanvasElement | null = null;
-    let textTex: THREE.CanvasTexture | null = null;
-    let fallbackTex: THREE.DataTexture | null = null;
-
-    if (isDissolve) {
-      textCanvas = document.createElement('canvas');
-      textTex = new THREE.CanvasTexture(textCanvas);
-      textTex.minFilter = THREE.LinearFilter;
-      textTex.magFilter = THREE.LinearFilter;
-    } else {
-      fallbackTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
-      fallbackTex.needsUpdate = true;
-    }
-
-    const drawSkillsMask = (width: number, height: number) => {
-      if (!textCanvas || !textTex) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      textCanvas.width = Math.max(1, Math.round(width * dpr));
-      textCanvas.height = Math.max(1, Math.round(height * dpr));
-      const ctx2d = textCanvas.getContext('2d');
-      if (!ctx2d) return;
-      ctx2d.clearRect(0, 0, textCanvas.width, textCanvas.height);
-      ctx2d.save();
-      ctx2d.scale(dpr, dpr);
-      const fontSize = Math.max(52, Math.min(152, width * 0.11));
-      ctx2d.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
-      ctx2d.textAlign = 'center';
-      ctx2d.textBaseline = 'middle';
-      ctx2d.fillStyle = '#FFFFFF';
-      if ('letterSpacing' in ctx2d) {
-        (ctx2d as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '-0.035em';
-      }
-      ctx2d.fillText('SKILLS', width / 2, height / 2);
-      ctx2d.restore();
-      textTex.needsUpdate = true;
-    };
-
     const uniforms = {
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight) },
@@ -327,7 +286,6 @@ export default function TopographicShaderBackground({
       uWhiteMode: { value: 0.0 },
       uEatMode: { value: isDissolve ? 1.0 : 0.0 },
       uEatProgress: { value: 0.0 },
-      uTextTex: { value: textTex ?? fallbackTex },
       uDarkBand0: { value: new THREE.Vector4(0, 0, 0, 0) },
       uDarkBand1: { value: new THREE.Vector4(0, 0, 0, 0) },
       uDarkBand2: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -395,21 +353,8 @@ export default function TopographicShaderBackground({
       const height = container.clientHeight || window.innerHeight;
       renderer.setSize(width, height, false);
       uniforms.uResolution.value.set(width, height);
-      if (isDissolve) {
-        drawSkillsMask(width, height);
-      }
     };
     handleResize();
-
-    let isDisposed = false;
-    if (isDissolve && document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (isDisposed) return;
-        const width = container.clientWidth || window.innerWidth;
-        const height = container.clientHeight || window.innerHeight;
-        drawSkillsMask(width, height);
-      });
-    }
 
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
@@ -480,7 +425,6 @@ export default function TopographicShaderBackground({
     }
 
     return () => {
-      isDisposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -489,8 +433,6 @@ export default function TopographicShaderBackground({
       window.removeEventListener('topo-dark-bands', handleDarkBands);
       window.removeEventListener('topo-obsidian-eat', handleObsidianEat);
       document.removeEventListener('pointerleave', handlePointerLeave);
-      textTex?.dispose();
-      fallbackTex?.dispose();
       geometry.dispose();
       material.dispose();
       renderer.dispose();

@@ -6,7 +6,6 @@ import { useSharedQueen } from '@/context/SharedQueenContext';
 import TopographicShaderBackground from '@/components/ui/TopographicShaderBackground';
 import WorkDetailModal, { type WorkCardItem } from '@/components/ui/WorkDetailModal';
 import FloatingWorkCard from '@/components/ui/FloatingWorkCard';
-import SkillsetSection from '@/sections/SkillsetSection';
 
 interface HeroShowcaseTransitionProps {
   loaderComplete?: boolean;
@@ -429,9 +428,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const hoveredFilmRowRef = useRef<number | null>(null);
   const [activeFilmRow, setActiveFilmRow] = useState<number | null>(null);
   const isOtherWorksActiveRef = useRef(false);
-
-  // Obsidian Skills dissolve overlay over frozen Other Works
-  const skillsetStageRef = useRef<HTMLDivElement>(null);
   const pointerSpeedYRef = useRef(0);
   const rowEnterTimersRef = useRef<(number | null)[]>(FILMSTRIP_ROWS.map(() => null));
   const rowDarkProxiesRef = useRef(
@@ -839,9 +835,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(otherGapRef.current, { width: 0 });
       gsap.set(otherSubtitleRef.current, { opacity: 0, y: 18 });
       gsap.set(otherFilmGridRef.current, { y: '0vh', opacity: 1, visibility: 'hidden' });
-      if (skillsetStageRef.current) {
-        gsap.set(skillsetStageRef.current, { yPercent: 0, pointerEvents: 'none' });
-      }
       const rowClipProxies = FILMSTRIP_ROWS.map(() => ({ v: 50 }));
       filmRowRefs.current.forEach((row) => {
         if (row) {
@@ -931,9 +924,6 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           }
           const otherInteractive = t >= 14.55 && t < 16.05;
           isOtherWorksActiveRef.current = t >= 14.15 && t < 17.35;
-          if (skillsetStageRef.current) {
-            skillsetStageRef.current.style.pointerEvents = t >= 17.1 ? 'auto' : 'none';
-          }
           if (!otherInteractive) {
             hoveredFilmRowRef.current = null;
             setActiveFilmRow((prev) => (prev !== null ? null : prev));
@@ -963,9 +953,9 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=2000%',
+          end: '+=1880%',
           pin: true,
-          scrub: 0.7,
+          scrub: 0.65,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: () => {
@@ -1440,12 +1430,11 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       });
 
-      // Hold Other Works cleanly before the outline balloon canopy lifts Skills over it
+      // Hold Other Works cleanly before the obsidian island eat drops into Contact
       masterTl.to({}, { duration: 0.6 }, 15.2);
 
-      // 5c. Obsidian shader eats the white Other Works shader and carves SKILLS inside captured islands
-      // Hold the full-viewport Obsidian Skills stage cleanly before unpinning into Contact
-      masterTl.to({}, { duration: 0.65 }, 17.4);
+      // 5c. Hard-edged obsidian islands eat Other Works (15.8 -> 17.4), then hold cleanly on obsidian before Contact
+      masterTl.to({}, { duration: 0.35 }, 17.4);
     }, sectionRef);
 
     return () => {
@@ -2018,9 +2007,14 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       </div>
 
       {/* ===================================================================== */}
-      {/* 5c. Obsidian Skills Dissolve Eating Frozen Other Works                */}
+      {/* 5c. Obsidian Island Eat Transition Into Black Contact State           */}
       {/* ===================================================================== */}
-      <SkillsetSection stageRef={skillsetStageRef} />
+      <div
+        className="pointer-events-none absolute inset-0 z-[35] overflow-hidden"
+        aria-hidden="true"
+      >
+        <TopographicShaderBackground id="contact-eat-bg" variant="obsidian-dissolve" />
+      </div>
 
       {/* ===================================================================== */}
       {/* 6. Physically Expanded Case Study / Quick-View Specimen (FLIP)        */}
