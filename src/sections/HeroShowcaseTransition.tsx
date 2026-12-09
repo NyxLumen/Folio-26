@@ -6,6 +6,7 @@ import { useSharedQueen } from '@/context/SharedQueenContext';
 import TopographicShaderBackground from '@/components/ui/TopographicShaderBackground';
 import WorkDetailModal, { type WorkCardItem } from '@/components/ui/WorkDetailModal';
 import FloatingWorkCard from '@/components/ui/FloatingWorkCard';
+import ContactSection, { type ContactSectionRefs } from '@/sections/ContactSection';
 
 interface HeroShowcaseTransitionProps {
   loaderComplete?: boolean;
@@ -379,7 +380,15 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const { queenRefs } = useSharedQueen();
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Bold red topography backdrop (hidden at scrollY=0 so zero red bleeds around Hero)
+  // Contact CTA stage inside the pinned obsidian dissolve
+  const contactRefsRef = useRef<ContactSectionRefs>({
+    stage: null,
+    heading: null,
+    leftHand: null,
+    rightHand: null,
+    ctaMeta: null,
+    footerBar: null,
+  });
   const transitionBgRef = useRef<HTMLDivElement>(null);
 
   // Continuous velocity-boosted marquee tracks (z-10, behind the shrunk Hero card)
@@ -798,6 +807,17 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         gsap.set(manifestoRef.current, { opacity: 1, y: 0 });
         wipeBlockRefs.current.forEach((el) => el && gsap.set(el, { scaleX: 0 }));
         manifestoTextRefs.current.forEach((el) => el && gsap.set(el, { opacity: 1 }));
+        const cRefs = contactRefsRef.current;
+        if (cRefs.stage) cRefs.stage.style.pointerEvents = 'auto';
+        gsap.set([cRefs.heading, cRefs.ctaMeta, cRefs.footerBar].filter(Boolean), {
+          opacity: 1,
+          xPercent: 0,
+          yPercent: 0,
+          y: 0,
+          scale: 1,
+        });
+        if (cRefs.leftHand) gsap.set(cRefs.leftHand, { opacity: 1, xPercent: 0, yPercent: 0, rotate: 0 });
+        if (cRefs.rightHand) gsap.set(cRefs.rightHand, { opacity: 1, xPercent: 0, yPercent: 0, rotate: 0 });
         return;
       }
 
@@ -949,11 +969,15 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           if (otherWorksStageRef.current) {
             otherWorksStageRef.current.style.pointerEvents = otherInteractive ? 'auto' : 'none';
           }
+          const contactStage = contactRefsRef.current.stage;
+          if (contactStage) {
+            contactStage.style.pointerEvents = t >= 17.5 ? 'auto' : 'none';
+          }
         },
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=1880%',
+          end: '+=2050%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
@@ -1433,8 +1457,51 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       // Hold Other Works cleanly before the obsidian island eat drops into Contact
       masterTl.to({}, { duration: 0.6 }, 15.2);
 
-      // 5c. Hard-edged obsidian islands eat Other Works (15.8 -> 17.4), then hold cleanly on obsidian before Contact
-      masterTl.to({}, { duration: 0.35 }, 17.4);
+      // 5c. Hard-edged obsidian islands eat Other Works (15.8 -> 17.4), then directly reveal Contact CTA
+      const cRefs = contactRefsRef.current;
+      if (cRefs.heading) gsap.set(cRefs.heading, { y: 28, opacity: 0 });
+      if (cRefs.leftHand) gsap.set(cRefs.leftHand, { xPercent: -48, yPercent: 18, rotate: -6, opacity: 0 });
+      if (cRefs.rightHand) gsap.set(cRefs.rightHand, { xPercent: 48, yPercent: -18, rotate: 6, opacity: 0 });
+      if (cRefs.ctaMeta) gsap.set(cRefs.ctaMeta, { y: 14, opacity: 0 });
+      if (cRefs.footerBar) gsap.set(cRefs.footerBar, { opacity: 0 });
+
+      // 17.35 -> 17.9: "Get in touch" fades in directly over obsidian topography
+      if (cRefs.heading) {
+        masterTl.to(
+          cRefs.heading,
+          { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
+          17.35
+        );
+      }
+
+      // 17.85 -> 18.65: Hands arrive smoothly from the sides over "Get in touch"
+      if (cRefs.leftHand) {
+        masterTl.to(
+          cRefs.leftHand,
+          { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, duration: 0.8, ease: 'power2.out' },
+          17.85
+        );
+      }
+      if (cRefs.rightHand) {
+        masterTl.to(
+          cRefs.rightHand,
+          { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, duration: 0.8, ease: 'power2.out' },
+          17.85
+        );
+      }
+
+      // 18.35 -> 18.85: Email CTA and footer bar settle
+      const ctaMetaTargets = [cRefs.ctaMeta, cRefs.footerBar].filter(Boolean);
+      if (ctaMetaTargets.length > 0) {
+        masterTl.to(
+          ctaMetaTargets,
+          { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' },
+          18.35
+        );
+      }
+
+      // Hold cleanly on completed CTA
+      masterTl.to({}, { duration: 0.45 }, 18.85);
     }, sectionRef);
 
     return () => {
@@ -2013,6 +2080,11 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       >
         <TopographicShaderBackground id="contact-eat-bg" variant="obsidian-dissolve" />
       </div>
+
+      {/* ===================================================================== */}
+      {/* 5d. Contact CTA Directly Over Obsidian Island Dissolve (z-[38])       */}
+      {/* ===================================================================== */}
+      <ContactSection contactRefs={contactRefsRef} />
 
       {/* ===================================================================== */}
       {/* 6. Physically Expanded Case Study / Quick-View Specimen (FLIP)        */}
