@@ -6,6 +6,7 @@ import { useSharedQueen } from '@/context/SharedQueenContext';
 import TopographicShaderBackground from '@/components/ui/TopographicShaderBackground';
 import WorkDetailModal, { type WorkCardItem } from '@/components/ui/WorkDetailModal';
 import FloatingWorkCard from '@/components/ui/FloatingWorkCard';
+import SkillsetSection from '@/sections/SkillsetSection';
 
 interface HeroShowcaseTransitionProps {
   loaderComplete?: boolean;
@@ -428,6 +429,10 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   const hoveredFilmRowRef = useRef<number | null>(null);
   const [activeFilmRow, setActiveFilmRow] = useState<number | null>(null);
   const isOtherWorksActiveRef = useRef(false);
+
+  // Obsidian Skills dissolve overlay over frozen Other Works
+  const skillsetStageRef = useRef<HTMLDivElement>(null);
+  const skillsTitleRef = useRef<HTMLHeadingElement>(null);
   const pointerSpeedYRef = useRef(0);
   const rowEnterTimersRef = useRef<(number | null)[]>(FILMSTRIP_ROWS.map(() => null));
   const rowDarkProxiesRef = useRef(
@@ -798,6 +803,9 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         gsap.set(manifestoRef.current, { opacity: 1, y: 0 });
         wipeBlockRefs.current.forEach((el) => el && gsap.set(el, { scaleX: 0 }));
         manifestoTextRefs.current.forEach((el) => el && gsap.set(el, { opacity: 1 }));
+        if (skillsTitleRef.current) {
+          gsap.set(skillsTitleRef.current, { clipPath: 'inset(0% 50% 0% 50%)' });
+        }
         return;
       }
 
@@ -835,6 +843,12 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       gsap.set(otherGapRef.current, { width: 0 });
       gsap.set(otherSubtitleRef.current, { opacity: 0, y: 18 });
       gsap.set(otherFilmGridRef.current, { y: '0vh', opacity: 1, visibility: 'hidden' });
+      if (skillsetStageRef.current) {
+        gsap.set(skillsetStageRef.current, { yPercent: 0, pointerEvents: 'none' });
+      }
+      if (skillsTitleRef.current) {
+        gsap.set(skillsTitleRef.current, { clipPath: 'inset(0% 50% 0% 50%)' });
+      }
       const rowClipProxies = FILMSTRIP_ROWS.map(() => ({ v: 50 }));
       filmRowRefs.current.forEach((row) => {
         if (row) {
@@ -876,6 +890,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       //              parallax + velocity skew + animated Aditya Sharma signature
       // =========================================================================
       let lastWhiteSent = -1;
+      let lastEatSent = -1;
       let lastLightSent: boolean | null = null;
 
       const syncWhiteBackdrop = (t: number) => {
@@ -889,7 +904,19 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
             })
           );
         }
-        const isLight = w >= 0.45;
+
+        const eatRaw = Math.max(0, Math.min(1, (t - 15.8) / 1.6));
+        const eat = eatRaw < 0.5 ? 2 * eatRaw * eatRaw : 1 - Math.pow(-2 * eatRaw + 2, 2) / 2;
+        if (eat !== lastEatSent) {
+          lastEatSent = eat;
+          window.dispatchEvent(
+            new CustomEvent('topo-obsidian-eat', {
+              detail: { progress: eat },
+            })
+          );
+        }
+
+        const isLight = w >= 0.45 && eat < 0.52;
         if (isLight !== lastLightSent) {
           lastLightSent = isLight;
           window.dispatchEvent(
@@ -909,8 +936,11 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           if (workStageRef.current) {
             workStageRef.current.style.pointerEvents = workInteractive ? 'auto' : 'none';
           }
-          const otherInteractive = t >= 14.55;
-          isOtherWorksActiveRef.current = t >= 14.15;
+          const otherInteractive = t >= 14.55 && t < 16.05;
+          isOtherWorksActiveRef.current = t >= 14.15 && t < 17.35;
+          if (skillsetStageRef.current) {
+            skillsetStageRef.current.style.pointerEvents = t >= 17.1 ? 'auto' : 'none';
+          }
           if (!otherInteractive) {
             hoveredFilmRowRef.current = null;
             setActiveFilmRow((prev) => (prev !== null ? null : prev));
@@ -940,9 +970,9 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=1720%',
+          end: '+=2000%',
           pin: true,
-          scrub: 0.65,
+          scrub: 0.7,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: () => {
@@ -1417,8 +1447,29 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         );
       });
 
-      // Hold Other Works cleanly at end of scroll
-      masterTl.to({}, { duration: 1.0 }, 15.2);
+      // Hold Other Works cleanly before the outline balloon canopy lifts Skills over it
+      masterTl.to({}, { duration: 0.6 }, 15.2);
+
+      // 5c. Obsidian shader eats the white Other Works shader; SKILLS slices open at center
+      const skillsTitleClip = { v: 50 };
+      if (skillsTitleRef.current) {
+        const titleEl = skillsTitleRef.current;
+        masterTl.to(
+          skillsTitleClip,
+          {
+            v: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            onUpdate: () => {
+              titleEl.style.clipPath = `inset(0% ${skillsTitleClip.v.toFixed(2)}% 0% ${skillsTitleClip.v.toFixed(2)}%)`;
+            },
+          },
+          16.6
+        );
+      }
+
+      // Hold the full-viewport Obsidian Skills stage cleanly before unpinning into Contact
+      masterTl.to({}, { duration: 0.65 }, 17.4);
     }, sectionRef);
 
     return () => {
@@ -1989,6 +2040,14 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
           })}
         </div>
       </div>
+
+      {/* ===================================================================== */}
+      {/* 5c. Obsidian Skills Dissolve Eating Frozen Other Works                */}
+      {/* ===================================================================== */}
+      <SkillsetSection
+        stageRef={skillsetStageRef}
+        titleRef={skillsTitleRef}
+      />
 
       {/* ===================================================================== */}
       {/* 6. Physically Expanded Case Study / Quick-View Specimen (FLIP)        */}

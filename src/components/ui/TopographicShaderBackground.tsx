@@ -18,6 +18,8 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uMouseInfluence;
   uniform float uCrimsonMode;
   uniform float uWhiteMode;
+  uniform float uEatMode;
+  uniform float uEatProgress;
   uniform vec4 uDarkBand0;
   uniform vec4 uDarkBand1;
   uniform vec4 uDarkBand2;
@@ -204,13 +206,43 @@ const FRAGMENT_SHADER = /* glsl */ `
     float edgeVignette = smoothstep(1.35, 0.35, length(vUv - 0.5));
     color = mix(bgColor, color, edgeVignette);
 
+    if (uEatMode > 0.5) {
+      if (uEatProgress <= 0.001) {
+        gl_FragColor = vec4(0.0);
+        return;
+      }
+      if (uEatProgress >= 0.999) {
+        gl_FragColor = vec4(color, 1.0);
+        return;
+      }
+
+      // Bottom-to-top disjoint island eat: isolated obsidian pieces spawn ahead
+      // of the rising front and connect downward as new pieces capture above.
+      float aspect = uResolution.x / max(uResolution.y, 1.0);
+      vec2 aspectUv = vec2(vUv.x * aspect, vUv.y);
+      float macro = fbm(vec3(aspectUv * 3.1, 2.7));
+      float detail = snoise(vec3(aspectUv * 6.8 + vec2(macro * 0.65), 8.4));
+      float islands = clamp(0.5 + 0.36 * macro + 0.22 * detail, 0.0, 1.0);
+
+      float waveY = mix(-0.24, 1.26, uEatProgress);
+      float eatMask = step(vUv.y, waveY + (islands - 0.5) * 0.44);
+
+      if (eatMask < 0.5) {
+        gl_FragColor = vec4(0.0);
+        return;
+      }
+
+      gl_FragColor = vec4(color, 1.0);
+      return;
+    }
+
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
 interface TopographicShaderBackgroundProps {
   id?: string;
-  variant?: 'dark' | 'crimson';
+  variant?: 'dark' | 'crimson' | 'obsidian-dissolve';
 }
 
 export default function TopographicShaderBackground({
@@ -229,11 +261,16 @@ export default function TopographicShaderBackground({
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+    const isDissolve = variant === 'obsidian-dissolve';
+
     const renderer = new THREE.WebGLRenderer({
-      alpha: false,
+      alpha: isDissolve,
       antialias: false,
       powerPreference: 'high-performance',
     });
+    if (isDissolve) {
+      renderer.setClearColor(0x000000, 0);
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -247,6 +284,8 @@ export default function TopographicShaderBackground({
       uMouseInfluence: { value: 0 },
       uCrimsonMode: { value: variant === 'crimson' ? 1.0 : 0.0 },
       uWhiteMode: { value: 0.0 },
+      uEatMode: { value: isDissolve ? 1.0 : 0.0 },
+      uEatProgress: { value: 0.0 },
       uDarkBand0: { value: new THREE.Vector4(0, 0, 0, 0) },
       uDarkBand1: { value: new THREE.Vector4(0, 0, 0, 0) },
       uDarkBand2: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -284,11 +323,24 @@ export default function TopographicShaderBackground({
       window.addEventListener('topo-dark-bands', handleDarkBands);
     }
 
+    const handleObsidianEat = (e: Event) => {
+      if (!isDissolve) return;
+      const detail = (e as CustomEvent<{ progress: number }>).detail;
+      if (!detail) return;
+      uniforms.uEatProgress.value = Math.max(0, Math.min(1, detail.progress));
+      renderer.render(scene, camera);
+    };
+
+    if (isDissolve) {
+      window.addEventListener('topo-obsidian-eat', handleObsidianEat);
+    }
+
     const geometry = new THREE.PlaneGeometry(2, 2);
     const material = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
+      transparent: isDissolve,
       depthWrite: false,
       depthTest: false,
     });
@@ -352,6 +404,7 @@ export default function TopographicShaderBackground({
       lastTime = now;
 
       if (!isVisible) return;
+      if (isDissolve && uniforms.uEatProgress.value <= 0.001) return;
 
       elapsed += dt;
       uniforms.uTime.value = elapsed;
@@ -378,6 +431,7 @@ export default function TopographicShaderBackground({
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('topo-white-morph', handleWhiteMorph);
       window.removeEventListener('topo-dark-bands', handleDarkBands);
+      window.removeEventListener('topo-obsidian-eat', handleObsidianEat);
       document.removeEventListener('pointerleave', handlePointerLeave);
       geometry.dispose();
       material.dispose();

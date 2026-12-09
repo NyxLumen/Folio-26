@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Navigation from '@/components/navigation/Navigation';
 import MinimalScrollbar from '@/components/ui/MinimalScrollbar';
 import HeroShowcaseTransition from '@/sections/HeroShowcaseTransition';
+import ContactSection from '@/sections/ContactSection';
 import CircleReveal from '@/components/loader/CircleReveal';
 import { SharedQueenProvider } from '@/context/SharedQueenContext';
 
@@ -25,9 +26,10 @@ export default function App() {
           <Navigation />
         </div>
 
-        {/* LAYER 1: Unified Pinned Hero -> Card Stage -> Manifesto -> About -> Selected Work -> Other Works */}
+        {/* LAYER 1: Unified Pinned Hero -> Card Stage -> Manifesto -> About -> Selected Work -> Other Works -> Skills */}
         <main id="main-content">
           <HeroShowcaseTransition loaderComplete={loaderComplete} />
+          <ContactSection />
         </main>
 
         {/* Custom Minimal Auto-Hiding Scrollbar Pill */}
