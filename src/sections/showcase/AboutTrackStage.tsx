@@ -62,8 +62,8 @@ export default function AboutTrackStage({
             className="self-end text-right text-[clamp(2.2rem,5.4vw,5.2rem)] leading-[0.94] uppercase text-[#090909]"
             style={SPACE_GROTESK_STYLE}
           >
-            DESIGNER &amp; <br />
-            CREATIVE DEVELOPER.
+            I&apos;M ADITYA <br />
+            SHARMA.
           </p>
         </div>
 
@@ -78,19 +78,19 @@ export default function AboutTrackStage({
             className="text-[clamp(3rem,8.5vw,8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            SHARP
+            DESIGNER
           </span>
           <span
             className="self-center text-[clamp(3.6rem,11.5vw,11rem)] leading-[0.85] uppercase text-[#090909] whitespace-nowrap"
             style={INSTRUMENT_BOLD_STYLE}
           >
-            TYPOGRAPHY
+            WHO SHIPS
           </span>
           <span
             className="self-end text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            MEETS LIVE CODE.
+            PRODUCTION CODE.
           </span>
         </div>
 
@@ -105,16 +105,13 @@ export default function AboutTrackStage({
             className="self-start text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            CODE THAT{' '}
-            <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
-              PAINTS
-            </span>
+            WEBGL, GSAP,
           </span>
           <span
             className="self-end text-[clamp(3.2rem,9.8vw,9.2rem)] leading-[0.86] uppercase text-[#090909] whitespace-nowrap"
             style={INSTRUMENT_BOLD_STYLE}
           >
-            LIGHT &amp; DEPTH.
+            &amp; BRAND SYSTEMS.
           </span>
         </div>
 
@@ -129,19 +126,18 @@ export default function AboutTrackStage({
             className="self-start text-[clamp(2.6rem,7.6vw,7.2rem)] leading-[0.9] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            CRAFTED WITH{' '}
+            PARTNERING{' '}
             <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
-              PURPOSE
+              WITH
             </span>
-            .
           </p>
           <p
             className="self-end text-[clamp(2.6rem,7.6vw,7.2rem)] leading-[0.9] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            DRIVEN BY{' '}
+            BOLD{' '}
             <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
-              DETAIL
+              FOUNDERS
             </span>
             .
           </p>
@@ -158,19 +154,19 @@ export default function AboutTrackStage({
             className="self-start text-[clamp(2.8rem,8.5vw,8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            MOTION THAT
+            FROM FIRST
           </span>
           <span
             className="self-end text-[clamp(4rem,13vw,12rem)] leading-[0.82] uppercase text-[#090909] whitespace-nowrap"
             style={INSTRUMENT_BOLD_STYLE}
           >
-            FEELS
+            SKETCH
           </span>
           <span
             className="self-start text-[clamp(2.8rem,8.5vw,8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            NATURAL.
+            TO LAUNCH.
           </span>
         </div>
 
@@ -185,13 +181,13 @@ export default function AboutTrackStage({
             className="self-end text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            BUILT TO FEEL
+            ONE PERSON.
           </span>
           <span
             className="self-start text-[clamp(3.8rem,12vw,11.2rem)] leading-[0.84] uppercase text-[#090909] whitespace-nowrap"
             style={INSTRUMENT_BOLD_STYLE}
           >
-            EFFORTLESS.
+            AGENCY-GRADE.
           </span>
         </div>
 
@@ -206,16 +202,13 @@ export default function AboutTrackStage({
             className="text-[clamp(2.5rem,7.2vw,6.8rem)] leading-[0.88] uppercase text-white whitespace-nowrap"
             style={SPACE_GROTESK_STYLE}
           >
-            SIMPLE IDEAS.
+            YOUR VISION.
           </span>
           <span
-            className="text-[clamp(2.5rem,7.2vw,6.8rem)] leading-[0.86] uppercase text-white whitespace-nowrap"
-            style={SPACE_GROTESK_STYLE}
+            className="text-[clamp(2.5rem,7.2vw,6.8rem)] leading-[0.86] uppercase text-[#090909] whitespace-nowrap"
+            style={INSTRUMENT_BOLD_STYLE}
           >
-            <span className="text-[#090909]" style={INSTRUMENT_BOLD_STYLE}>
-              UNFORGETTABLE
-            </span>{' '}
-            EXECUTION.
+            MY EXECUTION.
           </span>
 
           <div className="w-[260px] sm:w-[340px] md:w-[400px] pt-6 sm:pt-8">

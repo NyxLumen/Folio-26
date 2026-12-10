@@ -17,47 +17,46 @@ export const INSTRUMENT_BOLD_STYLE: React.CSSProperties = {
 export const MANIFESTO_LINES = [
   {
     parts: [
-      { text: 'REDEFINING', serif: true },
-      { text: ' CRAFT,', serif: false },
+      { text: 'ZERO', serif: true },
+      { text: ' TEMPLATES,', serif: false },
     ],
   },
   {
     parts: [
-      { text: 'OBSESSED WITH ', serif: false },
-      { text: 'DETAIL', serif: true },
-      { text: ',', serif: false },
+      { text: 'NO ', serif: false },
+      { text: 'BORING', serif: true },
+      { text: ' SITES.', serif: false },
     ],
   },
   {
     parts: [
-      { text: 'BUILDING ', serif: false },
-      { text: 'DIGITAL', serif: true },
-      { text: ' WORLDS', serif: false },
+      { text: 'I BUILD ', serif: false },
+      { text: 'FLAGSHIP', serif: true },
     ],
   },
   {
     parts: [
-      { text: 'THAT MOVE ', serif: false },
-      { text: 'PEOPLE', serif: true },
-      { text: '.', serif: false },
+      { text: 'EXPERIENCES ', serif: false },
+      { text: 'THAT', serif: true },
     ],
   },
   {
     parts: [
-      { text: 'DESIGN & ', serif: false },
-      { text: 'ENGINEERING', serif: true },
+      { text: 'COMMAND ', serif: false },
+      { text: 'ATTENTION', serif: true },
     ],
   },
   {
     parts: [
-      { text: 'IN PURE ', serif: false },
-      { text: 'HARMONY.', serif: false },
+      { text: 'AND ', serif: false },
+      { text: 'CONVERT', serif: true },
+      { text: ' FAST.', serif: false },
     ],
   },
 ];
 
-export const QUOTE_LINE_1 = 'WE CRAFT IN MOTION\u00A0\u00A0\u00A0DESIGNED WITH OBSESSION\u00A0\u00A0\u00A0';
-export const QUOTE_LINE_2 = 'EVERY PIXEL INTENTIONAL\u00A0\u00A0\u00A0BEYOND THE ORDINARY\u00A0\u00A0\u00A0';
+export const QUOTE_LINE_1 = 'I CRAFT IN MOTION\u00A0\u00A0\u00A0DESIGNED WITH OBSESSION\u00A0\u00A0\u00A0';
+export const QUOTE_LINE_2 = 'BUILT TO CONVERT\u00A0\u00A0\u00A0ENGINEERED TO STAND OUT\u00A0\u00A0\u00A0';
 
 export {
   CARD_FLY_OUT_TARGETS,
