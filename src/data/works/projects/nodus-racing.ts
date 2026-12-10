@@ -28,4 +28,7 @@ export const nodusRacing: WorkProject = {
     'radial-gradient(circle at 20% 60%, #8E0B22 0%, #141418 58%, #090909 100%)',
   secondaryGradient:
     'linear-gradient(135deg, #090909 0%, #2B2B32 55%, #C20E2D 130%)',
+  links: {
+    live: 'https://nodus-racing.vercel.app/',
+  },
 };
