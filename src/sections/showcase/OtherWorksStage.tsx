@@ -1,6 +1,7 @@
 import type React from 'react';
-import type { WorkCardItem } from '@/components/ui/WorkDetailModal';
+import type { WorkCardItem } from '@/data/works/types';
 import { FILMSTRIP_ROWS, INSTRUMENT_BOLD_STYLE } from '@/data/showcaseData';
+import WorkMedia from '@/components/ui/WorkMedia';
 
 interface OtherWorksStageProps {
   otherWorksStageRef: React.RefObject<HTMLDivElement | null>;
@@ -91,7 +92,14 @@ export default function OtherWorksStage({
         className="flex flex-col select-none will-change-transform"
       >
         {FILMSTRIP_ROWS.map((row, rowIdx) => {
+          if (row.items.length === 0) return null;
           const isRowActive = activeFilmRow === rowIdx;
+          const trackItems =
+            row.items.length === 1
+              ? [row.items[0], row.items[0], row.items[0], row.items[0]]
+              : row.items.length === 2
+                ? [...row.items, ...row.items]
+                : row.items;
           return (
             <div
               key={rowIdx}
@@ -116,9 +124,9 @@ export default function OtherWorksStage({
                     key={copyKey}
                     className="flex items-center shrink-0 gap-8 sm:gap-12 pr-8 sm:pr-12"
                   >
-                    {row.items.map((item) => (
+                    {trackItems.map((item, itemIdx) => (
                       <button
-                        key={`${copyKey}-${item.id}`}
+                        key={`${copyKey}-${item.id}-${itemIdx}`}
                         type="button"
                         onClick={(e) => {
                           const mediaEl = e.currentTarget.querySelector(
@@ -141,15 +149,13 @@ export default function OtherWorksStage({
 
                         <div
                           data-film-media
-                          className={`w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden p-[4px] backdrop-blur-sm border shadow-[0_12px_32px_rgba(9,9,9,0.14)] transition-[transform,border-color,background-color] duration-200 group-hover/item:scale-[1.04] ${
-                            isRowActive
-                              ? 'bg-white/10 border-white/25 group-hover/item:!border-[#F00038]'
-                              : 'bg-white/25 border-[#090909]/15'
-                          }`}
+                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden shadow-[0_12px_32px_rgba(9,9,9,0.14)] transition-transform duration-200 group-hover/item:scale-[1.04]"
                         >
-                          <div
-                            className="w-full h-full"
-                            style={{ background: item.accentGradient }}
+                          <WorkMedia
+                            media={item.cover}
+                            fallbackGradient={item.accentGradient}
+                            altFallback={item.title}
+                            showGrid={false}
                           />
                         </div>
                       </button>

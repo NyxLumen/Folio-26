@@ -85,6 +85,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
   } | null>(null);
   const isExpandedRef = useRef(false);
   isExpandedRef.current = expandedState !== null;
+  const alignSelectedWorkRef = useRef<((onAligned: () => void) => void) | null>(null);
 
   const { sigPaths, sigViewBoxWidth, sigHeight } = useSignaturePaths();
 
@@ -140,6 +141,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
       isOtherWorksActiveRef,
       pointerSpeedYRef,
       isExpandedRef,
+      alignSelectedWorkRef,
     },
     sigPaths,
     resetHoverBands,
@@ -148,6 +150,14 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
   const handleSelectCard = (card: WorkCardItem, sourceEl: HTMLElement | null) => {
     setExpandedState({ card, sourceEl });
+  };
+
+  const handleSelectSelectedCard = (card: WorkCardItem, sourceEl: HTMLElement | null) => {
+    if (alignSelectedWorkRef.current) {
+      alignSelectedWorkRef.current(() => setExpandedState({ card, sourceEl }));
+    } else {
+      setExpandedState({ card, sourceEl });
+    }
   };
 
   return (
@@ -211,7 +221,7 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
         workWordMorphRef={workWordMorphRef}
         workCardOuterRefs={workCardOuterRefs}
         workCardInnerRefs={workCardInnerRefs}
-        onSelectCard={handleSelectCard}
+        onSelectCard={handleSelectSelectedCard}
       />
 
       {/* 5b. Other Works Filmstrips */}

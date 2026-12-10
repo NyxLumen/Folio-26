@@ -1,28 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { gsap } from '@/lib/gsap';
+import type { WorkCardItem, WorkGalleryItem } from '@/data/works/types';
+import WorkMedia from './WorkMedia';
 
-export interface WorkCardItem {
-  id: string;
-  kind: 'case-study' | 'quick-view';
-  title: string;
-  thesis: string;
-  discipline: string;
-  role: string;
-  year: string;
-  summary: string;
-  challenge: string;
-  craft: string;
-  outcome: string;
-  stack: string[];
-  depth: number;
-  entryFrom: { x: string; y: string };
-  positionClass: string;
-  previewAspectClass: string;
-  accentGradient: string;
-  secondaryGradient: string;
-}
+export type { WorkCardItem };
 
 interface WorkDetailModalProps {
   card: WorkCardItem;
@@ -361,15 +344,13 @@ export default function WorkDetailModal({
           ref={closingCoverRef}
           aria-hidden="true"
           className="hidden absolute top-0 left-0 w-full z-20 pointer-events-none overflow-hidden"
-          style={{ background: card.accentGradient }}
         >
-          <div
-            className="absolute inset-0 opacity-20 mix-blend-overlay"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)',
-              backgroundSize: '32px 32px',
-            }}
+          <WorkMedia
+            media={card.cover}
+            fallbackGradient={card.accentGradient}
+            altFallback={card.title}
+            gridSize={32}
+            priority
           />
         </div>
 
@@ -382,15 +363,13 @@ export default function WorkDetailModal({
           <div
             ref={heroMediaRef}
             className="relative w-full shrink-0"
-            style={{ background: card.accentGradient }}
           >
-            <div
-              className="absolute inset-0 opacity-20 mix-blend-overlay"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-              }}
+            <WorkMedia
+              media={card.cover}
+              fallbackGradient={card.accentGradient}
+              altFallback={card.title}
+              gridSize={32}
+              priority
             />
             <button
               ref={closeBtnRef}
@@ -442,77 +421,57 @@ export default function WorkDetailModal({
                   </dl>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8 border-t border-[#090909]/12 items-start">
-                  <h4
-                    className="md:col-span-4 text-2xl sm:text-3xl text-[#090909]"
-                    style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
-                  >
-                    The challenge
-                  </h4>
-                  <p
-                    className="md:col-span-8 text-[15px] sm:text-base text-[#27272B] leading-[1.72] max-w-[58ch]"
-                    style={{ fontFamily: "'Geist', sans-serif" }}
-                  >
-                    {card.challenge}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                  <figure className="md:col-span-7 flex flex-col gap-2.5">
-                    <div
-                      className="w-full aspect-[16/10]"
-                      style={{ background: card.secondaryGradient }}
-                    />
-                    <figcaption
-                      className="text-xs text-[#5A5A62]"
+                {card.challenge && (
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8 border-t border-[#090909]/12 items-start">
+                    <h4
+                      className="md:col-span-4 text-2xl sm:text-3xl text-[#090909]"
+                      style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
+                    >
+                      The challenge
+                    </h4>
+                    <p
+                      className="md:col-span-8 text-[15px] sm:text-base text-[#27272B] leading-[1.72] max-w-[58ch]"
                       style={{ fontFamily: "'Geist', sans-serif" }}
                     >
-                      Placeholder frame for system overview and typography hierarchy.
-                    </figcaption>
-                  </figure>
-                  <figure className="md:col-span-5 flex flex-col gap-2.5">
-                    <div
-                      className="w-full aspect-[4/3]"
-                      style={{ background: card.accentGradient }}
-                    />
-                    <figcaption
-                      className="text-xs text-[#5A5A62]"
+                      {card.challenge}
+                    </p>
+                  </div>
+                )}
+
+                {card.gallery && card.gallery.length > 0 && (
+                  <CaseStudyGallery
+                    items={card.gallery}
+                    fallbackGradient={card.secondaryGradient}
+                    title={card.title}
+                  />
+                )}
+
+                {card.craft && (
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8 border-t border-[#090909]/12 items-start">
+                    <h4
+                      className="md:col-span-4 text-2xl sm:text-3xl text-[#090909]"
+                      style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
+                    >
+                      Craft &amp; execution
+                    </h4>
+                    <p
+                      className="md:col-span-8 text-[15px] sm:text-base text-[#27272B] leading-[1.72] max-w-[58ch]"
                       style={{ fontFamily: "'Geist', sans-serif" }}
                     >
-                      Placeholder detail capture for interactive state.
-                    </figcaption>
-                  </figure>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8 border-t border-[#090909]/12 items-start">
-                  <h4
-                    className="md:col-span-4 text-2xl sm:text-3xl text-[#090909]"
-                    style={{ fontFamily: "'Harmond', Georgia, serif", fontWeight: 600 }}
-                  >
-                    Craft &amp; execution
-                  </h4>
-                  <p
-                    className="md:col-span-8 text-[15px] sm:text-base text-[#27272B] leading-[1.72] max-w-[58ch]"
-                    style={{ fontFamily: "'Geist', sans-serif" }}
-                  >
-                    {card.craft}
-                  </p>
-                </div>
-
-                <div
-                  className="w-full aspect-[21/9]"
-                  style={{ background: card.secondaryGradient }}
-                />
+                      {card.craft}
+                    </p>
+                  </div>
+                )}
 
                 <div
                   className="pt-8 border-t border-[#090909]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
                   style={{ fontFamily: "'Geist', sans-serif" }}
                 >
-                  <p className="text-sm text-[#27272B] max-w-[50ch]">{card.outcome}</p>
-                  <div className="flex items-center gap-4 shrink-0">
-                    <span className="text-xs text-[#C20E2D] font-medium">
-                      Live link pending
-                    </span>
+                  <p className="text-sm text-[#27272B] max-w-[50ch]">
+                    {card.outcome || card.summary}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-4 shrink-0">
+                    <WorkLinkActions links={card.links} />
                     <button
                       type="button"
                       onClick={handleRequestClose}
@@ -561,14 +520,12 @@ export default function WorkDetailModal({
                     </div>
                   </dl>
 
-                  <div className="pt-4 border-t border-[#090909]/12 flex items-center justify-between gap-4">
-                    <span className="text-xs text-[#C20E2D] font-medium">
-                      Experiment slot
-                    </span>
+                  <div className="pt-4 border-t border-[#090909]/12 flex flex-wrap items-center justify-between gap-4">
+                    <WorkLinkActions links={card.links} />
                     <button
                       type="button"
                       onClick={handleRequestClose}
-                      className="px-4 py-2 bg-[#090909] text-white text-xs font-medium hover:bg-[#C20E2D] transition-colors cursor-pointer"
+                      className="px-4 py-2 bg-[#090909] text-white text-xs font-medium hover:bg-[#C20E2D] transition-colors cursor-pointer ml-auto"
                     >
                       Close
                     </button>
@@ -596,5 +553,105 @@ export default function WorkDetailModal({
       </div>
     </div>,
     document.body
+  );
+}
+
+function WorkLinkActions({
+  links,
+}: {
+  links?: WorkCardItem['links'];
+}) {
+  const hasAny = Boolean(links?.live || links?.repo || links?.prototype);
+  if (!hasAny) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {links?.live && (
+        <a
+          href={links.live}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C20E2D] hover:text-[#090909] transition-colors"
+        >
+          <span>{links.liveLabel ?? 'Visit live site'}</span>
+          <ArrowUpRight size={14} />
+        </a>
+      )}
+      {links?.prototype && (
+        <a
+          href={links.prototype}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#090909]/75 hover:text-[#C20E2D] transition-colors"
+        >
+          <span>Prototype</span>
+          <ArrowUpRight size={14} />
+        </a>
+      )}
+      {links?.repo && (
+        <a
+          href={links.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#090909]/75 hover:text-[#C20E2D] transition-colors"
+        >
+          <span>Source</span>
+          <ArrowUpRight size={14} />
+        </a>
+      )}
+    </div>
+  );
+}
+
+function CaseStudyGallery({
+  items,
+  fallbackGradient,
+  title,
+}: {
+  items: WorkGalleryItem[];
+  fallbackGradient: string;
+  title: string;
+}) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      {items.map((item, idx) => {
+        const spanClass =
+          item.layout === 'wide'
+            ? 'md:col-span-12'
+            : item.layout === 'third'
+              ? 'md:col-span-4'
+              : 'md:col-span-6';
+        const aspectClass =
+          item.aspectClass ??
+          (item.layout === 'wide'
+            ? 'aspect-[21/9]'
+            : item.layout === 'third'
+              ? 'aspect-[4/5]'
+              : 'aspect-[16/10]');
+
+        return (
+          <figure key={idx} className={`${spanClass} flex flex-col gap-2.5`}>
+            <div className={`w-full overflow-hidden ${aspectClass}`}>
+              <WorkMedia
+                media={item.media}
+                fallbackGradient={item.fallbackGradient ?? fallbackGradient}
+                altFallback={item.caption ?? `${title} frame ${idx + 1}`}
+                showGrid={!item.media}
+              />
+            </div>
+            {item.caption && (
+              <figcaption
+                className="text-xs text-[#5A5A62]"
+                style={{ fontFamily: "'Geist', sans-serif" }}
+              >
+                {item.caption}
+              </figcaption>
+            )}
+          </figure>
+        );
+      })}
+    </div>
   );
 }

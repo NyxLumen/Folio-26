@@ -51,6 +51,7 @@ export interface ShowcaseTimelineRefs {
   isOtherWorksActiveRef: React.MutableRefObject<boolean>;
   pointerSpeedYRef: React.MutableRefObject<number>;
   isExpandedRef: React.MutableRefObject<boolean>;
+  alignSelectedWorkRef: React.MutableRefObject<((onAligned: () => void) => void) | null>;
 }
 
 interface UseShowcaseTimelineOptions {
@@ -111,6 +112,7 @@ export function useShowcaseTimeline({
     isOtherWorksActiveRef,
     pointerSpeedYRef,
     isExpandedRef,
+    alignSelectedWorkRef,
   } = refs;
 
   useEffect(() => {
@@ -225,10 +227,10 @@ export function useShowcaseTimeline({
             const normX = Math.max(-1, Math.min(1, dx / (rect.width * 1.15)));
             const normY = Math.max(-1, Math.min(1, dy / (rect.height * 1.25)));
 
-            targetRy = normX * 16 * (0.35 + 0.65 * proximity);
-            targetRx = -normY * 14 * (0.35 + 0.65 * proximity);
-            targetPx = dx * 0.19 * proximity * depth;
-            targetPy = dy * 0.19 * proximity * depth;
+            targetRy = normX * 8 * (0.35 + 0.65 * proximity);
+            targetRx = -normY * 7 * (0.35 + 0.65 * proximity);
+            targetPx = dx * 0.095 * proximity * depth;
+            targetPy = dy * 0.095 * proximity * depth;
             targetGx = Math.max(0, Math.min(100, ((pointerClient.x - rect.left) / Math.max(rect.width, 1)) * 100));
             targetGy = Math.max(0, Math.min(100, ((pointerClient.y - rect.top) / Math.max(rect.height, 1)) * 100));
           }
@@ -275,6 +277,21 @@ export function useShowcaseTimeline({
     if (!prefersReducedMotion) {
       gsap.ticker.add(tickMotion);
     }
+
+    const WORK_ALIGNED_TIME = 12.12;
+    let activeAlignTween: gsap.core.Tween | null = null;
+    let activeSettleCall: gsap.core.Tween | null = null;
+
+    const cancelWorkAlign = () => {
+      if (activeAlignTween) {
+        activeAlignTween.kill();
+        activeAlignTween = null;
+      }
+      if (activeSettleCall) {
+        activeSettleCall.kill();
+        activeSettleCall = null;
+      }
+    };
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
@@ -411,8 +428,8 @@ export function useShowcaseTimeline({
         onUpdate: () => {
           const t = masterTl.time();
           syncWhiteBackdrop(t);
-          const workInteractive = t >= 10.9 && t < 12.22;
-          isWorkActiveRef.current = t >= 10.55 && t < 12.28;
+          const workInteractive = t >= 10.8 && t < 12.85;
+          isWorkActiveRef.current = t >= 10.55 && t < 12.85;
           if (workStageRef.current) {
             workStageRef.current.style.pointerEvents = workInteractive ? 'auto' : 'none';
           }
@@ -951,9 +968,43 @@ export function useShowcaseTimeline({
 
       // Hold cleanly on completed CTA
       masterTl.to({}, { duration: 0.45 }, 18.85);
+
+      alignSelectedWorkRef.current = (onAligned: () => void) => {
+        const st = masterTl.scrollTrigger;
+        const t = masterTl.time();
+        if (!st || (t >= 11.98 && t <= 12.16)) {
+          onAligned();
+          return;
+        }
+
+        cancelWorkAlign();
+        const duration = masterTl.duration();
+        const progress = duration > 0 ? WORK_ALIGNED_TIME / duration : 0;
+        const targetY = st.start + (st.end - st.start) * progress;
+        const scrollProxy = { y: window.scrollY };
+
+        activeAlignTween = gsap.to(scrollProxy, {
+          y: targetY,
+          duration: 0.65,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            window.scrollTo(0, scrollProxy.y);
+          },
+          onComplete: () => {
+            activeAlignTween = null;
+            ScrollTrigger.update();
+            activeSettleCall = gsap.delayedCall(0.18, () => {
+              activeSettleCall = null;
+              onAligned();
+            });
+          },
+        });
+      };
     }, sectionRef);
 
     return () => {
+      cancelWorkAlign();
+      alignSelectedWorkRef.current = null;
       gsap.ticker.remove(tickMotion);
       window.removeEventListener('pointermove', onWorkPointerMove);
       document.removeEventListener('pointerleave', onWorkPointerLeave);
@@ -969,6 +1020,7 @@ export function useShowcaseTimeline({
     aboutBlockRefs,
     aboutGhostRef,
     aboutTrackRef,
+    alignSelectedWorkRef,
     cleanupHoverState,
     contactRefsRef,
     filmRowRefs,
