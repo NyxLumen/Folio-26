@@ -73,7 +73,7 @@ export default function SelectedWorkStage({
             </span>
             <span
               ref={workWordMorphRef}
-              className="inline-block text-[#090909] uppercase leading-[0.95] whitespace-nowrap absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              className="inline-block text-[#090909] uppercase leading-[0.9] whitespace-nowrap absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"
               style={{ ...INSTRUMENT_BOLD_STYLE, opacity: 0 }}
             >
               Works

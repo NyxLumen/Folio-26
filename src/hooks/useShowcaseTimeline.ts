@@ -334,8 +334,8 @@ export function useShowcaseTimeline({
             ? (parseFloat(getComputedStyle(selectedWrapRef.current).fontSize) || 64) * 0.23
             : 14,
       });
-      gsap.set(workWordUpperRef.current, { opacity: 1, color: '#C20E2D', scaleY: 1, filter: 'blur(0px)' });
-      gsap.set(workWordMorphRef.current, { opacity: 0, scaleY: 0.88, filter: 'blur(4px)' });
+      gsap.set(workWordUpperRef.current, { opacity: 1, color: '#C20E2D', scaleY: 1 });
+      gsap.set(workWordMorphRef.current, { opacity: 0, scaleY: 1 });
       gsap.set(workStageRef.current, { pointerEvents: 'none' });
       workCardOuterRefs.current.forEach((card, idx) => {
         const from = SELECTED_WORK_CARDS[idx]?.entryFrom ?? { x: '55vw', y: '0vh' };
@@ -803,24 +803,30 @@ export function useShowcaseTimeline({
       //    c) Centered "WORK" morphs into "Works" & glides to the #other-works heading anchor
       const getMorphDelta = () => {
         const titleEl = workTitleRef.current;
+        const wrapEl = workWordWrapRef.current;
         const upperEl = workWordUpperRef.current;
+        const morphEl = workWordMorphRef.current;
         const headingEl = otherHeadingRef.current;
         const dstSpan = otherWorksSpanRef.current;
-        if (!titleEl || !upperEl || !headingEl || !dstSpan) {
+        if (!titleEl || !wrapEl || !upperEl || !morphEl || !headingEl || !dstSpan) {
           return { x: 0, y: 0, scale: 0.55 };
         }
         const titleRect = titleEl.getBoundingClientRect();
         const headingRect = headingEl.getBoundingClientRect();
-        const srcCenterX = titleRect.left + titleRect.width * 0.5;
-        const srcCenterY = titleRect.top + titleRect.height * 0.5;
-        const dstCenterX = headingRect.left + dstSpan.offsetWidth * 0.5;
-        const dstCenterY = headingRect.top + dstSpan.offsetHeight * 0.5;
         const srcFontSize = parseFloat(getComputedStyle(upperEl).fontSize) || 100;
         const dstFontSize = parseFloat(getComputedStyle(dstSpan).fontSize) || 56;
+        const scale = dstFontSize / Math.max(srcFontSize, 1);
+        // workWordMorphRef is left-0 inside workWordWrapRef, so its scaled center sits
+        // half of (morphWidth - wrapWidth) * scale to the right of wrapEl's center.
+        const extraHalf = (morphEl.offsetWidth - wrapEl.offsetWidth) * 0.5 * scale;
+        const srcCenterX = titleRect.left + titleRect.width * 0.5;
+        const srcCenterY = titleRect.top + titleRect.height * 0.5;
+        const dstCenterX = headingRect.left + dstSpan.offsetWidth * 0.5 - extraHalf;
+        const dstCenterY = headingRect.top + dstSpan.offsetHeight * 0.5;
         return {
           x: dstCenterX - srcCenterX,
           y: dstCenterY - srcCenterY,
-          scale: dstFontSize / Math.max(srcFontSize, 1),
+          scale,
         };
       };
 
@@ -847,16 +853,16 @@ export function useShowcaseTimeline({
           )
           .to(
             workWordUpperRef.current,
-            { opacity: 0, scaleY: 0.88, filter: 'blur(5px)', duration: 0.09, ease: 'power2.in' },
-            13.76
+            { opacity: 0, duration: 0.12, ease: 'power1.inOut' },
+            13.68
           );
       }
 
       if (workWordMorphRef.current) {
         masterTl.to(
           workWordMorphRef.current,
-          { opacity: 1, scaleY: 1, filter: 'blur(0px)', duration: 0.09, ease: 'power2.out' },
-          13.85
+          { opacity: 1, duration: 0.12, ease: 'power1.inOut' },
+          13.68
         );
       }
 
@@ -878,7 +884,7 @@ export function useShowcaseTimeline({
             ease: 'power2.out',
             immediateRender: false,
           },
-          14.24
+          14.28
         );
       }
 
@@ -892,7 +898,7 @@ export function useShowcaseTimeline({
             ease: 'power3.inOut',
             immediateRender: false,
           },
-          14.24
+          14.28
         );
       }
 

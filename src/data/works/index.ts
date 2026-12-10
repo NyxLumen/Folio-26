@@ -26,6 +26,8 @@ export const OTHER_WORK_IDS: string[] = [
   'crimson-ronin',
   'rise',
   'sandwave',
+  'misty',
+  'monolith',
 ];
 
 function resolveProject(id: string): WorkProject | null {

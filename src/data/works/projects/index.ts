@@ -15,6 +15,8 @@ import { film01 } from './film-01';
 import { crimsonRonin } from './crimson-ronin';
 import { rise } from './rise';
 import { sandwave } from './sandwave';
+import { misty } from './misty';
+import { monolith } from './monolith';
 import { film02 } from './film-02';
 import { film03 } from './film-03';
 import { film04 } from './film-04';
@@ -42,6 +44,8 @@ export const ALL_PROJECTS: WorkProject[] = [
   crimsonRonin,
   rise,
   sandwave,
+  misty,
+  monolith,
   film02,
   film03,
   film04,
