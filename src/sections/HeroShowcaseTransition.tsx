@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import Hero from '@/sections/Hero';
 import { useSharedQueen } from '@/context/SharedQueenContext';
 import TopographicShaderBackground from '@/components/ui/TopographicShaderBackground';
-import WorkDetailModal, { type WorkCardItem } from '@/components/ui/WorkDetailModal';
+import type { WorkCardItem } from '@/components/ui/WorkDetailModal';
 import ContactSection, { type ContactSectionRefs } from '@/sections/ContactSection';
+
+const WorkDetailModal = lazy(() => import('@/components/ui/WorkDetailModal'));
 import MarqueeStage from '@/sections/showcase/MarqueeStage';
 import ManifestoStage from '@/sections/showcase/ManifestoStage';
 import AboutTrackStage from '@/sections/showcase/AboutTrackStage';
@@ -244,11 +246,13 @@ export default function HeroShowcaseTransition({ loaderComplete }: HeroShowcaseT
 
       {/* 6. Physically Expanded Case Study / Quick-View Specimen (FLIP) */}
       {expandedState && (
-        <WorkDetailModal
-          card={expandedState.card}
-          sourceEl={expandedState.sourceEl}
-          onClosed={() => setExpandedState(null)}
-        />
+        <Suspense fallback={null}>
+          <WorkDetailModal
+            card={expandedState.card}
+            sourceEl={expandedState.sourceEl}
+            onClosed={() => setExpandedState(null)}
+          />
+        </Suspense>
       )}
     </section>
   );

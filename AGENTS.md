@@ -34,8 +34,6 @@ All agents and contributors working on this project must adhere to the following
   5. **Other Works** (`#other-works`) — 3 counter-scrolling velocity filmstrips with shader dark-band hover reveals (`topo-dark-bands`).
   6. **Contact** (`#contact`, `src/sections/ContactSection.tsx`) — Obsidian-dissolve topography shader (`topo-obsidian-eat`, `variant="obsidian-dissolve"`) revealing the final CTA and footer.
 
-> **Note on unused/legacy files**: `CreativeInterlude.tsx`, `SelectedWorkSection.tsx`, `FlowingFluidCanvas.tsx`, and `*Placeholder.tsx` are not mounted in `src/App.tsx`. Check `src/App.tsx` and `HeroShowcaseTransition.tsx` before editing any section.
-
 ---
 
 ## 3. Visual Identity & Brand System
@@ -63,7 +61,7 @@ All agents and contributors working on this project must adhere to the following
 - Use **GSAP** (`ScrollTrigger` and `@gsap/react` `useGSAP`) for all timeline and scroll choreography.
 - **Three.js** is used for the procedural 3D Queen (`Queen3DCanvas.tsx` + `queenProfileData.ts`) and custom GLSL topography backdrops (`TopographicShaderBackground.tsx`). Keep WebGL usage lean, pause render loops when off-screen/faded out, and dispose geometries, materials, textures, and renderers on unmount.
 - Always clean up GSAP contexts (`ctx.revert()` inside `useEffect` / `useGSAP`, never inside event callbacks), `ScrollTrigger` instances, `requestAnimationFrame` loops, observers, timers, and event listeners on unmount.
-- Avoid introducing extraneous animation libraries (do not add Lenis unless explicitly planned; `framer-motion` currently remains only in `src/components/ui/signature.tsx` and is a candidate for removal in favor of GSAP).
+- Avoid introducing extraneous animation libraries (do not add Lenis unless explicitly planned; all UI, SVG signature, and scroll animations run on GSAP).
 - Strictly respect `prefers-reduced-motion` and touch-device (`pointer: coarse`) behavior.
 
 ---

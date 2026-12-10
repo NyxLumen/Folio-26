@@ -14,6 +14,18 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'gsap-vendor': ['gsap', '@gsap/react'],
+          'three-vendor': ['three'],
+          'opentype-vendor': ['opentype.js'],
+        },
+      },
+    },
+  },
   server: {
     port: 3000,
     open: false,
