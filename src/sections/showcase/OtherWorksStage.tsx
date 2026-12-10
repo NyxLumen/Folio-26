@@ -137,7 +137,7 @@ export default function OtherWorksStage({
                         className="group/item flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
                       >
                         <span
-                          className={`text-[clamp(2rem,4.6vw,4.25rem)] leading-none uppercase whitespace-nowrap transition-colors ${
+                          className={`text-[clamp(1.5rem,3.4vw,3.1rem)] leading-none uppercase whitespace-nowrap transition-colors ${
                             isRowActive
                               ? 'text-white duration-180 group-hover/item:!text-[#F00038]'
                               : 'text-[#090909] duration-140'
