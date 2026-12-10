@@ -22,18 +22,19 @@ All agents and contributors working on this project must adhere to the following
 
 ## 2. Architecture & Site Structure
 
-**FOLIO 26** is a strictly client-side, single-page continuous portfolio (`src/App.tsx`, no router) structured as **7 sequential full-viewport sections** wrapped in `SharedQueenProvider`:
+**FOLIO 26** is a strictly client-side, single-page continuous portfolio (`src/App.tsx`, no router) wrapped in `SharedQueenProvider`:
 
-1. **`01` Hero** (`#hero`, `src/sections/Hero.tsx` + `KineticHeadline.tsx` + `Queen3DCanvas.tsx`) — Kinetic condensed/script typography masked over a procedural 3D faceted Queen.
-2. **`02` Creative Interlude** (`#creative-interlude`, `src/sections/CreativeInterlude.tsx`) — Pinned `ScrollTrigger` visual-poetry sequence sharing the 3D Queen via `SharedQueenContext`.
-3. **`03` About** (`#about`, `src/sections/AboutPlaceholder.tsx`) — *Structural placeholder*
-4. **`04` Selected Work** (`#work` / `#selected-work`, `src/sections/SelectedWorkPlaceholder.tsx`) — *Structural placeholder*
-5. **`05` Other Works** (`#other-works`, `src/sections/OtherWorksPlaceholder.tsx`) — *Structural placeholder*
-6. **`06` Skillset** (`#skillset`, `src/sections/SkillsetPlaceholder.tsx`) — *Structural placeholder*
-7. **`07` Contact** (`#contact`, `src/sections/ContactPlaceholder.tsx`) — *Structural placeholder*
+- **Opening Sequence**: `CircleReveal` + `SignatureLoader` (`src/components/loader/CircleReveal.tsx`, `SignatureLoader.tsx`, and `src/components/ui/signature.tsx` using `opentype.js` + `Lastoria`), bypassable via `?skipLoader`.
+- **Fixed Navigation & Chrome**: `Navigation.tsx` (`z-40`, dynamically adapts light/dark contrast via the `nav-light-bg` custom event) and `MinimalScrollbar.tsx` (custom auto-hiding scroll pill; native scrollbars are hidden in `globals.css`).
+- **Unified Pinned Showcase** (`<main id="main-content">` → `src/sections/HeroShowcaseTransition.tsx`): A single pinned `ScrollTrigger` timeline (`end: '+=2050%'`, `scrub: 0.65`) orchestrating all stages sequentially:
+  1. **Hero & Card Stage** (`#hero`, `src/sections/Hero.tsx` + `KineticHeadline.tsx` + `Queen3DCanvas.tsx`) — Kinetic condensed/serif typography masked over a procedural 3D faceted Queen, shrinking into a floating card on scroll.
+  2. **Crimson Backdrop, Dual Marquee & Manifesto** (`TopographicShaderBackground` `variant="crimson"`) — Velocity-boosted quote tracks and obsidian wipe-revealed manifesto lines.
+  3. **Side-Scrolling About Track** (`#about`) — 7-beat horizontal track with ghost parallax, velocity skew, and a scrubbed `Lastoria` SVG signature.
+  4. **Selected Work** (`#work`) — Crimson-to-white topography morph (`topo-white-morph`), centered morphing heading, 6 floating interactive cards (`FloatingWorkCard.tsx`), and FLIP-expanded modal (`WorkDetailModal.tsx`).
+  5. **Other Works** (`#other-works`) — 3 counter-scrolling velocity filmstrips with shader dark-band hover reveals (`topo-dark-bands`).
+  6. **Contact** (`#contact`, `src/sections/ContactSection.tsx`) — Obsidian-dissolve topography shader (`topo-obsidian-eat`, `variant="obsidian-dissolve"`) revealing the final CTA and footer.
 
-- **Opening Sequence**: `CircleReveal` + `SignatureLoader` (`Signature.tsx` using `opentype.js` + `Lastoria`), bypassable via `?skipLoader`.
-- **Fixed Navigation**: `Navigation.tsx` (`z-40`) floating above Hero (`z-10`), Shared Queen (`z-20`), and downstream sections (`z-30`).
+> **Note on unused/legacy files**: `CreativeInterlude.tsx`, `SelectedWorkSection.tsx`, `FlowingFluidCanvas.tsx`, and `*Placeholder.tsx` are not mounted in `src/App.tsx`. Check `src/App.tsx` and `HeroShowcaseTransition.tsx` before editing any section.
 
 ---
 
@@ -45,15 +46,14 @@ All agents and contributors working on this project must adhere to the following
   - Primary Text: `#FFFFFF` (`--color-foreground` / `text-foreground`)
   - Muted / Secondary: `#8E8E93` (`--color-muted`) and `#636366` (`--color-muted-dark`)
   - Borders / Separators: `#1F1F1F` (`--color-border`) and `#171717` (`--color-border-subtle`)
-  - Crimson Accent: `#F00038` (target brand crimson used in Interlude & section indices; note `--color-accent` in `globals.css`, `CircleReveal`, and `KineticHeadline` currently still reference `#E40804` — prefer unifying via design tokens rather than introducing new reds).
+  - Crimson Accent: `#C20E2D` (`--color-accent` / `--accent` in `globals.css`); `#F00038` and `#E40804` also appear in a few accent/selection spots (`index.html`, filmstrip hover). Prefer `--color-accent` (`#C20E2D`) for consistency.
 - **Typography Tokens** (`src/styles/fonts.css` & `src/styles/globals.css`):
-  - `Moara` (`--font-moara` / `font-moara`): Primary editorial display & body typography. *Single static weight file — avoid `font-bold` faux-bolding.*
-  - `Bebas Neue` (`--font-bebas` / `font-bebas`): Hero kinetic headline condensed display font.
-  - `Petit Formal Script` (`--font-petite-formal` / `font-petite-formal`): Hero kinetic letter-interruption alternate script.
-  - `Lastoria` (`--font-lastoria` / `font-lastoria`): Signature wordmark & animated SVG loader.
-  - `Holiday` (`--font-holiday` / `font-holiday`): Handwritten signature accent font.
-  - `Citadel` (`--font-citadel` / `font-citadel`): Micro-labels, section indices, and editorial metadata.
-  - `Roboto` (`--font-roboto` / `font-roboto`): Clean secondary sans-serif for navigation and UI copy.
+  - `Lastoria` (`--font-lastoria` / `font-lastoria`): Signature script font (`SignatureLoader` & wordmark).
+  - `Humane` (`--font-humane` / `font-humane`): Ultra-condensed grotesque display.
+  - `Harmond` (`--font-harmond` / `font-harmond`): High-contrast condensed serif for section headings.
+  - `Moniqa` (`--font-moniqa` / `font-moniqa`): Tall condensed editorial serif for Hero interruption.
+  - `Nohemi` (`--font-nohemi` / `--font-sans`): Contemporary geometric sans-serif for body & statements.
+  - `Geist` (`--font-geist`) & `Geist Mono` (`--font-geist-mono` / `--font-mono`): Clean UI sans & technical monospace.
 - Do not invent font files or substitute unrelated random fonts.
 
 ---
@@ -61,9 +61,9 @@ All agents and contributors working on this project must adhere to the following
 ## 4. Animation & Motion Architecture
 
 - Use **GSAP** (`ScrollTrigger` and `@gsap/react` `useGSAP`) for all timeline and scroll choreography.
-- **Three.js** is used exclusively for the procedural 3D Queen (`Queen3DCanvas.tsx` + `queenProfileData.ts`). Keep WebGL usage lean, pause render loops when off-screen/faded out, and dispose geometries, materials, textures, and renderers on unmount.
+- **Three.js** is used for the procedural 3D Queen (`Queen3DCanvas.tsx` + `queenProfileData.ts`) and custom GLSL topography backdrops (`TopographicShaderBackground.tsx`). Keep WebGL usage lean, pause render loops when off-screen/faded out, and dispose geometries, materials, textures, and renderers on unmount.
 - Always clean up GSAP contexts (`ctx.revert()` inside `useEffect` / `useGSAP`, never inside event callbacks), `ScrollTrigger` instances, `requestAnimationFrame` loops, observers, timers, and event listeners on unmount.
-- Avoid introducing extraneous animation libraries (do not add Lenis unless explicitly planned; `framer-motion` currently remains only in `Signature.tsx` and is a candidate for removal in favor of GSAP).
+- Avoid introducing extraneous animation libraries (do not add Lenis unless explicitly planned; `framer-motion` currently remains only in `src/components/ui/signature.tsx` and is a candidate for removal in favor of GSAP).
 - Strictly respect `prefers-reduced-motion` and touch-device (`pointer: coarse`) behavior.
 
 ---
