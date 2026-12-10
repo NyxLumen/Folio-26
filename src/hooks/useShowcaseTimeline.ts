@@ -292,6 +292,7 @@ export function useShowcaseTimeline({
         activeSettleCall = null;
       }
     };
+    let navigateHandler: ((e: Event) => void) | null = null;
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
@@ -969,23 +970,40 @@ export function useShowcaseTimeline({
       // Hold cleanly on completed CTA
       masterTl.to({}, { duration: 0.45 }, 18.85);
 
-      alignSelectedWorkRef.current = (onAligned: () => void) => {
+      const STAGE_TIME_MAP: Record<string, number> = {
+        '#': 0,
+        '#hero': 0,
+        '#about': 5.25,
+        '#work': WORK_ALIGNED_TIME,
+        '#contact': 18.85,
+      };
+
+      const scrollToTimelineTime = (
+        targetTime: number,
+        durationSec: number,
+        onDone?: () => void
+      ) => {
         const st = masterTl.scrollTrigger;
-        const t = masterTl.time();
-        if (!st || (t >= 11.98 && t <= 12.16)) {
-          onAligned();
+        if (!st) {
+          onDone?.();
+          return;
+        }
+        cancelWorkAlign();
+        const duration = masterTl.duration();
+        const progress = duration > 0 ? Math.min(1, Math.max(0, targetTime / duration)) : 0;
+        const targetY = targetTime === 0 ? 0 : st.start + (st.end - st.start) * progress;
+
+        if (prefersReducedMotion) {
+          window.scrollTo(0, targetY);
+          ScrollTrigger.update();
+          onDone?.();
           return;
         }
 
-        cancelWorkAlign();
-        const duration = masterTl.duration();
-        const progress = duration > 0 ? WORK_ALIGNED_TIME / duration : 0;
-        const targetY = st.start + (st.end - st.start) * progress;
         const scrollProxy = { y: window.scrollY };
-
         activeAlignTween = gsap.to(scrollProxy, {
           y: targetY,
-          duration: 0.65,
+          duration: durationSec,
           ease: 'power2.inOut',
           onUpdate: () => {
             window.scrollTo(0, scrollProxy.y);
@@ -993,18 +1011,45 @@ export function useShowcaseTimeline({
           onComplete: () => {
             activeAlignTween = null;
             ScrollTrigger.update();
-            activeSettleCall = gsap.delayedCall(0.18, () => {
-              activeSettleCall = null;
-              onAligned();
-            });
+            if (onDone) {
+              activeSettleCall = gsap.delayedCall(0.18, () => {
+                activeSettleCall = null;
+                onDone();
+              });
+            }
           },
         });
       };
+
+      alignSelectedWorkRef.current = (onAligned: () => void) => {
+        const st = masterTl.scrollTrigger;
+        const t = masterTl.time();
+        if (!st || (t >= 11.98 && t <= 12.16)) {
+          onAligned();
+          return;
+        }
+        scrollToTimelineTime(WORK_ALIGNED_TIME, 0.65, onAligned);
+      };
+
+      navigateHandler = (e: Event) => {
+        const target = (e as CustomEvent<{ target?: string }>).detail?.target;
+        if (!target || !(target in STAGE_TIME_MAP)) return;
+        scrollToTimelineTime(STAGE_TIME_MAP[target], 0.9);
+      };
+
+      window.addEventListener('folio-navigate', navigateHandler);
+      window.addEventListener('wheel', cancelWorkAlign, { passive: true });
+      window.addEventListener('touchstart', cancelWorkAlign, { passive: true });
     }, sectionRef);
 
     return () => {
       cancelWorkAlign();
       alignSelectedWorkRef.current = null;
+      if (navigateHandler) {
+        window.removeEventListener('folio-navigate', navigateHandler);
+      }
+      window.removeEventListener('wheel', cancelWorkAlign);
+      window.removeEventListener('touchstart', cancelWorkAlign);
       gsap.ticker.remove(tickMotion);
       window.removeEventListener('pointermove', onWorkPointerMove);
       document.removeEventListener('pointerleave', onWorkPointerLeave);

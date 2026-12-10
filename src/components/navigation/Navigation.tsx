@@ -7,8 +7,8 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: 'Work', href: '#work' },
   { label: 'About', href: '#about' },
+  { label: 'Work', href: '#work' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -25,6 +25,12 @@ export default function Navigation() {
     return () => window.removeEventListener('nav-light-bg', handleLightToggle);
   }, []);
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    window.dispatchEvent(new CustomEvent('folio-navigate', { detail: { target: href } }));
+  };
+
   const linkClass = overLightBg
     ? 'text-[#090909]/85 hover:text-[#090909]'
     : 'text-white/90 hover:text-white';
@@ -33,7 +39,8 @@ export default function Navigation() {
     <nav className="fixed top-0 left-0 right-0 z-40 px-6 sm:px-10 md:px-14 lg:px-16 py-5 md:py-6 flex items-center justify-between">
       {/* Brand Identity in Lastoria signature typography — ultra-refined subtle wordmark */}
       <a
-        href="#"
+        href="#hero"
+        onClick={(e) => handleNavClick(e, '#hero')}
         className={`font-lastoria text-[11px] sm:text-[12px] md:text-[13px] hover:text-accent transition-colors duration-200 select-none tracking-wider inline-block opacity-90 hover:opacity-100 ${
           overLightBg ? 'text-[#090909]' : 'text-white'
         }`}
@@ -47,6 +54,7 @@ export default function Navigation() {
           <a
             key={link.label}
             href={link.href}
+            onClick={(e) => handleNavClick(e, link.href)}
             className={`font-geist text-[11.5px] lg:text-[12px] font-light uppercase tracking-[0.14em] transition-colors duration-200 relative py-1 ${linkClass}`}
           >
             {link.label}
@@ -73,7 +81,7 @@ export default function Navigation() {
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => handleNavClick(e, link.href)}
                 className="font-geist text-xl font-light tracking-[0.12em] uppercase text-white/90 hover:text-accent transition-colors"
               >
                 {link.label}
