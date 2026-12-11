@@ -1,10 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
+import CircleReveal from '@/components/loader/CircleReveal';
 import Navigation from '@/components/navigation/Navigation';
 import MinimalScrollbar from '@/components/ui/MinimalScrollbar';
 import HeroShowcaseTransition from '@/sections/HeroShowcaseTransition';
 import { SharedQueenProvider } from '@/context/SharedQueenContext';
-
-const CircleReveal = lazy(() => import('@/components/loader/CircleReveal'));
 
 export default function App() {
   const [loaderComplete, setLoaderComplete] = useState(() => {
@@ -36,9 +35,7 @@ export default function App() {
 
         {/* OPENING SEQUENCE: Two-Circle Reveal & Handwritten Signature Loader */}
         {!loaderComplete && (
-          <Suspense fallback={null}>
-            <CircleReveal onComplete={() => setLoaderComplete(true)} />
-          </Suspense>
+          <CircleReveal onComplete={() => setLoaderComplete(true)} />
         )}
       </div>
     </SharedQueenProvider>

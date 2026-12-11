@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 import { gsap } from '@/lib/gsap';
 import SignatureLoader from './SignatureLoader';
 
@@ -64,7 +64,7 @@ export default function CircleReveal({ onComplete }: CircleRevealProps) {
     }
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     updateGeometry();
     window.addEventListener('resize', updateGeometry);
     document.body.style.overflow = 'hidden';

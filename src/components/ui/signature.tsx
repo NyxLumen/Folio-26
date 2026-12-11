@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import * as opentype from "opentype.js";
 import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
@@ -118,8 +118,8 @@ export function Signature({
     };
   }, [text, fontSize, baseline, horizontalPadding, fontUrl]);
 
-  // Animate mask & stroke paths with GSAP, replicating Framer Motion's per-glyph pathLength + opacity stagger
-  useEffect(() => {
+  // Animate mask & stroke paths with GSAP before first paint so full text never flashes
+  useLayoutEffect(() => {
     if (paths.length === 0 || !svgRef.current) return;
 
     const prefersReducedMotion =
@@ -245,6 +245,7 @@ export function Signature({
               vectorEffect="non-scaling-stroke"
               strokeLinecap="round"
               strokeLinejoin="round"
+              style={{ opacity: 0 }}
             />
           ))}
         </mask>
@@ -263,6 +264,7 @@ export function Signature({
           vectorEffect="non-scaling-stroke"
           strokeLinecap="butt"
           strokeLinejoin="round"
+          style={{ opacity: 0 }}
         />
       ))}
 
