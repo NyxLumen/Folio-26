@@ -31,7 +31,7 @@ export default function ManifestoStage({
               ref={(el) => {
                 manifestoTextRefs.current[lineIdx] = el;
               }}
-              className="block text-[9.2vw] sm:text-[7.6vw] md:text-[6.6vw] lg:text-[6.1vw] xl:text-[5.8vw] leading-[0.98] uppercase"
+              className="block text-[min(9vw,6.8dvh)] sm:text-[min(7.6vw,7.4dvh)] md:text-[min(6.6vw,8dvh)] lg:text-[6.1vw] xl:text-[5.8vw] leading-[0.98] uppercase"
             >
               {line.parts.map((part, pIdx) => (
                 <span

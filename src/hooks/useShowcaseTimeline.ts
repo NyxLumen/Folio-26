@@ -119,7 +119,11 @@ export function useShowcaseTimeline({
     if (typeof window === 'undefined') return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isMobile = window.innerWidth < 640;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const getIsMobile = () => window.innerWidth < 640;
+    const getCardScale = () =>
+      window.innerWidth < 640 ? 0.54 : window.innerWidth < 1024 ? 0.44 : 0.34;
+    const getQueenTargetScale = () => (window.innerWidth < 640 ? 0.86 : 0.84);
     const heroTopoBg = document.getElementById('hero-topo-bg');
     const heroSolidWrap = document.getElementById('hero-solid-wrap');
 
@@ -144,7 +148,7 @@ export function useShowcaseTimeline({
     }));
 
     const onWorkPointerMove = (e: PointerEvent) => {
-      if (isMobile) return;
+      if (isCoarsePointer || getIsMobile()) return;
       const now = performance.now();
       const dtMs = Math.max(now - lastPointerTime, 4);
       const instSpeedY = Math.abs(e.clientY - pointerClient.y) / dtMs;
@@ -243,11 +247,13 @@ export function useShowcaseTimeline({
           state.gx += (targetGx - state.gx) * lerpAmt;
           state.gy += (targetGy - state.gy) * lerpAmt;
 
+          const floatAmp = getIsMobile() ? 0.5 : 1;
           const floatY =
-            Math.sin(floatTime * 1.15 + idx * 1.45) * 14 +
-            Math.cos(floatTime * 0.65 + idx * 2.1) * 5;
-          const floatX = Math.cos(floatTime * 0.85 + idx * 1.2) * 10;
-          const floatRotZ = Math.sin(floatTime * 0.7 + idx * 1.7) * 1.8;
+            (Math.sin(floatTime * 1.15 + idx * 1.45) * 14 +
+              Math.cos(floatTime * 0.65 + idx * 2.1) * 5) *
+            floatAmp;
+          const floatX = Math.cos(floatTime * 0.85 + idx * 1.2) * 10 * floatAmp;
+          const floatRotZ = Math.sin(floatTime * 0.7 + idx * 1.7) * 1.8 * floatAmp;
 
           inner.style.transform = `perspective(760px) translate3d(${(state.px + floatX).toFixed(2)}px, ${(state.py + floatY).toFixed(2)}px, 0) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(2)}deg) rotateZ(${floatRotZ.toFixed(2)}deg)`;
           inner.style.setProperty('--gx', `${state.gx.toFixed(1)}%`);
@@ -313,10 +319,7 @@ export function useShowcaseTimeline({
         return;
       }
 
-      const cardScale = isMobile ? 0.54 : 0.34;
-      const queenTargetScale = isMobile ? 0.86 : 0.84;
-
-      // Initial states
+      // Initial states (cardScale & queenTargetScale resolved dynamically for viewport resizes)
       gsap.set(transitionBgRef.current, { opacity: 0 });
       gsap.set(marqueeGroupRef.current, { opacity: 0 });
       gsap.set(manifestoRef.current, { opacity: 1, y: '100vh' });
@@ -456,7 +459,18 @@ export function useShowcaseTimeline({
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: () => {
-            syncWhiteBackdrop(masterTl.time());
+            const t = masterTl.time();
+            syncWhiteBackdrop(t);
+            if (selectedWrapRef.current && t < 12.75) {
+              gsap.set(selectedWrapRef.current, { clearProps: 'width' });
+            }
+            if (selectedGapRef.current && t < 13.07) {
+              gsap.set(selectedGapRef.current, {
+                width: selectedWrapRef.current
+                  ? (parseFloat(getComputedStyle(selectedWrapRef.current).fontSize) || 64) * 0.23
+                  : 14,
+              });
+            }
           },
           onUpdate: (self) => {
             const v = self.getVelocity();
@@ -490,7 +504,7 @@ export function useShowcaseTimeline({
             boxShadow: '0 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(0, 0, 0, 0)',
           },
           {
-            scale: cardScale,
+            scale: () => getCardScale(),
             filter: 'brightness(0.42) saturate(0.7)',
             boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.22), 0 36px 100px rgba(0, 0, 0, 0.78)',
             duration: 1.3,
@@ -510,7 +524,7 @@ export function useShowcaseTimeline({
             transformOrigin: 'center center',
           },
           {
-            scale: cardScale,
+            scale: () => getCardScale(),
             opacity: 0.35,
             duration: 1.3,
             ease: 'power2.inOut',
@@ -549,7 +563,7 @@ export function useShowcaseTimeline({
             );
             if (queenRefs.current.wrapper) {
               gsap.set(queenRefs.current.wrapper, {
-                scale: gsap.utils.interpolate(1, queenTargetScale, morphProxy.t),
+                scale: gsap.utils.interpolate(1, getQueenTargetScale(), morphProxy.t),
                 rotation: gsap.utils.interpolate(0, 6.5, morphProxy.t),
               });
             }
@@ -1043,9 +1057,17 @@ export function useShowcaseTimeline({
         scrollToTimelineTime(STAGE_TIME_MAP[target], 0.9);
       };
 
+      let isMounted = true;
       window.addEventListener('folio-navigate', navigateHandler);
       window.addEventListener('wheel', cancelWorkAlign, { passive: true });
       window.addEventListener('touchstart', cancelWorkAlign, { passive: true });
+      document.fonts?.ready.then(() => {
+        if (isMounted) ScrollTrigger.refresh();
+      });
+
+      return () => {
+        isMounted = false;
+      };
     }, sectionRef);
 
     return () => {

@@ -46,7 +46,7 @@ export default function SelectedWorkStage({
         className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
       >
         <h2
-          className="inline-flex items-baseline justify-center text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.9] uppercase tracking-[-0.02em]"
+          className="inline-flex items-baseline justify-center max-w-full text-[clamp(2.1rem,10.5vw,7.8rem)] sm:text-[clamp(2.8rem,8.2vw,7.8rem)] leading-[0.9] uppercase tracking-[-0.02em]"
           style={INSTRUMENT_BOLD_STYLE}
         >
           <span
@@ -93,7 +93,7 @@ export default function SelectedWorkStage({
             type="button"
             onClick={() => onSelectCard(card, workCardInnerRefs.current[idx])}
             aria-label={`Inspect ${card.title}`}
-            className={`absolute ${card.positionClass} cursor-pointer focus:outline-none will-change-transform group`}
+            className={`absolute ${card.positionClass} [@media(max-height:540px)]:max-w-[160px] cursor-pointer focus:outline-none will-change-transform group`}
           >
             <FloatingWorkCard
               card={card}

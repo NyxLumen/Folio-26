@@ -45,13 +45,13 @@ export default function OtherWorksStage({
     <div
       id="other-works"
       ref={otherWorksStageRef}
-      className="absolute inset-0 z-30 flex flex-col justify-center gap-10 sm:gap-14 md:gap-16 overflow-hidden pt-16 pb-6"
+      className="absolute inset-0 z-30 flex flex-col justify-center gap-6 sm:gap-14 md:gap-16 [@media(max-height:560px)]:gap-3 overflow-hidden pt-16 pb-6 [@media(max-height:560px)]:pt-14 [@media(max-height:560px)]:pb-3"
       aria-label="Other Works and Experiments"
     >
-      <div className="max-w-[1440px] w-full mx-auto px-6 sm:px-12 md:px-16 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="max-w-[1440px] w-full mx-auto px-6 sm:px-12 md:px-16 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3">
         <h2
           ref={otherHeadingRef}
-          className="inline-flex items-baseline whitespace-nowrap uppercase text-[clamp(3.1rem,6.6vw,6.25rem)] leading-[0.9] tracking-[-0.02em] text-[#090909]"
+          className="inline-flex items-baseline whitespace-nowrap uppercase text-[clamp(2.5rem,6.6vw,6.25rem)] sm:text-[clamp(3.1rem,6.6vw,6.25rem)] [@media(max-height:560px)]:text-[2.1rem] leading-[0.9] tracking-[-0.02em] text-[#090909]"
           style={INSTRUMENT_BOLD_STYLE}
         >
           <span
@@ -106,7 +106,7 @@ export default function OtherWorksStage({
               ref={(el) => {
                 filmRowRefs.current[rowIdx] = el;
               }}
-              className={`w-full overflow-hidden py-3.5 sm:py-5 border-t last:border-b bg-transparent transition-[border-color] duration-200 ease-out will-change-[clip-path] ${
+              className={`w-full overflow-hidden py-3 sm:py-5 [@media(max-height:560px)]:py-2 border-t last:border-b bg-transparent transition-[border-color] duration-200 ease-out will-change-[clip-path] ${
                 isRowActive ? 'border-white/15' : 'border-[#090909]/14'
               }`}
               onMouseEnter={(e) => onRowHoverEnter(rowIdx, e)}
@@ -137,7 +137,7 @@ export default function OtherWorksStage({
                         className="group/item flex items-center gap-5 sm:gap-8 cursor-pointer focus:outline-none text-left"
                       >
                         <span
-                          className={`text-[clamp(1.5rem,3.4vw,3.1rem)] leading-none uppercase whitespace-nowrap transition-colors ${
+                          className={`text-[clamp(1.35rem,3.4vw,3.1rem)] sm:text-[clamp(1.5rem,3.4vw,3.1rem)] [@media(max-height:560px)]:text-[1.2rem] leading-none uppercase whitespace-nowrap transition-colors ${
                             isRowActive
                               ? 'text-white duration-180 group-hover/item:!text-[#F00038]'
                               : 'text-[#090909] duration-140'
@@ -149,7 +149,7 @@ export default function OtherWorksStage({
 
                         <div
                           data-film-media
-                          className="w-[140px] sm:w-[195px] md:w-[235px] aspect-[16/9] shrink-0 overflow-hidden shadow-[0_12px_32px_rgba(9,9,9,0.14)] transition-transform duration-200 group-hover/item:scale-[1.04]"
+                          className="w-[132px] sm:w-[195px] md:w-[235px] [@media(max-height:560px)]:w-[110px] aspect-[16/9] shrink-0 overflow-hidden shadow-[0_12px_32px_rgba(9,9,9,0.14)] transition-transform duration-200 group-hover/item:scale-[1.04]"
                         >
                           <WorkMedia
                             media={item.cover}

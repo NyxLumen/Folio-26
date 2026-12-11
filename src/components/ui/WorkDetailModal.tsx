@@ -43,8 +43,9 @@ export default function WorkDetailModal({
     const height = isCaseStudy ? vh * 0.86 : Math.min(vh * 0.82, 620);
     const left = (vw - width) / 2;
     const top = (vh - height) / 2;
+    const heroMin = Math.min(isCaseStudy ? 220 : 190, Math.round(vh * 0.34));
     const heroHeight = Math.max(
-      isCaseStudy ? 220 : 190,
+      heroMin,
       Math.round(vh * (isCaseStudy ? 0.42 : 0.34))
     );
     return { top, left, width, height, heroHeight };

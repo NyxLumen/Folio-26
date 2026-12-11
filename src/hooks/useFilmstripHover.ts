@@ -106,6 +106,7 @@ export function useFilmstripHover(
 
   const handleRowHoverEnter = useCallback(
     (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+      if (window.matchMedia('(pointer: coarse)').matches) return;
       const existingTimer = rowEnterTimersRef.current[rowIdx];
       if (existingTimer !== null) {
         window.clearTimeout(existingTimer);
@@ -133,6 +134,7 @@ export function useFilmstripHover(
 
   const handleRowHoverMove = useCallback(
     (rowIdx: number, e: React.MouseEvent<HTMLDivElement>) => {
+      if (window.matchMedia('(pointer: coarse)').matches) return;
       const proxy = rowDarkProxiesRef.current[rowIdx];
       if (!proxy) return;
       const vw = Math.max(window.innerWidth, 1);

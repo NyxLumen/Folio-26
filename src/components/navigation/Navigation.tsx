@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { gsap } from '@/lib/gsap';
 
 interface NavLink {
   label: string;
@@ -16,6 +17,13 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [overLightBg, setOverLightBg] = useState(false);
 
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const drawerDividerRef = useRef<HTMLDivElement>(null);
+  const drawerLinksRef = useRef<(HTMLAnchorElement | null)[]>([]);
+  const drawerFooterRef = useRef<HTMLDivElement>(null);
+  const drawerTlRef = useRef<gsap.core.Timeline | null>(null);
+  const hasMountedRef = useRef(false);
+
   useEffect(() => {
     const handleLightToggle = (e: Event) => {
       const detail = (e as CustomEvent<{ light: boolean }>).detail;
@@ -25,13 +33,156 @@ export default function Navigation() {
     return () => window.removeEventListener('nav-light-bg', handleLightToggle);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  // Smooth GSAP enter/exit animation for mobile drawer
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      if (!mobileMenuOpen) return;
+    }
+
+    drawerTlRef.current?.kill();
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const links = drawerLinksRef.current.filter(Boolean) as HTMLAnchorElement[];
+    const divider = drawerDividerRef.current;
+    const footer = drawerFooterRef.current;
+
+    if (prefersReducedMotion) {
+      gsap.set(drawer, {
+        autoAlpha: mobileMenuOpen ? 1 : 0,
+        clipPath: mobileMenuOpen ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)',
+      });
+      gsap.set(links, { y: 0, opacity: mobileMenuOpen ? 1 : 0 });
+      if (divider) gsap.set(divider, { scaleX: mobileMenuOpen ? 1 : 0, opacity: mobileMenuOpen ? 1 : 0 });
+      if (footer) gsap.set(footer, { y: 0, opacity: mobileMenuOpen ? 1 : 0 });
+      return;
+    }
+
+    if (mobileMenuOpen) {
+      gsap.set(drawer, {
+        visibility: 'visible',
+        pointerEvents: 'auto',
+      });
+
+      const tl = gsap.timeline();
+      tl.fromTo(
+        drawer,
+        {
+          opacity: 0,
+          clipPath: 'inset(0% 0% 100% 0%)',
+        },
+        {
+          opacity: 1,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.45,
+          ease: 'expo.out',
+        },
+        0
+      );
+
+      if (divider) {
+        tl.fromTo(
+          divider,
+          { scaleX: 0, opacity: 0, transformOrigin: 'left center' },
+          { scaleX: 1, opacity: 1, duration: 0.36, ease: 'power3.out' },
+          0.1
+        );
+      }
+
+      if (links.length > 0) {
+        tl.fromTo(
+          links,
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.42,
+            stagger: 0.06,
+            ease: 'power3.out',
+          },
+          0.14
+        );
+      }
+
+      if (footer) {
+        tl.fromTo(
+          footer,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.32, ease: 'power2.out' },
+          0.26
+        );
+      }
+
+      drawerTlRef.current = tl;
+    } else {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          gsap.set(drawer, { visibility: 'hidden', pointerEvents: 'none' });
+        },
+      });
+
+      if (footer) {
+        tl.to(footer, { y: 8, opacity: 0, duration: 0.18, ease: 'power2.in' }, 0);
+      }
+
+      if (links.length > 0) {
+        tl.to(
+          links,
+          {
+            y: -12,
+            opacity: 0,
+            duration: 0.2,
+            stagger: 0.03,
+            ease: 'power2.in',
+          },
+          0
+        );
+      }
+
+      if (divider) {
+        tl.to(divider, { scaleX: 0, opacity: 0, duration: 0.2, ease: 'power2.in' }, 0.04);
+      }
+
+      tl.to(
+        drawer,
+        {
+          opacity: 0,
+          clipPath: 'inset(0% 0% 100% 0%)',
+          duration: 0.32,
+          ease: 'expo.in',
+        },
+        0.06
+      );
+
+      drawerTlRef.current = tl;
+    }
+
+    return () => {
+      drawerTlRef.current?.kill();
+    };
+  }, [mobileMenuOpen]);
+
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setMobileMenuOpen(false);
     window.dispatchEvent(new CustomEvent('folio-navigate', { detail: { target: href } }));
   };
 
-  const linkClass = overLightBg
+  const useDarkText = overLightBg && !mobileMenuOpen;
+
+  const linkClass = useDarkText
     ? 'text-[#090909]/85 hover:text-[#090909]'
     : 'text-white/90 hover:text-white';
 
@@ -41,8 +192,8 @@ export default function Navigation() {
       <a
         href="#hero"
         onClick={(e) => handleNavClick(e, '#hero')}
-        className={`font-lastoria text-[11px] sm:text-[12px] md:text-[13px] hover:text-accent transition-colors duration-200 select-none tracking-wider inline-block opacity-90 hover:opacity-100 ${
-          overLightBg ? 'text-[#090909]' : 'text-white'
+        className={`relative z-50 font-lastoria text-[11px] sm:text-[12px] md:text-[13px] hover:text-accent transition-colors duration-200 select-none tracking-wider inline-block opacity-90 hover:opacity-100 ${
+          useDarkText ? 'text-[#090909]' : 'text-white'
         }`}
       >
         Aditya Sharma
@@ -65,35 +216,63 @@ export default function Navigation() {
       {/* Mobile Menu Toggle Button */}
       <button
         type="button"
-        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className={`md:hidden p-2.5 -mr-2.5 focus:outline-none transition-colors ${linkClass}`}
+        onClick={() => setMobileMenuOpen((prev) => !prev)}
+        className={`relative z-50 md:hidden p-2.5 -mr-2.5 focus:outline-none transition-colors cursor-pointer ${linkClass}`}
         aria-label="Toggle navigation menu"
         aria-expanded={mobileMenuOpen}
       >
-        {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+        <span className="relative block w-[18px] h-[18px]">
+          <Menu
+            size={18}
+            className={`absolute inset-0 transition-all duration-300 ease-out ${
+              mobileMenuOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
+            }`}
+          />
+          <X
+            size={18}
+            className={`absolute inset-0 transition-all duration-300 ease-out ${
+              mobileMenuOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
+            }`}
+          />
+        </span>
       </button>
 
-      {/* Mobile Drawer Overlay */}
-      {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-[68px] bg-background/95 backdrop-blur-md z-50 p-8 flex flex-col justify-between border-t border-border">
-          <div className="flex flex-col space-y-6 pt-6">
-            {NAV_LINKS.map((link) => (
+      {/* Mobile Drawer Overlay — animated seamlessly from top: 0 behind the nav header */}
+      <div
+        ref={drawerRef}
+        aria-hidden={!mobileMenuOpen}
+        style={{ visibility: 'hidden', pointerEvents: 'none', clipPath: 'inset(0% 0% 100% 0%)', opacity: 0 }}
+        className="md:hidden fixed inset-0 bg-background/95 backdrop-blur-md z-40 pt-[72px] px-8 pb-8 flex flex-col justify-between touch-none will-change-[clip-path,opacity]"
+      >
+        <div className="flex flex-col">
+          <div ref={drawerDividerRef} className="w-full h-px bg-border mb-8 will-change-transform" />
+          <div className="flex flex-col space-y-6">
+            {NAV_LINKS.map((link, idx) => (
               <a
                 key={link.label}
+                ref={(el) => {
+                  drawerLinksRef.current[idx] = el;
+                }}
                 href={link.href}
+                tabIndex={mobileMenuOpen ? 0 : -1}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="font-geist text-xl font-light tracking-[0.12em] uppercase text-white/90 hover:text-accent transition-colors"
+                className="font-geist text-2xl font-light tracking-[0.12em] uppercase text-white/90 hover:text-accent transition-colors py-1 will-change-transform"
               >
                 {link.label}
               </a>
             ))}
           </div>
-          <div className="text-[10px] font-mono tracking-widest text-muted/60 border-t border-border pt-6 uppercase">
-            <span className="font-lastoria text-xs text-white block mb-1 normal-case tracking-normal">Aditya Sharma</span>
-            <span>FOLIO 26</span>
-          </div>
         </div>
-      )}
+        <div
+          ref={drawerFooterRef}
+          className="flex flex-col gap-2 text-[10px] font-mono tracking-widest text-muted/60 border-t border-border pt-6 uppercase will-change-transform"
+        >
+          <span className="font-lastoria text-xs leading-relaxed text-white block normal-case tracking-normal">
+            Aditya Sharma
+          </span>
+          <span>FOLIO 26</span>
+        </div>
+      </div>
     </nav>
   );
 }

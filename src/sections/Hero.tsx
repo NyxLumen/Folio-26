@@ -46,9 +46,9 @@ export default function Hero({ loaderComplete, hideNav = false }: HeroProps) {
       )}
 
       {/* Massive Dominant Editorial Centerpiece — Centered in Viewport with Asymmetric Off-Center Lines */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-16 sm:pt-20 md:pt-22 pb-4 sm:pb-6 w-full max-w-[100vw]">
+      <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 md:px-12 lg:px-16 pt-16 sm:pt-20 md:pt-22 [@media(max-height:540px)]:pt-14 pb-4 sm:pb-6 w-full max-w-[100vw]">
         {/* Dominant Headline with Integrated Queen × Typographic Masking */}
-        <div className="relative text-[19vw] sm:text-[18vw] md:text-[15vw] lg:text-[14.5vw] xl:text-[210px] 2xl:text-[225px] min-[1750px]:text-[240px] font-normal tracking-normal w-full">
+        <div className="relative text-[min(17.5vw,10.2svh)] sm:text-[min(15.5vw,10.8svh)] md:text-[min(14.5vw,11.8svh)] lg:text-[14.5vw] xl:text-[210px] 2xl:text-[225px] min-[1750px]:text-[240px] font-normal tracking-normal w-full">
           <KineticHeadline
             onTimelineReady={handleTimelineReady}
             loaderComplete={loaderComplete}

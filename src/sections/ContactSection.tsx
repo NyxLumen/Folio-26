@@ -113,7 +113,7 @@ export default function ContactSection({ contactRefs }: ContactSectionProps) {
         {/* Background Giant Display Copy */}
         <h2
           ref={headingRef}
-          className="relative z-10 w-full text-center font-nohemi font-normal text-white select-none whitespace-nowrap text-[clamp(3.6rem,14.8vw,14rem)] leading-[0.9] tracking-[-0.04em] px-2 will-change-transform"
+          className="relative z-10 w-full text-center font-nohemi font-normal text-white select-none whitespace-nowrap text-[clamp(3.2rem,14.8vw,14rem)] sm:text-[clamp(3.6rem,14.8vw,14rem)] [@media(max-height:560px)]:text-[clamp(2.6rem,10vw,6rem)] leading-[0.9] tracking-[-0.04em] px-2 will-change-transform"
         >
           Get in touch
         </h2>
@@ -122,7 +122,7 @@ export default function ContactSection({ contactRefs }: ContactSectionProps) {
         <div
           ref={leftHandWrapRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -left-[6%] sm:-left-[3%] bottom-[8%] sm:bottom-[14%] z-20 w-[68vw] sm:w-[54vw] md:w-[48vw] lg:w-[44vw] max-w-[760px] will-change-transform"
+          className="pointer-events-none absolute -left-[16%] sm:-left-[3%] bottom-[8%] sm:bottom-[14%] [@media(max-height:560px)]:bottom-[4%] z-20 w-[68vw] sm:w-[54vw] md:w-[48vw] lg:w-[44vw] [@media(max-height:560px)]:w-[32vw] max-w-[760px] will-change-transform"
         >
           <div ref={leftParallaxRef} className="w-full will-change-transform">
             <img
@@ -130,7 +130,7 @@ export default function ContactSection({ contactRefs }: ContactSectionProps) {
               alt=""
               loading="lazy"
               decoding="async"
-              className="w-full h-auto select-none drop-shadow-[0_24px_48px_rgba(9,9,9,0.95)]"
+              className="w-full h-auto select-none -rotate-[28deg] sm:rotate-0 drop-shadow-[0_24px_48px_rgba(9,9,9,0.95)]"
             />
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function ContactSection({ contactRefs }: ContactSectionProps) {
         <div
           ref={rightHandWrapRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -right-[6%] sm:-right-[3%] top-[12%] sm:top-[16%] z-20 w-[66vw] sm:w-[52vw] md:w-[46vw] lg:w-[42vw] max-w-[740px] will-change-transform"
+          className="pointer-events-none absolute -right-[16%] sm:-right-[3%] top-[12%] sm:top-[16%] [@media(max-height:560px)]:top-[8%] z-20 w-[66vw] sm:w-[52vw] md:w-[46vw] lg:w-[42vw] [@media(max-height:560px)]:w-[30vw] max-w-[740px] will-change-transform"
         >
           <div ref={rightParallaxRef} className="w-full will-change-transform">
             <img
@@ -147,7 +147,7 @@ export default function ContactSection({ contactRefs }: ContactSectionProps) {
               alt=""
               loading="lazy"
               decoding="async"
-              className="w-full h-auto select-none drop-shadow-[0_24px_48px_rgba(9,9,9,0.95)]"
+              className="w-full h-auto select-none -rotate-[28deg] sm:rotate-0 drop-shadow-[0_24px_48px_rgba(9,9,9,0.95)]"
             />
           </div>
         </div>
@@ -160,13 +160,17 @@ export default function ContactSection({ contactRefs }: ContactSectionProps) {
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="group inline-flex items-center gap-3 font-geist font-light text-xl sm:text-3xl md:text-4xl tracking-tight text-white/95 hover:text-white transition-colors cursor-pointer focus:outline-none"
+            className="group inline-flex items-center gap-2.5 sm:gap-3 font-geist font-light text-[18px] sm:text-3xl md:text-4xl tracking-tight text-white/95 hover:text-white transition-colors cursor-pointer focus:outline-none"
             aria-label={`Copy email address ${CONTACT_EMAIL}`}
           >
             <span className="border-b border-white/20 group-hover:border-[#F00038] transition-colors pb-1">
               {CONTACT_EMAIL}
             </span>
-            <span className="font-geist-mono text-[10px] uppercase tracking-[0.2em] text-[#F00038] opacity-0 group-hover:opacity-100 transition-opacity">
+            <span
+              className={`font-geist-mono text-[10px] uppercase tracking-[0.2em] text-[#F00038] transition-opacity ${
+                copied ? 'opacity-100' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
+              }`}
+            >
               {copied ? 'Copied' : 'Copy'}
             </span>
           </button>
