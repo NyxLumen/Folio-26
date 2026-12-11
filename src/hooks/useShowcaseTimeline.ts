@@ -778,6 +778,15 @@ export function useShowcaseTimeline({
           },
           12.15 + stagger
         );
+        masterTl.to(
+          card,
+          {
+            opacity: 0,
+            duration: 0.18,
+            ease: 'power1.out',
+          },
+          12.82 + stagger
+        );
       });
 
       //    b) "SELECTED" shrinks right-to-left (width -> 0), keeping word gap intact until the tail end

@@ -36,7 +36,7 @@ export const SELECTED_WORK_SLOTS: SelectedSlotConfig[] = [
     positionClass:
       'bottom-[28vh] left-[4vw] w-[50vw] sm:bottom-[23vh] sm:left-[3vw] sm:w-[30vw] max-w-[430px]',
     previewAspectClass: 'aspect-[21/9]',
-    flyOut: { x: '-62vw', y: '44vh', scale: 2.3, rot: -5 },
+    flyOut: { x: '-72vw', y: '58vh', scale: 2.3, rot: -5 },
   },
   {
     depth: 1.35,
