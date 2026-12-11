@@ -215,9 +215,7 @@ export default function KineticHeadline({
       }
     };
 
-    const updateWrapperInitialPosition = () => {
-      if (!queenWrapperRef.current) return;
-      gsap.set(queenWrapperRef.current, { y: 0, scale: 1.0, opacity: 1 });
+    const updateOutlineWidth = () => {
       if (outlineTextRef.current && containerRef.current) {
         outlineTextRef.current.style.width = `${containerRef.current.clientWidth}px`;
       }
@@ -236,13 +234,16 @@ export default function KineticHeadline({
       },
     });
 
-    updateWrapperInitialPosition();
-    window.addEventListener('resize', updateWrapperInitialPosition);
+    if (queenWrapperRef.current) {
+      gsap.set(queenWrapperRef.current, { y: 0, scale: 1.0, opacity: 1 });
+    }
+    updateOutlineWidth();
+    window.addEventListener('resize', updateOutlineWidth);
 
     if (document.fonts) {
       document.fonts.ready.then(() => {
         if (!isMounted) return;
-        updateWrapperInitialPosition();
+        updateOutlineWidth();
       });
     }
 
@@ -421,7 +422,7 @@ export default function KineticHeadline({
       }
       timeouts.forEach((id) => clearTimeout(id));
       gsap.killTweensOf(idleState);
-      window.removeEventListener('resize', updateWrapperInitialPosition);
+      window.removeEventListener('resize', updateOutlineWidth);
       window.removeEventListener('pointermove', handlePointerMove);
       document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
       gsap.ticker.remove(tickerFn);
