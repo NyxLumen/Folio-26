@@ -23,7 +23,6 @@ export default function WorkDetailModal({
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const closingCoverRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const isClosingRef = useRef(false);
 
@@ -244,7 +243,6 @@ export default function WorkDetailModal({
     const scrollArea = scrollAreaRef.current;
     const heroMedia = heroMediaRef.current;
     const backdrop = backdropRef.current;
-    const closingCover = closingCoverRef.current;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion || !frame || !scrollArea || !heroMedia || !backdrop || !sourceEl) {
@@ -254,19 +252,10 @@ export default function WorkDetailModal({
     }
 
     const srcRect = sourceEl.getBoundingClientRect();
-    const frameRect = frame.getBoundingClientRect();
-    const heroRect = heroMedia.getBoundingClientRect();
-    const visibleHeroBottom = Math.max(0, Math.min(frameRect.height, heroRect.bottom - frameRect.top));
-    const startCoverPct = frameRect.height > 0 ? (visibleHeroBottom / frameRect.height) * 100 : 100;
 
     scrollArea.style.overflowY = 'hidden';
     if (trackRef.current) {
       trackRef.current.style.opacity = '0';
-    }
-
-    if (closingCover) {
-      closingCover.classList.remove('hidden');
-      gsap.set(closingCover, { height: `${startCoverPct.toFixed(3)}%` });
     }
 
     const tl = gsap.timeline({
@@ -277,26 +266,14 @@ export default function WorkDetailModal({
     });
 
     if (closeBtnRef.current) {
-      tl.to(closeBtnRef.current, { opacity: 0, duration: 0.1, ease: 'power1.in' }, 0);
+      tl.to(closeBtnRef.current, { opacity: 0, duration: 0.2, ease: 'power2.out' }, 0);
     }
 
-    if (closingCover) {
-      // Wipe the crimson artwork curtain cleanly over the editorial sheet in % units
-      // before the frame shrinks back, so zero white face or transparent text ever leaks.
-      tl.to(
-        closingCover,
-        {
-          height: '100%',
-          duration: 0.13,
-          ease: 'power2.inOut',
-        },
-        0
-      )
-        .set(scrollArea, { visibility: 'hidden' }, 0.13)
-        .set(frame, { backgroundColor: '#090909' }, 0.13);
+    if (scrollArea.scrollTop > 0) {
+      tl.to(scrollArea, { scrollTop: 0, duration: 0.22, ease: 'power2.out' }, 0);
     }
 
-    tl.to(backdrop, { opacity: 0, duration: 0.38, ease: 'power2.out' }, 0.14)
+    tl.to(backdrop, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.12)
       .to(
         frame,
         {
@@ -304,10 +281,19 @@ export default function WorkDetailModal({
           left: srcRect.left,
           width: srcRect.width,
           height: srcRect.height,
-          duration: 0.44,
+          duration: 0.6,
           ease: 'expo.inOut',
         },
-        0.13
+        0
+      )
+      .to(
+        heroMedia,
+        {
+          height: srcRect.height,
+          duration: 0.6,
+          ease: 'expo.inOut',
+        },
+        0
       );
   };
 
@@ -340,21 +326,6 @@ export default function WorkDetailModal({
         onClick={(e) => e.stopPropagation()}
         className="fixed overflow-hidden bg-[#F5F4F0] text-[#090909] shadow-[0_44px_120px_rgba(0,0,0,0.68)] will-change-[top,left,width,height] pointer-events-auto"
       >
-        {/* Full-bleed closing artwork curtain (sweeps cleanly down before shrink-back) */}
-        <div
-          ref={closingCoverRef}
-          aria-hidden="true"
-          className="hidden absolute top-0 left-0 w-full z-20 pointer-events-none overflow-hidden"
-        >
-          <WorkMedia
-            media={card.cover}
-            fallbackGradient={card.accentGradient}
-            altFallback={card.title}
-            gridSize={32}
-            priority
-          />
-        </div>
-
         {/* Scrollable Container with Hidden Native Scrollbar */}
         <div
           ref={scrollAreaRef}
