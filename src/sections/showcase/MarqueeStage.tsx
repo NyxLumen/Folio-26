@@ -23,7 +23,7 @@ export default function MarqueeStage({
   return (
     <div
       ref={marqueeGroupRef}
-      className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-center gap-4 sm:gap-7 overflow-hidden will-change-transform"
+      className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-end pb-[10vh] sm:justify-center sm:pb-0 gap-3 sm:gap-7 overflow-hidden will-change-transform"
       aria-hidden="true"
     >
       <div className="w-full overflow-hidden bg-white py-2 sm:py-2.5 flex items-center">

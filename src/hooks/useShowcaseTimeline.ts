@@ -500,12 +500,16 @@ export function useShowcaseTimeline({
         masterTl.fromTo(
           heroTopoBg,
           {
-            scale: 1,
+            scaleX: 1,
+            scaleY: 1,
+            y: 0,
             filter: 'brightness(1) saturate(1)',
             boxShadow: '0 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(0, 0, 0, 0)',
           },
           {
-            scale: () => getCardScale(),
+            scaleX: () => (getIsMobile() ? 0.68 : getCardScale()),
+            scaleY: () => (getIsMobile() ? 0.46 : getCardScale()),
+            y: () => (getIsMobile() ? -window.innerHeight * 0.09 : 0),
             ...(isCoarsePointer ? {} : { filter: 'brightness(0.42) saturate(0.7)' }),
             boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.22), 0 36px 100px rgba(0, 0, 0, 0.78)',
             duration: 1.3,
@@ -521,11 +525,13 @@ export function useShowcaseTimeline({
           heroSolidWrap,
           {
             scale: 1,
+            y: 0,
             opacity: 1,
             transformOrigin: 'center center',
           },
           {
-            scale: () => getCardScale(),
+            scale: () => (getIsMobile() ? 0.48 : getCardScale()),
+            y: () => (getIsMobile() ? -window.innerHeight * 0.09 : 0),
             opacity: 0.35,
             duration: 1.3,
             ease: 'power2.inOut',
@@ -563,8 +569,14 @@ export function useShowcaseTimeline({
               })
             );
             if (queenRefs.current.wrapper) {
+              const mobileQueen = getIsMobile();
               gsap.set(queenRefs.current.wrapper, {
-                scale: gsap.utils.interpolate(1, getQueenTargetScale(), morphProxy.t),
+                y: gsap.utils.interpolate(0, mobileQueen ? -window.innerHeight * 0.09 : 0, morphProxy.t),
+                scale: gsap.utils.interpolate(
+                  1,
+                  mobileQueen ? 0.72 : getQueenTargetScale(),
+                  morphProxy.t
+                ),
                 rotation: gsap.utils.interpolate(0, 6.5, morphProxy.t),
               });
             }
