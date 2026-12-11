@@ -42,14 +42,15 @@ export const Queen3DCanvas = React.forwardRef<HTMLDivElement, Queen3DCanvasProps
       camera.lookAt(0, -0.0903, 0);
 
       // 2. WebGL Renderer with High-Fidelity Settings & HDR ACES Color Space
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
       const renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
         antialias: true,
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: false,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       renderer.outputColorSpace = THREE.SRGBColorSpace;

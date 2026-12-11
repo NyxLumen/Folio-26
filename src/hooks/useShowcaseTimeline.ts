@@ -212,9 +212,6 @@ export function useShowcaseTimeline({
 
           const depth = SELECTED_WORK_CARDS[idx]?.depth ?? 1;
           const state = perCardMotion[idx];
-          const rect = outer.getBoundingClientRect();
-          const cx = rect.left + rect.width * 0.5;
-          const cy = rect.top + rect.height * 0.5;
 
           let targetRx = 0;
           let targetRy = 0;
@@ -224,6 +221,9 @@ export function useShowcaseTimeline({
           let targetGy = 50;
 
           if (pointerActive) {
+            const rect = outer.getBoundingClientRect();
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.5;
             const dx = pointerClient.x - cx;
             const dy = pointerClient.y - cy;
             const dist = Math.hypot(dx, dy);
@@ -453,7 +453,8 @@ export function useShowcaseTimeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=2050%',
+          end: () =>
+            window.innerWidth < 640 ? '+=1300%' : window.innerWidth < 1024 ? '+=1650%' : '+=2050%',
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
@@ -505,7 +506,7 @@ export function useShowcaseTimeline({
           },
           {
             scale: () => getCardScale(),
-            filter: 'brightness(0.42) saturate(0.7)',
+            ...(isCoarsePointer ? {} : { filter: 'brightness(0.42) saturate(0.7)' }),
             boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.22), 0 36px 100px rgba(0, 0, 0, 0.78)',
             duration: 1.3,
             ease: 'power2.inOut',

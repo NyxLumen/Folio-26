@@ -271,7 +271,7 @@ export default function TopographicShaderBackground({
     if (isDissolve) {
       renderer.setClearColor(0x000000, 0);
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 2));
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
@@ -323,15 +323,18 @@ export default function TopographicShaderBackground({
       window.addEventListener('topo-dark-bands', handleDarkBands);
     }
 
+    let isCoveredByObsidian = false;
     const handleObsidianEat = (e: Event) => {
-      if (!isDissolve) return;
       const detail = (e as CustomEvent<{ progress: number }>).detail;
       if (!detail) return;
-      uniforms.uEatProgress.value = Math.max(0, Math.min(1, detail.progress));
+      const p = Math.max(0, Math.min(1, detail.progress));
+      isCoveredByObsidian = p >= 0.999;
+      if (!isDissolve) return;
+      uniforms.uEatProgress.value = p;
       renderer.render(scene, camera);
     };
 
-    if (isDissolve) {
+    if (isDissolve || variant === 'crimson') {
       window.addEventListener('topo-obsidian-eat', handleObsidianEat);
     }
 
@@ -404,7 +407,8 @@ export default function TopographicShaderBackground({
       lastTime = now;
 
       if (!isVisible) return;
-      if (isDissolve && uniforms.uEatProgress.value <= 0.001) return;
+      if (isDissolve && (uniforms.uEatProgress.value <= 0.001 || uniforms.uEatProgress.value >= 0.999)) return;
+      if (variant === 'crimson' && (isCoveredByObsidian || container.parentElement?.style.opacity === '0')) return;
 
       elapsed += dt;
       uniforms.uTime.value = elapsed;
