@@ -407,7 +407,7 @@ export default function TopographicShaderBackground({
       lastTime = now;
 
       if (!isVisible) return;
-      if (isDissolve && (uniforms.uEatProgress.value <= 0.001 || uniforms.uEatProgress.value >= 0.999)) return;
+      if (isDissolve && uniforms.uEatProgress.value <= 0.001) return;
       if (variant === 'crimson' && (isCoveredByObsidian || container.parentElement?.style.opacity === '0')) return;
 
       elapsed += dt;
